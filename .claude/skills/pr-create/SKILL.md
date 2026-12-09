@@ -86,6 +86,19 @@ NEXT_PUBLIC_API_URL=http://localhost:3000 npx vitest run <変更箇所>
   - story id は `curl -s http://localhost:6006/index.json` から引く
 - 該当しない節は省く
 
+#### ラベル
+
+[labels.md](labels.md) の「付け方」で選ぶ。
+
+- GitHub のラベルと一覧を比べ、食い違いがあれば PR 作成前にユーザーへ報告する
+  - 名前・description の違い
+  - 一覧にないラベル
+  - 直す向き(GitHub か labels.md か)はユーザーが決める
+
+```bash
+gh label list --limit 100 --json name,description -q '.[] | "\(.name)\t\(.description)"'
+```
+
 ### 5. steering close を確認する
 
 - `.claude/.steering/` 配下(`_closed/` 除く)で、本ブランチの変更に対応する steering を探す
@@ -95,10 +108,10 @@ NEXT_PUBLIC_API_URL=http://localhost:3000 npx vitest run <変更箇所>
 
 ```bash
 git push -u origin HEAD
-gh pr create --base <base> --assignee @me --title "<タイトル>" --body "<本文>"
+gh pr create --base <base> --assignee @me --label <ラベル>,... --title "<タイトル>" --body "<本文>"
 ```
 
-- 先行作成済みの空 PR([steering-start-pr](../steering-start-pr/SKILL.md))がある場合は `gh pr edit` で本文・タイトルを更新し、draft を解除する(`gh pr ready`)
+- 先行作成済みの空 PR([steering-start-pr](../steering-start-pr/SKILL.md))がある場合は `gh pr edit` で本文・タイトル・ラベル(`--add-label`)を更新し、draft を解除する(`gh pr ready`)
 - 作成した PR の URL をユーザーへ伝える
 
 ### 7. 作業を振り返る
