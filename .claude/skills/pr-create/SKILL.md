@@ -95,7 +95,7 @@ NEXT_PUBLIC_API_URL=http://localhost:3000 npx vitest run <変更箇所>
 
 ```bash
 git push -u origin HEAD
-gh pr create --base <base> --title "<タイトル>" --body "<本文>"
+gh pr create --base <base> --assignee @me --title "<タイトル>" --body "<本文>"
 ```
 
 - 先行作成済みの空 PR([steering-start-pr](../steering-start-pr/SKILL.md))がある場合は `gh pr edit` で本文・タイトルを更新し、draft を解除する(`gh pr ready`)

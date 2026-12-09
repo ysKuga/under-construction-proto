@@ -44,7 +44,7 @@ description: 着手確定済みの作業について、空コミットで PR を
 ```bash
 git commit --allow-empty -m "chore: <作業内容> の PR を作成する"
 git push -u origin HEAD
-gh pr create --draft --base <main or 依存先ブランチ> --title "#<issue番号> <type>: <説明>" --body "<概要のみ>"
+gh pr create --draft --base <main or 依存先ブランチ> --assignee @me --title "#<issue番号> <type>: <説明>" --body "<概要のみ>"
 ```
 
 - コミットメッセージの issue 番号は lefthook が自動付与する。手で付けない
