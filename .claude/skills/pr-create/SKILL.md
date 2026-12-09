@@ -14,7 +14,15 @@ description: プロジェクトの PR ルール(タイトルの issue 番号・�
 ### 1. 差分を把握する
 
 - `git log --oneline <base>..HEAD` と `git diff --stat <base>...HEAD` で変更範囲を確認する
-- 変更が多すぎる・下準備と本対応が混在する場合、分割を提案する([.claude/rules/pr.md](../../rules/pr.md)「粒度」)
+- 変更ファイル数を数える(削除・中身を変えない移動を除く)
+
+```bash
+git diff --name-status -M <base>...HEAD | grep -vcE '^(D|R100)'
+```
+
+- 10 を超える・下準備と本対応が混在する場合、分割を提案する([.claude/rules/pr.md](../../rules/pr.md)「粒度」)
+  - 分割は PR を積む形(連番のブランチ)。分けない場合、理由を本文の「補足」へ書く
+  - 手順 6 の `gh pr create`・`gh pr ready` で hook が確認を求める。理由を添えてユーザーの承認を待つ
 
 ### 2. ベースブランチを決める
 
