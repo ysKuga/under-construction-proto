@@ -144,3 +144,5 @@
     - 上端・左端: 呼び出しボタン。右端: 画面右端から 16px
     - 高さ: 中身に合わせ、画面に収まらなければ縦スクロール
   - 中身: 今の `<details>` の中身をそのまま移す
+- 2026-12-14（デバッグパネル化）: デバッグ要素を呼び出しボタン＋ポップオーバーにし、375px で画面に収めた（PR #417）
+  - [_closed/pr-417-expedition-debug-popover/design.md](_closed/pr-417-expedition-debug-popover/design.md)
