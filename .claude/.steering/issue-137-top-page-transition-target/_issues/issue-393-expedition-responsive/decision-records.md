@@ -127,3 +127,12 @@
   - [_closed/pr-412-expedition-choice-registry/design.md](_closed/pr-412-expedition-choice-registry/design.md)
 - 2026-11-09（EN の選択肢）: EN スポットの使用・EN 切れの救助を選択肢パネルへ移し、吹き出しを外した（PR #411）
   - [_closed/pr-411-expedition-energy-choices/design.md](_closed/pr-411-expedition-energy-choices/design.md)
+- 2026-12-14（デバッグパネル）: デバッグ要素を、呼び出しボタン＋ポップオーバーにする
+  - 呼び出しボタン: 選択肢パネルの呼び出しボタンの右隣
+    - `Stage` へは足さない。story で組み合わせ、選択肢パネルのボタンへ CSS anchor positioning で寄せる
+    - 理由: 本実装はデバッグ要素を表示しない（../issue-357-expedition/decision-records.md 2026-10-17 デバッグ表示）
+    - 選択肢パネルを開くと、パネルの下に隠れる。デバッグの操作時は選択肢パネルを閉じる
+      - 不採用: story で選択肢パネルの左端をずらす（本実装と story でパネルの位置が変わる）
+  - 開閉: `popover="manual"`（× で閉じる）とピン留め
+    - 理由: `auto` だと、開く・操作する時に選択肢パネル（`auto`）が閉じる
+  - 中身: 今の `<details>` の中身をそのまま移す
