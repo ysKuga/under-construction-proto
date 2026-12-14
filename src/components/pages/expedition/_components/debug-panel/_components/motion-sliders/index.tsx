@@ -1,6 +1,6 @@
 'use client'
 
-import { SLIDER_LABEL_STYLE } from '../../../../constants'
+import { SLIDER_LABEL_CLASS_NAME } from '../../../../constants'
 
 import { useMotionSliders } from './index.hooks'
 
@@ -21,7 +21,7 @@ export const MotionSliders = () => {
 
   return (
     <>
-      <label style={SLIDER_LABEL_STYLE}>
+      <label className={SLIDER_LABEL_CLASS_NAME}>
         歩行周期上限(s){' '}
         <input
           max={3}
@@ -33,7 +33,7 @@ export const MotionSliders = () => {
         />{' '}
         {maxWalkCycleSec.toFixed(2)}s
       </label>
-      <label style={SLIDER_LABEL_STYLE}>
+      <label className={SLIDER_LABEL_CLASS_NAME}>
         脚振り角(rad){' '}
         <input
           max={1.2}
@@ -45,7 +45,7 @@ export const MotionSliders = () => {
         />{' '}
         {legSwingAngle.toFixed(2)}
       </label>
-      <label style={SLIDER_LABEL_STYLE}>
+      <label className={SLIDER_LABEL_CLASS_NAME}>
         体の上下量{' '}
         <input
           max={0.3}

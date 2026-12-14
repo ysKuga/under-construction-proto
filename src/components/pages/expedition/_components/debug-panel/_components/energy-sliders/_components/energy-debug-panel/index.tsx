@@ -1,7 +1,5 @@
 'use client'
 
-import { CSSProperties } from 'react'
-
 import { term } from '@/features/term-registry'
 import { PLAYER_ACTOR_ID } from '@/components/pages/expedition/_stage-components/hex-stage/constants'
 
@@ -25,18 +23,18 @@ import {
  *   EN 切れ演出（予防姿勢）の発火・復帰を検証できる）
  */
 type EnergyDebugPanelProps = {
-  /** label のスタイル（他のスライダー列へ揃える場合等、省略可） */
-  style?: CSSProperties
+  /** label のクラス（他のスライダー列へ揃える場合等、省略可） */
+  className?: string
 }
 
-export const EnergyDebugPanel = ({ style }: EnergyDebugPanelProps) => {
+export const EnergyDebugPanel = ({ className }: EnergyDebugPanelProps) => {
   const energyDispatch = useEnergyEventDispatcher()
   const energyInfo = useEnergyStore((state) =>
     state.getEnergyInfo(PLAYER_ACTOR_ID),
   )
 
   return (
-    <label style={style}>
+    <label className={className}>
       {term.energy.abbreviation}{' '}
       <input
         max={energyInfo.max}

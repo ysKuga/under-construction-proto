@@ -2,7 +2,7 @@
 
 import { EnergyDebugPanel } from './_components/energy-debug-panel'
 import { useEnergySettingsStore } from '../../../../_stores/energy-settings'
-import { SLIDER_LABEL_STYLE } from '../../../../constants'
+import { SLIDER_LABEL_CLASS_NAME } from '../../../../constants'
 
 /**
  * EN 関連の調整スライダー（EN 残量・EN 消費量）
@@ -20,8 +20,8 @@ export const EnergySliders = () => {
 
   return (
     <>
-      <EnergyDebugPanel style={SLIDER_LABEL_STYLE} />
-      <label style={SLIDER_LABEL_STYLE}>
+      <EnergyDebugPanel className={SLIDER_LABEL_CLASS_NAME} />
+      <label className={SLIDER_LABEL_CLASS_NAME}>
         EN 消費量{' '}
         <input
           max={5}

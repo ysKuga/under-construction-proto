@@ -1,5 +1,3 @@
-import { CSSProperties } from 'react'
-
 /** グリッド形状 */
 export const GRID = { cols: 5, rows: 5 } as const
 
@@ -13,17 +11,15 @@ export const BOT_SIZE = 56
 export const INITIAL_TILT_DEG = 55
 
 /**
- * 値調整スライダーの label スタイル
+ * 値調整スライダーの label のクラス
  *
- * - 1 要素 1 行にし、見出し | バー | 値 の列を全 label で同じ幅に揃える
+ * - label は親の幅を使い切り（1 要素 1 行）、見出し | バー | 値 の列を全 label で同じ幅に揃える
+ * - `md` 未満: 上の段に見出し・値、下の段にバー（バーを枠の幅に合わせる）
+ * - `md` 以上: 1 要素 1 行（見出し 10em | バー 160px | 値）
  * - デバッグパネルの調整スライダー（EN・歩行モーション）で共用する
  */
-export const SLIDER_LABEL_STYLE: CSSProperties = {
-  alignItems: 'center',
-  columnGap: 8,
-  display: 'grid',
-  gridTemplateColumns: '10em 160px auto',
-}
+export const SLIDER_LABEL_CLASS_NAME =
+  'grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 md:grid-cols-[10em_160px_auto] [&>input]:col-span-2 [&>input]:row-start-2 [&>input]:w-full md:[&>input]:col-span-1 md:[&>input]:col-start-2 md:[&>input]:row-start-1 md:[&>input]:w-auto'
 
 /** EN スポットでの 1 回の補給あたりの所要時間（ms。issue #297） */
 export const ENERGY_SPOT_CHARGE_INTERVAL_MS = 300
