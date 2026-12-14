@@ -127,6 +127,10 @@
   - [_closed/pr-412-expedition-choice-registry/design.md](_closed/pr-412-expedition-choice-registry/design.md)
 - 2026-11-09（EN の選択肢）: EN スポットの使用・EN 切れの救助を選択肢パネルへ移し、吹き出しを外した（PR #411）
   - [_closed/pr-411-expedition-energy-choices/design.md](_closed/pr-411-expedition-energy-choices/design.md)
+- 2026-11-09（救助パネルの表示時機）: 推定原因（未確認）
+  - 演出より先に表示: `useRescueChoice` は残量 0 で即登録、演出は `ENERGY_OUT_DELAY_MS`（300ms）遅れて発火
+  - デバッグで EN を 0 にしても出ない: スライダー操作中に開いたパネルが `popover="auto"` の外側クリック扱いで閉じた
+    - デバッグパネル化（`popover="manual"`）で状況が変わるため、救助パネルの項目より先に着手する
 - 2026-12-14（デバッグパネル）: デバッグ要素を、呼び出しボタン＋ポップオーバーにする
   - 呼び出しボタン: 選択肢パネルの呼び出しボタンの右隣
     - `Stage` へは足さない。story で組み合わせ、選択肢パネルのボタンへ CSS anchor positioning で寄せる
