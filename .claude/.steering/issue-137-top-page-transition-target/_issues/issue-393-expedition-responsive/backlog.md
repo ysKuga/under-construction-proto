@@ -24,7 +24,7 @@
   - デバッグ要素を、呼び出しボタン＋ポップオーバーにする（選択肢パネルと同じ形）
   - (decision-records.md 2026-12-14 デバッグパネル)
   - 現状: 🚩🪨… の行がはみ出し、ページ幅が 410px になる（2026-11-02 確認）
-  - [_pr/pr-417-expedition-debug-popover/design.md](_pr/pr-417-expedition-debug-popover/design.md)
+  - [_closed/pr-417-expedition-debug-popover/design.md](_closed/pr-417-expedition-debug-popover/design.md)
 - [ ] EN 切れの救助のパネルを、EN 切れ演出の開始と同時に表示する
   - 独立した PR
   - 現状: 演出より先にパネルが表示される（2026-11-09）
