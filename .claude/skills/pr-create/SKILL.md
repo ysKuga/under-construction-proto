@@ -112,7 +112,22 @@ gh pr create --base <base> --assignee @me --label <ラベル>,... --title "<タ�
 ```
 
 - 先行作成済みの空 PR([steering-start-pr](../steering-start-pr/SKILL.md))がある場合は `gh pr edit` で本文・タイトル・ラベル(`--add-label`)を更新し、draft を解除する(`gh pr ready`)
-- 作成した PR の URL をユーザーへ伝える
+- 作成した PR を、下記の形式でユーザーへ伝える
+
+```markdown
+#<PR 番号> <タイトル>
+<URL>
+
+base: `<base>`
+label: `<ラベル>`, `<ラベル>`
+
+- <変更・確認の要点。1 行ずつ簡潔に>
+```
+
+- 要点に含めるもの
+  - 確認での指摘と直し方
+  - 省いた確認
+  - steering close の判断
 
 ### 7. 作業を振り返る
 
