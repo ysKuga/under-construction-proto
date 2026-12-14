@@ -5,12 +5,14 @@ import { useStageSeed } from '../../_contexts/stage-seed'
 import { useDisplaySettingsStore } from '../../_stores/display-settings'
 import { useFogStore, useFogStoreApi } from '../../_stores/fog'
 
+import { useClosePopoverOnEscape } from './_hooks/use-close-popover-on-escape'
+import { usePin } from './_hooks/use-pin'
 import { UseDebugPanelReturn } from './index.types'
 
 /** 「再生成」で選ぶ seed の上限（入力欄で扱いやすい桁数に収める） */
 const RANDOM_SEED_LIMIT = 1_000_000
 
-/** デバッグ要素の表示値・操作を各 store から集める */
+/** デバッグ要素の表示値・操作を各 store から集め、ポップオーバーのピン留め・Esc での閉じをまとめる */
 export const useDebugPanel = (): UseDebugPanelReturn => {
   const displayMode = useDisplaySettingsStore((state) => state.displayMode)
   const setDisplayMode = useDisplaySettingsStore(
@@ -26,6 +28,11 @@ export const useDebugPanel = (): UseDebugPanelReturn => {
   const reset = useReset()
   const { seed, setSeed } = useStageSeed()
   const seedInputRef = useRef<HTMLInputElement>(null)
+  /** ポップオーバーの要素 */
+  const popoverRef = useRef<HTMLDivElement>(null)
+  const { handleCloseClick, handlePinClick, pinned } = usePin()
+
+  useClosePopoverOnEscape(popoverRef, pinned)
 
   /** 入力欄の seed で盤面を生成する（数値でなければ何もしない） */
   const handleGenerateClick = useCallback(() => {
@@ -51,9 +58,13 @@ export const useDebugPanel = (): UseDebugPanelReturn => {
     displayMode,
     enableWalking,
     fogModeDefault: fogStoreApi.getState().mode,
+    handleCloseClick,
     handleGenerateClick,
+    handlePinClick,
     handleRegenerateClick,
     handleReset: reset,
+    pinned,
+    popoverRef,
     seed,
     seedInputRef,
     setDisplayMode,
