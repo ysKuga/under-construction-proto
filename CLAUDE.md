@@ -105,6 +105,10 @@ export const reducePointerState = (
 @.claude/rules/react/stories.md
 @.claude/rules/react/layout-change.md
 
+### Tailwind
+
+@.claude/rules/tailwind.md
+
 ### 条件分岐
 
 @.claude/rules/if-intent.md
