@@ -1,5 +1,3 @@
-import { CSSProperties } from 'react'
-
 import { cn } from '@/utils/cn'
 
 /** グリッド形状 */
@@ -13,19 +11,6 @@ export const BOT_SIZE = 56
 
 /** 床の傾き(rotateX, deg)の初期値 */
 export const INITIAL_TILT_DEG = 55
-
-/**
- * 値調整スライダーの label スタイル
- *
- * - 1 要素 1 行にし、見出し | バー | 値 の列を全 label で同じ幅に揃える
- * - デバッグパネルの調整スライダー（EN・歩行モーション）で共用する
- */
-export const SLIDER_LABEL_STYLE: CSSProperties = {
-  alignItems: 'center',
-  columnGap: 8,
-  display: 'grid',
-  gridTemplateColumns: '10em 160px auto',
-}
 
 /**
  * 値調整スライダーの label のクラス
