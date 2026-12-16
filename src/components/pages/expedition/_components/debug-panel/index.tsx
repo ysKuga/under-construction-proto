@@ -55,8 +55,12 @@ export const DebugPanel = () => {
       <button
         aria-label="デバッグ"
         className={cn(
-          // 共通: 丸いアイコンボタン。選択肢パネルの呼び出しボタンの右隣に置き、ポップオーバーの anchor になる
-          'absolute z-10 ml-1 rounded-full border border-gray-300 bg-white p-1.5 text-gray-600 [anchor-name:--expedition-debug-panel] [position-anchor:--expedition-choice-panel] [position-area:right]',
+          // 共通（見た目）: 丸いアイコンボタン
+          'rounded-full border border-gray-300 bg-white p-1.5 text-gray-600',
+          // 共通（配置）: 選択肢パネルの呼び出しボタンの右隣
+          'absolute z-10 ml-1 [position-anchor:--expedition-choice-panel] [position-area:right]',
+          // 共通（anchor）: ポップオーバーの位置の基準
+          '[anchor-name:--expedition-debug-panel]',
           // hover
           'hover:bg-gray-100',
         )}
@@ -68,16 +72,24 @@ export const DebugPanel = () => {
       </button>
       <div
         className={cn(
-          // 共通: popover の既定スタイルを打ち消した透明な外枠（クリックは中の枠のみ受ける）。上端・左端は呼び出しボタン、右端はステージの段の右端、下端は画面端から 16px
-          'pointer-events-none m-0 size-auto overflow-visible border-0 bg-transparent p-0 [bottom:1rem] [left:anchor(left)] [position-anchor:--expedition-debug-panel] [right:anchor(--expedition-stage-section_right)] [top:anchor(top)]',
+          // 共通（打消し）: popover の既定スタイルを打ち消した透明な外枠
+          'm-0 size-auto overflow-visible border-0 bg-transparent p-0',
+          // 共通（クリック）: 外枠は透過し、中の枠のみ受ける
+          'pointer-events-none',
+          // 共通（位置）: 上端・左端は呼び出しボタン、右端はステージの段の右端、下端は画面端から 16px
+          '[position-anchor:--expedition-debug-panel] [top:anchor(top)] [left:anchor(left)] [right:anchor(--expedition-stage-section_right)] [bottom:1rem]',
         )}
         id={POPOVER_ID}
         popover="manual"
       >
         <div
           className={cn(
-            // 共通: 枠・影。高さは中身に合わせ、外枠を超えたら縦スクロール
-            'rounded border border-gray-300 bg-white p-3 shadow pointer-events-auto max-h-full overflow-y-auto',
+            // 共通（見た目）: 枠・影
+            'rounded border border-gray-300 bg-white p-3 shadow',
+            // 共通（クリック）: 外枠の pointer-events-none を戻す
+            'pointer-events-auto',
+            // 共通（高さ）: 中身に合わせ、外枠を超えたら縦スクロール
+            'max-h-full overflow-y-auto',
           )}
         >
           <button
