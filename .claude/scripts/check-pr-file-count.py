@@ -1,7 +1,7 @@
 """PR の作成・draft 解除の前に、変更ファイル数を数えて上限超えなら確認を求める
 
 - PreToolUse(Bash) の hook。`gh pr create` / `gh pr ready` のみ対象
-- 数えない: 削除(D)・中身を変えない移動(R100)
+- 数えない: 削除(D)・中身を変えない移動(R100)・steering(.claude/.steering/ 配下)
 - 上限超えでも止めない。`ask` でユーザーへ理由の確認を求める(.claude/rules/pr.md「粒度」)
 """
 
@@ -11,6 +11,7 @@ import subprocess
 import sys
 
 LIMIT = 10
+STEERING = ".claude/.steering/"
 
 
 def run(*args: str) -> str:
@@ -36,7 +37,9 @@ def count_files(base: str) -> int:
     return sum(
         1
         for line in status.splitlines()
-        if line and not (line.startswith("D") or line.startswith("R100"))
+        if line
+        and not (line.startswith("D") or line.startswith("R100"))
+        and not line.split("\t")[-1].startswith(STEERING)
     )
 
 
@@ -53,7 +56,7 @@ def main() -> None:
     if count <= LIMIT:
         return
     reason = (
-        f"変更ファイル {count} 件(上限 {LIMIT}、削除・移動のみは除く、base: {base})。"
+        f"変更ファイル {count} 件(上限 {LIMIT}、削除・移動のみ・steering は除く、base: {base})。"
         "分割できないか検討し、超える理由を PR 本文の「補足」へ書いた上で承認する"
     )
     print(
