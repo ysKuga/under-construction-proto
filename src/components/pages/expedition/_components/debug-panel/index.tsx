@@ -61,7 +61,7 @@ export const DebugPanel = () => {
           'absolute z-10 ml-1 [position-anchor:--expedition-choice-panel] [position-area:right]',
           // 共通（anchor）: ポップオーバーの位置の基準
           '[anchor-name:--expedition-debug-panel]',
-          // hover
+          // hover: 背景を薄い灰色に
           'hover:bg-gray-100',
         )}
         popoverTarget={popoverId}
@@ -97,7 +97,7 @@ export const DebugPanel = () => {
             className={cn(
               // 共通: 枠の右上。中身の最初の行が回り込む
               'float-right ml-3 rounded p-1 text-gray-600',
-              // hover
+              // hover: 背景を薄い灰色に
               'hover:bg-gray-100',
             )}
             popoverTarget={popoverId}
@@ -111,7 +111,7 @@ export const DebugPanel = () => {
             className={cn(
               // 子: 行の間隔 12px（最後の子は枠の padding のみ）
               '[&>*]:mb-3 [&>:last-child]:mb-0',
-              // 子（スライダーの grid 以外）: 行内に並べ、間隔 12px。flex にしないのは × の float を回り込ませるため
+              // grid（スライダー）以外の子: 行内に並べ、間隔 12px。flex にしないのは × の float を回り込ませるため
               '[&>:not(.grid)]:mr-3 [&>:not(.grid)]:inline-block [&>:not(.grid)]:align-middle',
             )}
           >
