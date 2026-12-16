@@ -104,6 +104,7 @@ export const reducePointerState = (
 @.claude/rules/react/props-with-children.md
 @.claude/rules/react/stories.md
 @.claude/rules/react/layout-change.md
+@.claude/rules/react/use-id.md
 
 ### Tailwind
 

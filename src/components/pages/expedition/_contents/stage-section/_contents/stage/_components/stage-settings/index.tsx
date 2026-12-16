@@ -1,12 +1,10 @@
 'use client'
 
 import { Pin, PinOff, Settings } from 'lucide-react'
+import { useId } from 'react'
 
 import { StageSliders } from './_components/stage-sliders'
 import { useStageSettings } from './index.hooks'
-
-/** ポップオーバーの id（設定アイコンの `popoverTarget` から参照） */
-const POPOVER_ID = 'expedition-stage-settings'
 
 /**
  * 設定アイコンと、クリックで開く調整スライダーのポップオーバー
@@ -21,13 +19,15 @@ export const StageSettings = () => {
   const { handlePinClick, pinned, popoverRef } = useStageSettings()
   /** ピン留めボタンのアイコン（クリックで変更される先） */
   const PinIcon = pinned ? PinOff : Pin
+  /** ポップオーバーの id（設定アイコンの `popoverTarget` から参照） */
+  const popoverId = useId()
 
   return (
     <>
       <button
         aria-label="設定"
         className="rounded-full border border-gray-300 bg-white p-1.5 text-gray-600 [anchor-name:--expedition-stage-settings] hover:bg-gray-100"
-        popoverTarget={POPOVER_ID}
+        popoverTarget={popoverId}
         title="設定"
         type="button"
       >
@@ -35,7 +35,7 @@ export const StageSettings = () => {
       </button>
       <div
         className="m-0 mt-1 rounded border border-gray-300 bg-white p-3 shadow [position-anchor:--expedition-stage-settings] [position-area:bottom_span-right]"
-        id={POPOVER_ID}
+        id={popoverId}
         popover={pinned ? 'manual' : 'auto'}
         ref={popoverRef}
       >
