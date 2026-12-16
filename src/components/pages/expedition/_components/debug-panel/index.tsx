@@ -1,6 +1,7 @@
 'use client'
 
 import { Bug, X } from 'lucide-react'
+import { useId } from 'react'
 
 import { cn } from '@/utils/cn'
 
@@ -10,9 +11,6 @@ import { FogMode } from '../../_stores/fog/types'
 import { EnergySliders } from './_components/energy-sliders'
 import { MotionSliders } from './_components/motion-sliders'
 import { useDebugPanel } from './index.hooks'
-
-/** ポップオーバーの id（呼び出しボタン・× の `popoverTarget` から参照） */
-const POPOVER_ID = 'expedition-debug-panel'
 
 /** 「初期表示」select の選択肢 */
 const FOG_MODE_OPTIONS: readonly { label: string; value: FogMode }[] = [
@@ -49,6 +47,8 @@ export const DebugPanel = () => {
     setFogMode,
     setShowVisited,
   } = useDebugPanel()
+  /** ポップオーバーの id（呼び出しボタン・× の `popoverTarget` から参照） */
+  const popoverId = useId()
 
   return (
     <>
@@ -64,7 +64,7 @@ export const DebugPanel = () => {
           // hover
           'hover:bg-gray-100',
         )}
-        popoverTarget={POPOVER_ID}
+        popoverTarget={popoverId}
         title="デバッグ"
         type="button"
       >
@@ -79,7 +79,7 @@ export const DebugPanel = () => {
           // 共通（位置）: 上端・左端は呼び出しボタン、右端はステージの段の右端、下端は画面端から 16px
           '[position-anchor:--expedition-debug-panel] [top:anchor(top)] [left:anchor(left)] [right:anchor(--expedition-stage-section_right)] [bottom:1rem]',
         )}
-        id={POPOVER_ID}
+        id={popoverId}
         popover="manual"
       >
         <div
@@ -100,7 +100,7 @@ export const DebugPanel = () => {
               // hover
               'hover:bg-gray-100',
             )}
-            popoverTarget={POPOVER_ID}
+            popoverTarget={popoverId}
             popoverTargetAction="hide"
             title="デバッグを閉じる"
             type="button"
