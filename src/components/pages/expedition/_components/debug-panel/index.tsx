@@ -29,7 +29,7 @@ const FOG_MODE_OPTIONS: readonly { label: string; value: FogMode }[] = [
  * - ポップオーバーは `popover="manual"`（外側のクリックで閉じない。選択肢パネルを閉じないため）
  *   - 上端・左端: 呼び出しボタン。右端: ステージの段（手数の履歴等）の右端。下端: 画面端から 16px
  *   - 外枠は透明で範囲を埋め、中の枠を中身の高さにする（`max-h-full`、あふれたら縦スクロール）
- *   - 右上の × で閉じる。× は中身の右に並べる（重ねないため、右の余白を × の分空けずに済む）
+ *   - 右上の × で閉じる。× は float で右上へ置き、中身の最初の行を回り込ませる（× の下に余白を作らないため）
  * - 霧・歩行モーション・移動可能マス表示は各 store へ書き込み、stage content が購読する
  * - 盤面生成（issue #315）: seed 入力欄の値で「生成」、新しい seed をランダムに選んで「再生成」する。\
  *   生成で配下ごと再マウントされるため、入力欄は `defaultValue` で現在の seed を表示する
@@ -76,17 +76,32 @@ export const DebugPanel = () => {
       >
         <div
           className={cn(
-            // 共通: 枠・影。中身と × を横並び（× は上端）。高さは中身に合わせ、外枠を超えたら縦スクロール
-            'rounded border border-gray-300 bg-white p-3 shadow pointer-events-auto flex items-start gap-2 max-h-full overflow-y-auto',
+            // 共通: 枠・影。高さは中身に合わせ、外枠を超えたら縦スクロール
+            'rounded border border-gray-300 bg-white p-3 shadow pointer-events-auto max-h-full overflow-y-auto',
           )}
         >
+          <button
+            aria-label="デバッグを閉じる"
+            className={cn(
+              // 共通: 枠の右上。中身の最初の行が回り込む
+              'float-right ml-3 rounded p-1 text-gray-600',
+              // hover
+              'hover:bg-gray-100',
+            )}
+            popoverTarget={POPOVER_ID}
+            popoverTargetAction="hide"
+            title="デバッグを閉じる"
+            type="button"
+          >
+            <X size={14} />
+          </button>
           <div
-            style={{
-              alignItems: 'center',
-              display: 'flex',
-              flexWrap: 'wrap',
-              gap: 12,
-            }}
+            className={cn(
+              // 子: 行の間隔 12px（最後の子は枠の padding のみ）
+              '[&>*]:mb-3 [&>:last-child]:mb-0',
+              // 子（スライダーの grid 以外）: 行内に並べ、間隔 12px。flex にしないのは × の float を回り込ませるため
+              '[&>:not(.grid)]:mr-3 [&>:not(.grid)]:inline-block [&>:not(.grid)]:align-middle',
+            )}
           >
             <label>
               初期表示{' '}
@@ -152,21 +167,6 @@ export const DebugPanel = () => {
             <EnergySliders />
             <MotionSliders />
           </div>
-          <button
-            aria-label="デバッグを閉じる"
-            className={cn(
-              // 共通: 中身の右（中身が狭くても右端へ寄せる）
-              'ml-auto rounded p-1 text-gray-600',
-              // hover
-              'hover:bg-gray-100',
-            )}
-            popoverTarget={POPOVER_ID}
-            popoverTargetAction="hide"
-            title="デバッグを閉じる"
-            type="button"
-          >
-            <X size={14} />
-          </button>
         </div>
       </div>
     </>
