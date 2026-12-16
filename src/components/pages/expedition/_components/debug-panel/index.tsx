@@ -27,7 +27,7 @@ const FOG_MODE_OPTIONS: readonly { label: string; value: FogMode }[] = [
  * - 本実装（`_contents/index.tsx`）には並べず、story で基本構成と組み合わせる
  * - 呼び出しボタンは CSS anchor positioning で選択肢パネルの呼び出しボタンの右隣へ寄せる
  * - ポップオーバーは `popover="manual"`（外側のクリックで閉じない。選択肢パネルを閉じないため）
- *   - 上端・左端: 呼び出しボタン。右端・下端: 画面端から 16px
+ *   - 上端・左端: 呼び出しボタン。右端: ステージの段（手数の履歴等）の右端。下端: 画面端から 16px
  *   - 外枠は透明で範囲を埋め、中の枠を中身の高さにする（`max-h-full`、あふれたら縦スクロール）
  *   - 右上の × で閉じる
  * - 霧・歩行モーション・移動可能マス表示は各 store へ書き込み、stage content が購読する
@@ -68,8 +68,8 @@ export const DebugPanel = () => {
       </button>
       <div
         className={cn(
-          // 共通: popover の既定スタイルを打ち消した透明な外枠（クリックは中の枠のみ受ける）。上端・左端は呼び出しボタン、右端・下端は画面端から 16px
-          'pointer-events-none m-0 size-auto overflow-visible border-0 bg-transparent p-0 [bottom:1rem] [left:anchor(left)] [position-anchor:--expedition-debug-panel] [right:1rem] [top:anchor(top)]',
+          // 共通: popover の既定スタイルを打ち消した透明な外枠（クリックは中の枠のみ受ける）。上端・左端は呼び出しボタン、右端はステージの段の右端、下端は画面端から 16px
+          'pointer-events-none m-0 size-auto overflow-visible border-0 bg-transparent p-0 [bottom:1rem] [left:anchor(left)] [position-anchor:--expedition-debug-panel] [right:anchor(--expedition-stage-section_right)] [top:anchor(top)]',
         )}
         id={POPOVER_ID}
         popover="manual"
