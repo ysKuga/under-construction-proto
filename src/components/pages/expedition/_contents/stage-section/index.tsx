@@ -1,5 +1,7 @@
 'use client'
 
+import { cn } from '@/utils/cn'
+
 import { BotStatusPanel } from './_contents/bot-status-panel'
 import { CellInfoPanel } from './_contents/cell-info-panel'
 import { MoveHistoryPanel } from './_contents/move-history-panel'
@@ -22,9 +24,17 @@ import { Stage } from './_contents/stage'
  * - 段をまたぐ要素は、子を包む要素の `col-span` で指定する（子は配置を持たない）
  * - `md` 未満のマスの情報: 包む要素を `h-0 min-h-full` にし、行の高さへ寄与させず bot の状態表示が決めた高さに合わせる
  *   - `h-full` だけでは中身の量で行が伸び、状態表示が正方形でなくなるため
+ * - anchor `--expedition-stage-section`: デバッグ要素のポップオーバーが右端を揃える
  */
 export const StageSection = () => (
-  <div className="grid w-full grid-cols-[auto_1fr] gap-4 md:w-min md:grid-cols-[auto_auto] md:items-center md:gap-x-0">
+  <div
+    className={cn(
+      // 共通: 2 列の grid。画面幅を使い、右端をデバッグ要素のポップオーバーの基準にする
+      'grid w-full grid-cols-[auto_1fr] gap-4 [anchor-name:--expedition-stage-section]',
+      // md 以上: ステージを含む段の幅。ステージと bot の状態表示を横並び
+      'md:w-min md:grid-cols-[auto_auto] md:items-center md:gap-x-0',
+    )}
+  >
     <div className="col-span-2 justify-self-center md:col-span-1">
       <Stage />
     </div>
