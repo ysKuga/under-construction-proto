@@ -77,7 +77,7 @@ export const DebugPanel = () => {
         <div
           className={cn(
             // 共通: 枠・影。右上の × の基準・その分の右の余白。高さは中身に合わせ、外枠を超えたら縦スクロール
-            'rounded border border-gray-300 bg-white p-3 pr-14 shadow pointer-events-auto relative max-h-full overflow-y-auto',
+            'rounded border border-gray-300 bg-white p-3 pr-9 shadow pointer-events-auto relative max-h-full overflow-y-auto',
           )}
         >
           <button
