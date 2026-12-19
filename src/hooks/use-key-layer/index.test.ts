@@ -1,6 +1,6 @@
 import { fireEvent, renderHook } from '@testing-library/react'
 
-import { KeyLayerHandler, useKeyLayer } from '.'
+import { KeyLayerHandler, pushKeyLayer, useKeyLayer } from '.'
 
 const renderLayer = (
   handler: KeyLayerHandler,
@@ -96,5 +96,41 @@ describe('useKeyLayer', () => {
 
     expect(escape).toHaveBeenCalledTimes(1)
     expect(tab).not.toHaveBeenCalled()
+  })
+})
+
+describe('pushKeyLayer', () => {
+  it('呼んだ時点で最上位へ積み、戻り値で外す', () => {
+    const lower = vi.fn<KeyLayerHandler>()
+    const upper = vi.fn<KeyLayerHandler>()
+
+    const { unmount } = renderLayer(lower)
+    const removeUpper = pushKeyLayer('Escape', upper)
+
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(upper).toHaveBeenCalledTimes(1)
+    expect(lower).not.toHaveBeenCalled()
+
+    removeUpper()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(upper).toHaveBeenCalledTimes(1)
+    expect(lower).toHaveBeenCalledTimes(1)
+
+    unmount()
+  })
+
+  it('後から積んだ useKeyLayer の層が先に処理する', () => {
+    const pushed = vi.fn<KeyLayerHandler>()
+    const later = vi.fn<KeyLayerHandler>()
+
+    const removePushed = pushKeyLayer('Escape', pushed)
+    const { unmount } = renderLayer(later)
+
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(later).toHaveBeenCalledTimes(1)
+    expect(pushed).not.toHaveBeenCalled()
+
+    unmount()
+    removePushed()
   })
 })

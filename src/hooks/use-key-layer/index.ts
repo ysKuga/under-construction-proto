@@ -60,6 +60,28 @@ const removeLayer = (key: string, layer: KeyLayer) => {
 }
 
 /**
+ * 層を最上位へ積み、外す関数を返す
+ *
+ * - `useKeyLayer` の `enabled` を経ず、DOM の event（`toggle` 等）から命令的に積む用途
+ *   - 積み順は呼んだ時点で決まる。レンダー・effect の順に左右されない
+ *
+ * @param key 対象キー（`KeyboardEvent.key`）
+ * @param handler 押下時の処理。`false` を返すと下の層へ回す
+ * @returns 層を外す関数
+ */
+export const pushKeyLayer = (
+  key: string,
+  handler: KeyLayerHandler,
+): (() => void) => {
+  /** 積む層 */
+  const layer: KeyLayer = { handlerRef: { current: handler } }
+
+  pushLayer(key, layer)
+
+  return () => removeLayer(key, layer)
+}
+
+/**
  * キー押下の処理を層として積み、最上位の層にだけ処理させる
  *
  * - ESC 等の汎用キーを 1 つの操作が占有しないよう、key ごとに LIFO で管理する
@@ -89,12 +111,6 @@ export const useKeyLayer = (
   useEffect(() => {
     if (!enabled) return
 
-    const layer: KeyLayer = { handlerRef }
-
-    pushLayer(key, layer)
-
-    return () => {
-      removeLayer(key, layer)
-    }
+    return pushKeyLayer(key, (event) => handlerRef.current(event))
   }, [enabled, key])
 }
