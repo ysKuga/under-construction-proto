@@ -26,7 +26,7 @@
   - 現状: 🚩🪨… の行がはみ出し、ページ幅が 410px になる（2026-11-02 確認）
   - Esc で閉じる・ピン留めを、再レンダリングしない形で 3 つの PR に積む
     1. `393-debug-escape-01-push-key-layer`: `useKeyLayer` へ `pushKeyLayer` を足す（main ベース）
-       - [_pr/pr-428-push-key-layer/design.md](_pr/pr-428-push-key-layer/design.md)
+       - [_closed/pr-428-push-key-layer/design.md](_closed/pr-428-push-key-layer/design.md)
     2. `393-debug-escape-02-escape`: Esc で閉じる（`useCloseOnEscape`）
     3. `393-debug-escape-03-pin`: ピン留め（checkbox + `peer-checked:`）
     - (decision-records.md 2026-12-19 Esc・ピン留めの作り直し)
