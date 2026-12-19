@@ -25,6 +25,7 @@
   - 現状: 演出より先にパネルが表示される（2026-11-09）
   - デバッグで EN を 0 にした瞬間、パネルが表示されない（同期・デバッグパネル化の後に確認）
   - (decision-records.md 2026-11-09 救助パネルの表示時機)
+  - [_pr/pr-434-expedition-rescue-timing/design.md](_pr/pr-434-expedition-rescue-timing/design.md)
 - [ ] 設定・選択肢・デバッグのパネルの挙動と実装を揃える
   - 開きっぱなし（ピン留め）・Esc での閉じ等
   - 呼び出しボタンの挙動を含む
