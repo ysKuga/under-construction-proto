@@ -35,7 +35,10 @@ description: 着手確定済みの作業について、空コミットで PR を
   - 切る前に、依存先の PR がマージ済みでないか確かめる
     - `git fetch --prune` と `gh pr view <依存先の PR 番号> --json state`
       - 手元の `origin/<依存先ブランチ>` は、リモートで消えた後も残って見える
-    - MERGED の場合: main を最新にしてから main で切り、`--base main` で PR を作る
+    - MERGED の場合
+      - main を最新にする
+      - main から切る
+      - `--base main` で PR を作る
     - 切った後に分かった場合: `git rebase --onto main <依存先の head>` で付け替える
       - main と依存先の head の中身が同じなら付け替えは要らない(`git diff <依存先の head> main` が空)
     - 理由: PR #429 で、マージ済みの PR #428 のブランチをベースに `gh pr create` し失敗した(`Base ref must be a branch`)
