@@ -29,9 +29,11 @@ export const useDebugPanel = (): UseDebugPanelReturn => {
   const seedInputRef = useRef<HTMLInputElement>(null)
   /** ポップオーバーの要素（Esc で閉じる層の積み・外しに使う） */
   const popoverRef = useRef<HTMLDivElement>(null)
+  /** ピン留めの checkbox（ピン留め中は Esc で閉じない） */
+  const pinInputRef = useRef<HTMLInputElement>(null)
 
-  // 開いている間、Esc で閉じる
-  useEffectCloseOnEscape(popoverRef)
+  // 開いている間、Esc で閉じる（ピン留め中を除く）
+  useEffectCloseOnEscape(popoverRef, pinInputRef)
 
   /** 入力欄の seed で盤面を生成する（数値でなければ何もしない） */
   const handleGenerateClick = useCallback(() => {
@@ -60,6 +62,7 @@ export const useDebugPanel = (): UseDebugPanelReturn => {
     handleGenerateClick,
     handleRegenerateClick,
     handleReset: reset,
+    pinInputRef,
     popoverRef,
     seed,
     seedInputRef,
