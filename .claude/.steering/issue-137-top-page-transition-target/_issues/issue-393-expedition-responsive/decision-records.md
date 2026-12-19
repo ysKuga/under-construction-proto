@@ -161,3 +161,5 @@
   - [_closed/pr-428-push-key-layer/design.md](_closed/pr-428-push-key-layer/design.md)
 - 2026-12-19（デバッグ要素の Esc）: デバッグ要素を Esc で閉じる `useEffectCloseOnEscape` を足した（PR #429）
   - [_closed/pr-429-expedition-debug-escape/design.md](_closed/pr-429-expedition-debug-escape/design.md)
+- 2026-12-19（デバッグ要素のピン留め）: デバッグ要素のピン留めを足した（PR #431）。「デバッグ要素を 375px で画面に収める」を完了にした
+  - [_closed/pr-431-expedition-debug-pin/design.md](_closed/pr-431-expedition-debug-pin/design.md)
