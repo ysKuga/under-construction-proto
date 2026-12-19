@@ -14,7 +14,7 @@ PR: #429（親: #393）
 - 対象: [debug-panel](../../../../../../../src/components/pages/expedition/_components/debug-panel)
 - 基準: [docs/performance](../../../../../../../docs/performance/README.md)「開閉・トグル等の UI の表示状態」
 - `toggle` event で、開いた時に `pushKeyLayer` で層を積み、閉じた時に外す
-  - `pushKeyLayer`: [use-key-layer](../../../../../../../src/hooks/use-key-layer/index.ts)（PR #428、[design](../../_closed/pr-428-push-key-layer/design.md)）
+  - `pushKeyLayer`: [use-key-layer](../../../../../../../src/hooks/use-key-layer/index.ts)（PR #428、[design](../pr-428-push-key-layer/design.md)）
 - Esc で閉じた時、keydown を `preventDefault()` する
   - しないとブラウザ標準の Esc で選択肢パネル（`popover="auto"`）まで閉じる
 - 設計: (../../decision-records.md 2026-12-19 Esc・ピン留めの作り直し)

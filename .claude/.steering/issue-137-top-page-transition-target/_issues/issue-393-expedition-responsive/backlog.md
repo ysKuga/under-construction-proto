@@ -26,7 +26,7 @@
   - 現状: 🚩🪨… の行がはみ出し、ページ幅が 410px になる（2026-11-02 確認）
   - Esc で閉じる・ピン留めを、再レンダリングしない形で PR に積む（`pushKeyLayer` は追加済み、PR #428）
     1. `393-debug-escape-02-escape`: Esc で閉じる（`useCloseOnEscape`）
-       - [_pr/pr-429-expedition-debug-escape/design.md](_pr/pr-429-expedition-debug-escape/design.md)
+       - [_closed/pr-429-expedition-debug-escape/design.md](_closed/pr-429-expedition-debug-escape/design.md)
     2. `393-debug-escape-03-pin`: ピン留め（checkbox + `peer-checked:`）
     - (decision-records.md 2026-12-19 Esc・ピン留めの作り直し)
 - [ ] EN 切れの救助のパネルを、EN 切れ演出の開始と同時に表示する
