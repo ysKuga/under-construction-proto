@@ -159,3 +159,5 @@
     - 重なったパネルは、パネル自体・呼び出しボタンのクリックで最前面へ出す
 - 2026-12-19（pushKeyLayer）: `useKeyLayer` へ、層を命令的に積む・外す `pushKeyLayer` を足した（PR #428）
   - [_closed/pr-428-push-key-layer/design.md](_closed/pr-428-push-key-layer/design.md)
+- 2026-12-19（デバッグ要素の Esc）: デバッグ要素を Esc で閉じる `useEffectCloseOnEscape` を足した（PR #429）
+  - [_closed/pr-429-expedition-debug-escape/design.md](_closed/pr-429-expedition-debug-escape/design.md)

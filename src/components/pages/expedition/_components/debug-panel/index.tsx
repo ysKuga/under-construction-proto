@@ -28,6 +28,7 @@ const FOG_MODE_OPTIONS: readonly { label: string; value: FogMode }[] = [
  *   - 上端・左端: 呼び出しボタン。右端: ステージの段（手数の履歴等）の右端。下端: 画面端から 16px
  *   - 外枠は透明で範囲を埋め、中の枠を中身の高さにする（`max-h-full`、あふれたら縦スクロール）
  *   - 右上の × で閉じる。× は float で右上へ置き、中身の最初の行を回り込ませる（× の下に余白を作らないため）
+ *   - Esc で閉じる。開閉は DOM 側（Popover API）で持ち、再レンダリングしない（`useEffectCloseOnEscape`）
  * - 霧・歩行モーション・移動可能マス表示は各 store へ書き込み、stage content が購読する
  * - 盤面生成（issue #315）: seed 入力欄の値で「生成」、新しい seed をランダムに選んで「再生成」する。\
  *   生成で配下ごと再マウントされるため、入力欄は `defaultValue` で現在の seed を表示する
@@ -40,6 +41,7 @@ export const DebugPanel = () => {
     handleGenerateClick,
     handleRegenerateClick,
     handleReset,
+    popoverRef,
     seed,
     seedInputRef,
     setDisplayMode,
@@ -81,6 +83,7 @@ export const DebugPanel = () => {
         )}
         id={popoverId}
         popover="manual"
+        ref={popoverRef}
       >
         <div
           className={cn(
