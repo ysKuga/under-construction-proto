@@ -157,3 +157,5 @@
   - 挙動の統一: 設定パネルの呼び出しボタン・開きっぱなし・Esc での閉じ等を、他のパネルと揃える
   - 表示領域: パネル用の領域を用意し（`createPortal` 等）、開いた順に新しいものほど右下へずらして重ねる
     - 重なったパネルは、パネル自体・呼び出しボタンのクリックで最前面へ出す
+- 2026-12-19（pushKeyLayer）: `useKeyLayer` へ、層を命令的に積む・外す `pushKeyLayer` を足した（PR #428）
+  - [_closed/pr-428-push-key-layer/design.md](_closed/pr-428-push-key-layer/design.md)
