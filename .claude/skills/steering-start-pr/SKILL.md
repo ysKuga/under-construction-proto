@@ -32,6 +32,14 @@ description: 着手確定済みの作業について、空コミットで PR を
   - ブランチ名は連番付き(例: `393-rescue-sync-01-register-timing`、同「積んだ PR のブランチ名」)
   - 2 つ目以降、1 つ前の連番のブランチから切り、本スキルで 1 PR ずつ作る
 - 未マージ PR に依存する場合は依存先ブランチから切る([.claude/rules/pr.md](../../rules/pr.md)「ベースブランチ」)
+  - 切る前に、依存先の PR がマージ済みでないか確かめる
+    - `git fetch --prune` と `gh pr view <依存先の PR 番号> --json state`
+      - 手元の `origin/<依存先ブランチ>` は、リモートで消えた後も残って見える
+    - MERGED の場合: main を最新にしてから main で切り、`--base main` で PR を作る
+    - 切った後に分かった場合: `git rebase --onto main <依存先の head>` で付け替える
+      - main と依存先の head の中身が同じなら付け替えは要らない(`git diff <依存先の head> main` が空)
+    - 理由: PR #429 で、マージ済みの PR #428 のブランチをベースに `gh pr create` し失敗した(`Base ref must be a branch`)
+      - 原因の調査とユーザーへの確認の往復を要した
 - 作業途中の PR から下準備を切り出す場合(元の PR が切り出す PR に依存する)
   - 切り出す PR のブランチは main(または元の PR のベース)から切る
   - 下準備は切り出す PR のブランチ上で実装する
