@@ -16,6 +16,8 @@ export type UseDebugPanelReturn = {
   handleRegenerateClick: () => void
   /** 「リセット」クリック時。全 store（position/items 等）を初期状態に戻す */
   handleReset: () => void
+  /** ポップオーバーの要素 */
+  popoverRef: RefObject<HTMLDivElement | null>
   /** 盤面生成の seed（未指定なら既定の固定配置） */
   seed: number | undefined
   /** seed 入力欄 */
