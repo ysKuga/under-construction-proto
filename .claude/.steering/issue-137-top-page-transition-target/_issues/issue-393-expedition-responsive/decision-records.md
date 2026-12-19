@@ -140,3 +140,22 @@
   - 開閉: `popover="manual"`（× で閉じる）とピン留め
     - 理由: `auto` だと、開く・操作する時に選択肢パネル（`auto`）が閉じる
   - 中身: 今の `<details>` の中身をそのまま移す
+- 2026-12-19（Esc・ピン留めの作り直し）: PR #417 の Esc・ピン留めを、`useState` を使わず再レンダリングしない形で作り直す
+  - 基準: docs/performance「開閉・トグル等の UI の表示状態」
+  - Esc: `toggle` event で、開いた時に `pushKeyLayer` で層を積み、閉じた時に外す
+    - `useKeyLayer` の `enabled` へ開閉の state を渡す形は、開閉のたび再レンダリングする
+    - 常時積んで閉じている間 `false` を返す形は不可: 開いた時点で最上位に積む順が保てない
+    - Esc で閉じた時、keydown を `preventDefault()` する: しないとブラウザ標準の Esc で選択肢パネル（`popover="auto"`）まで閉じる
+  - ピン留め: `sr-only peer` の checkbox + `peer-checked:` でアイコンを切り替え、Esc の処理は押下時に `.checked` を読む
+    - ピン留め中は `false` を返して下の層へ回す。ピン留めの解除で層を積み直さない（開いた時点の位置のまま）
+    - 閉じた時（× 含む）、`toggle` event で checkbox を外す
+    - 不採用: `useCssToggle`。`toggledClassName` は出し入れ専用、checkbox は操作できない（`display:none`・`aria-hidden`）
+  - CustomEvent は足さない: 開閉・ピン留めはパネル自身のプロパティ（event-driven-ui「プロパティとロジックの分離」）
+  - 375px: 右上のアイコンが 44px 幅になり、最初の行がアイコンの下へ落ちる。許容する
+- 2026-12-19（パネルの表示領域）: 検討事項として残す（今後検討）
+  - 発端: 1280px で選択肢パネルがデバッグの呼び出しボタンを覆い、押せない（2026-12-14 デバッグパネルで既知）
+  - 挙動の統一: 設定パネルの呼び出しボタン・開きっぱなし・Esc での閉じ等を、他のパネルと揃える
+  - 表示領域: パネル用の領域を用意し（`createPortal` 等）、開いた順に新しいものほど右下へずらして重ねる
+    - 重なったパネルは、パネル自体・呼び出しボタンのクリックで最前面へ出す
+- 2026-12-19（pushKeyLayer）: `useKeyLayer` へ、層を命令的に積む・外す `pushKeyLayer` を足した（PR #428）
+  - [_closed/pr-428-push-key-layer/design.md](_closed/pr-428-push-key-layer/design.md)
