@@ -54,6 +54,10 @@ expedition の standalone-bot の分割(PR #402)で、規約の確認の指摘�
 
 - ラインコメントで処理内容 簡潔に記述する
 - カスタムフック化を優先する。フック名は `useEffect〜` とする
+  - 対象: 中身が `useEffect` だけの hook
+  - 既存の hook の名前を前例にする前に、中身が `useEffect` だけか確かめる
+    - 例: choice-panel の `useCloseOnEscape` は `useKeyLayer` も呼ぶ。effect だけのデバッグ要素の hook は `useEffectCloseOnEscape`
+  - 理由: PR #429 で、前例に合わせて `useCloseOnEscape` と名付け、rules-reviewer の指摘で改名した
 
 ## create~Context 系ユーティリティの再 export
 
