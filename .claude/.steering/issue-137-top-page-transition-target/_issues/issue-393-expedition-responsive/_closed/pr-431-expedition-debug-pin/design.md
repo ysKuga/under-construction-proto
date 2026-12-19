@@ -17,7 +17,7 @@ PR: #431（親: #393）
   - Esc の処理は押下時に `.checked` を読み、ピン留め中は `false` を返して下の層へ回す
   - ピン留めの解除で層を積み直さない（開いた時点の位置のまま）
   - 閉じた時（× 含む）、`toggle` event で checkbox を外す
-- Esc で閉じる処理: [use-effect-close-on-escape](../../../../../../../src/components/pages/expedition/_components/debug-panel/_hooks/use-effect-close-on-escape.ts)（PR #429、[design](../../_closed/pr-429-expedition-debug-escape/design.md)）
+- Esc で閉じる処理: [use-effect-close-on-escape](../../../../../../../src/components/pages/expedition/_components/debug-panel/_hooks/use-effect-close-on-escape.ts)（PR #429、[design](../pr-429-expedition-debug-escape/design.md)）
 - PR #417 の試作からピン留め部分のみ取り込む
   - checkbox・`pinInputRef`・`peer-checked:` のアイコン切替・閉じた時に checkbox を外す処理
 - 設計: (../../decision-records.md 2026-12-19 Esc・ピン留めの作り直し)
