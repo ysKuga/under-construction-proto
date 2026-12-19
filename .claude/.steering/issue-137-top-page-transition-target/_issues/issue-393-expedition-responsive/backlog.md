@@ -24,10 +24,8 @@
   - デバッグ要素を、呼び出しボタン＋ポップオーバーにする（選択肢パネルと同じ形）
   - (decision-records.md 2026-12-14 デバッグパネル)
   - 現状: 🚩🪨… の行がはみ出し、ページ幅が 410px になる（2026-11-02 確認）
-  - Esc で閉じる・ピン留めを、再レンダリングしない形で PR に積む（`pushKeyLayer` は追加済み、PR #428）
-    1. `393-debug-escape-02-escape`: Esc で閉じる（`useCloseOnEscape`）
-       - [_closed/pr-429-expedition-debug-escape/design.md](_closed/pr-429-expedition-debug-escape/design.md)
-    2. `393-debug-escape-03-pin`: ピン留め（checkbox + `peer-checked:`）
+  - Esc で閉じる・ピン留めを、再レンダリングしない形で PR に積む（`pushKeyLayer`・Esc で閉じるは追加済み、PR #428・#429）
+    1. `393-debug-escape-03-pin`: ピン留め（checkbox + `peer-checked:`）
     - (decision-records.md 2026-12-19 Esc・ピン留めの作り直し)
 - [ ] EN 切れの救助のパネルを、EN 切れ演出の開始と同時に表示する
   - 独立した PR
