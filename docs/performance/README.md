@@ -14,6 +14,10 @@
 - **`useFrame` 内でのみ読み書きし、Three.js オブジェクトへ反映するだけの値** → `useRef` で持つ ([.claude/rules/react/r3f-state.md](../../.claude/rules/react/r3f-state.md))。
 - **他 component から購読される内部状態** → zustand vanilla store + selector 購読で、実際に参照する component のみ再レンダリング対象にする ([component-input-layers](../concept/implementation/component-input-layers/README.md))。
 - **外部への通知だけで自身の表示に関与しない値** → event 発行 ([event-driven-ui](../concept/implementation/event-driven-ui/README.md)) や ref で足りる。
+- **開閉・トグル等の UI の表示状態** (モーダル・ポップオーバーの開閉、ピン留め等) → DOM 側で持ち、`useState` に置かないことを **検討** する。
+  - 必要であれば `useState` 等も使う
+  - 開閉: Popover API (`popoverTarget`・`:popover-open`)
+  - トグル: hidden checkbox の `:checked` ([useCssToggle](../../src/hooks/use-css-toggle.tsx))
 
 ### グレーゾーン: 値の一部の変化だけが UI に効く
 
