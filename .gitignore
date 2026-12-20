@@ -38,7 +38,7 @@ yarn-debug.log*
 yarn-error.log*
 
 # 動作確認用一時スクリプト
-/scratch/
+/.claude/.scratch/
 
 /.next
 /.vite

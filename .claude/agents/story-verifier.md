@@ -36,7 +36,7 @@ curl -s "http://localhost:6006/index.json"
 
 ### 3. 検証スクリプトを作成・実行する
 
-- ファイル名は `scratch/verify.mjs` 固定。別名を作らない(許可リスト肥大化防止)
+- ファイル名は `.claude/.scratch/verify.mjs` 固定。別名を作らない(許可リスト肥大化防止)
 - 内容は毎回上書きする
 
 ```js
@@ -48,16 +48,16 @@ page.on('console', (m) => m.type() === 'error' && console.log('[console.error]',
 page.on('pageerror', (e) => console.log('[pageerror]', e.message))
 await page.goto('http://localhost:6006/iframe.html?id=<story-id>&viewMode=story')
 // 操作・検証
-await page.screenshot({ path: 'scratch/verify.png' })
+await page.screenshot({ path: '.claude/.scratch/verify.png' })
 await browser.close()
 ```
 
 ```bash
-node scratch/verify.mjs
+node .claude/.scratch/verify.mjs
 ```
 
 - 期待挙動ごとに DOM の状態・計算済みスタイル・タイミングを出力し、判定できる形にする
-- 見た目の確認が必要な場合は `scratch/` へスクリーンショットを保存し、Read で確認する
+- 見た目の確認が必要な場合は `.claude/.scratch/` へスクリーンショットを保存し、Read で確認する
 - `chromium.launch()` が共有ライブラリ不足(`libnss3` 等)で失敗した場合、ユーザー側で `npx playwright install-deps` の実行が必要と報告して終了する(自分では実行しない、sudo も使わない)
 
 #### stage-07 系 story(hex グリッド)の操作
@@ -123,10 +123,10 @@ console.log(await page.evaluate(() => window.__renders))
 ### 4. 後片付け
 
 ```bash
-rm -f scratch/verify.mjs
+rm -f .claude/.scratch/verify.mjs
 ```
 
-- スクリーンショット等、自分が作った `scratch/` 配下のファイルも削除する
+- スクリーンショット等、自分が作った `.claude/.scratch/` 配下のファイルも削除する
 
 ## 出力
 

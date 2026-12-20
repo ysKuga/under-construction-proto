@@ -188,10 +188,10 @@ Storybook + Playwright ヘッドレス Chromium 検証、端末に Chromium 本�
 - 事前に `make playwright-install` 実行要 (sudo 要のため Claude からは実行不可、ユーザー側で実行)。\
   詳細・導入漏れの症状は [docs/package/testing/@playwright/test](docs/package/testing/@playwright/test/README.md)。
 - 導入済なら Playwright script で `chromium.launch()` 直接可、`chromium-cli` 不在時の代替手段。
-- 検証スクリプトは `scratch/verify.mjs` 固定名で作成(都度別名 `verify-xxx.mjs` は禁止)。\
-  許可リスト肥大化防止のため。内容は毎回上書き、`scratch/` は gitignore 対象。
-- 検証完了後、`scratch/verify.mjs` 削除する。放置禁止。
-- 実装途中の UI 確認も `story-verifier` サブエージェントへ委譲。メインで `scratch/verify.mjs` 直接回さない。
+- 検証スクリプトは `.claude/.scratch/verify.mjs` 固定名で作成(都度別名 `verify-xxx.mjs` は禁止)。\
+  許可リスト肥大化防止のため。内容は毎回上書き、`.claude/.scratch/` は gitignore 対象。
+- 検証完了後、`.claude/.scratch/verify.mjs` 削除する。放置禁止。
+- 実装途中の UI 確認も `story-verifier` サブエージェントへ委譲。メインで `.claude/.scratch/verify.mjs` 直接回さない。
   - 理由: 検証出力・スクリーンショット大量でメインのコンテキスト圧迫。使うのは OK/NG・観測値のみ
 - `story-verifier` へ、変更の影響する story 全て渡す(`Default`・`Debug` 等)。一部の story のみの確認禁止。
   - レイアウト変更時、変更対象に加え周辺要素の位置も観測値として返させる
@@ -199,12 +199,28 @@ Storybook + Playwright ヘッドレス Chromium 検証、端末に Chromium 本�
     - `Default` の確認漏れ(`Debug` のみ確認)
     - 周辺要素(ゴール到達表示)の位置ずれ見逃し
 
+### 新しいディレクトリの Tailwind のクラス
+
+常駐 Storybook、新しく作ったディレクトリのクラスを CSS へ入れない場合あり（色・位置が出ない）。
+
+- 対処: `touch src/styles/globals.css`（更新時刻のみ、中身は変えない）で CSS を作り直させる
+- 理由: PR #436 で story の横棒の色・縦線が出ず、`story-verifier` を 2 回やり直した
+
 ### Storybook 常駐
 
 動作確認毎、起動・停止 繰返し禁止。ユーザー側で立ち上げっぱなしにする運用。
 
 - 起動確認・未起動時の起動・起動待ち、`story-verifier` が行う。メインで起動・待機しない(手順重複のため)。
 - 確認後も停止しない(次回以降 再利用のため)。
+
+## 確認の書き出し
+
+ユーザーへ確認・判断を求めて止まる時、毎回 [status-note](.claude/skills/status-note/SKILL.md) で、対象の steering ディレクトリの `status.md`（untracked、コミットしない）へ概要と返答の仕方を書き出す。
+
+- チャットの返答でも、確認事項は `## 確認` の見出しの下へまとめる
+  - 本文の途中・末尾の文章へ混ぜない
+  - 番号付きにし、番号で返答を受けられるようにする
+  - 理由: 確認がどこに書いてあるか探す手間を減らすため
 
 ## パッケージ導入
 
