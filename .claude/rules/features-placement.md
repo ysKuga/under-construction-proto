@@ -4,7 +4,7 @@
 
 - 特定のページでのみ使う → `src/components/pages/<ページ>/` 配下
 - 汎用の hook・utility（機能の単位を持たない） → `src/hooks/`・`src/utils/`
-- 前例: `term-registry`・`action-timeline`
+- 前例: `term-registry`
 
 ## 構成
 
@@ -15,6 +15,7 @@ src/features/<機能>/
   index.stories.tsx  # 機能の確認用 story
   _lib/              # 純粋関数とテスト（xxx.ts・xxx.test.ts）
   _components/       # 機能の表示 component
+  <機能固有>/        # 機能に固有の置き場（例: term-registry の terms/）
 ```
 
 - 使わない置き場は作らない

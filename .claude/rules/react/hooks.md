@@ -38,13 +38,11 @@ component-name/
   - `_stores`・`_contexts` の種類別ファイル(`constants.ts`)は [aggregation-index.md](../aggregation-index.md) に従う
 - 置き場の判断
   - state の保持(`useState`)と、その派生値の計算 → 部品 hook(`_hooks/`)
+    - 例外: 関心（state とその派生値の組）が 1 つなら、ベース hook で持ってよい
+      - 部品 hook が 1 つだけになり、ベース hook が中継するだけになるため
   - 部品 hook 同士の配線(ある部品 hook の戻り値を別の部品 hook へ渡す) → ベース hook
     - 部品 hook 内で同列の部品 hook を import しない([sibling-import.md](../sibling-import.md))
   - 定数 → `index.constants.ts`。部品 hook・ベース hook・`index.tsx` のどこからも参照できる
-- `_hooks/` へ分ける目安: 関心（state とその派生値の組）が 2 つ以上
-  - 関心が 1 つ（state 1 つと派生値のみ）なら、ベース hook で `useState` を持ってよい
-    - 部品 hook が 1 つだけになり、ベース hook が中継するだけになるため
-  - 理由: PR #436 の確認用の表示（timeline-preview）で、rules-reviewer が「要検討」とし判断が分かれた
 
 #### 理由
 
@@ -53,6 +51,11 @@ expedition の standalone-bot の分割(PR #402)で、規約の確認の指摘�
 - `constants.ts` で作成 → 同じ構成の前例(`index.constants.ts`)へ改名
 - 中継の配線を部品 hook へ置いた → 同列の部品 hook の import になり、ベース hook へ移した
 - ベース hook で `useState` を直接持った → 部品 hook へ切り出した
+
+企図のタイムラインの確認用の表示（PR #436）で、関心が 1 つの小さい component のベース hook が `useState` を持った。
+
+- rules-reviewer が「要検討」とし、判断が分かれた
+- 関心が 1 つの場合の例外を足した
 
 ## useEffect
 

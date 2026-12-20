@@ -125,7 +125,7 @@ export const reducePointerState = (
 @.claude/rules/aggregation-index.md
 @.claude/rules/sibling-import.md
 @.claude/rules/move-path-references.md
-@.claude/rules/features-dir.md
+@.claude/rules/features-placement.md
 
 ### 命名の一貫性
 
