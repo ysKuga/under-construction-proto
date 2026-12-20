@@ -1,5 +1,6 @@
 import { Meta, StoryObj } from '@storybook/nextjs-vite'
 
+import { GameClockPreview } from './_components/game-clock-preview'
 import { TimelinePreview as StoryComponent } from './_components/timeline-preview'
 import { Intent } from './types'
 
@@ -26,4 +27,9 @@ export const Default: Story = {
   args: {
     intents: [attack('a', 20), attack('b', 30)],
   },
+}
+
+/** ゲーム内の時計。進行速度の切替で時刻の進みが変わる */
+export const GameClock: Story = {
+  render: () => <GameClockPreview />,
 }
