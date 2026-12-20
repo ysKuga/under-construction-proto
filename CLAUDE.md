@@ -199,6 +199,13 @@ Storybook + Playwright ヘッドレス Chromium 検証、端末に Chromium 本�
     - `Default` の確認漏れ(`Debug` のみ確認)
     - 周辺要素(ゴール到達表示)の位置ずれ見逃し
 
+### 新しいディレクトリの Tailwind のクラス
+
+常駐 Storybook、新しく作ったディレクトリのクラスを CSS へ入れない場合あり（色・位置が出ない）。
+
+- 対処: `touch src/styles/globals.css`（更新時刻のみ、中身は変えない）で CSS を作り直させる
+- 理由: PR #436 で story の横棒の色・縦線が出ず、`story-verifier` を 2 回やり直した
+
 ### Storybook 常駐
 
 動作確認毎、起動・停止 繰返し禁止。ユーザー側で立ち上げっぱなしにする運用。
