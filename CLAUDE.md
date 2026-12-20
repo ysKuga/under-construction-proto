@@ -188,10 +188,10 @@ Storybook + Playwright ヘッドレス Chromium 検証、端末に Chromium 本�
 - 事前に `make playwright-install` 実行要 (sudo 要のため Claude からは実行不可、ユーザー側で実行)。\
   詳細・導入漏れの症状は [docs/package/testing/@playwright/test](docs/package/testing/@playwright/test/README.md)。
 - 導入済なら Playwright script で `chromium.launch()` 直接可、`chromium-cli` 不在時の代替手段。
-- 検証スクリプトは `scratch/verify.mjs` 固定名で作成(都度別名 `verify-xxx.mjs` は禁止)。\
-  許可リスト肥大化防止のため。内容は毎回上書き、`scratch/` は gitignore 対象。
-- 検証完了後、`scratch/verify.mjs` 削除する。放置禁止。
-- 実装途中の UI 確認も `story-verifier` サブエージェントへ委譲。メインで `scratch/verify.mjs` 直接回さない。
+- 検証スクリプトは `.claude/.scratch/verify.mjs` 固定名で作成(都度別名 `verify-xxx.mjs` は禁止)。\
+  許可リスト肥大化防止のため。内容は毎回上書き、`.claude/.scratch/` は gitignore 対象。
+- 検証完了後、`.claude/.scratch/verify.mjs` 削除する。放置禁止。
+- 実装途中の UI 確認も `story-verifier` サブエージェントへ委譲。メインで `.claude/.scratch/verify.mjs` 直接回さない。
   - 理由: 検証出力・スクリーンショット大量でメインのコンテキスト圧迫。使うのは OK/NG・観測値のみ
 - `story-verifier` へ、変更の影響する story 全て渡す(`Default`・`Debug` 等)。一部の story のみの確認禁止。
   - レイアウト変更時、変更対象に加え周辺要素の位置も観測値として返させる
