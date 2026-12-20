@@ -7,3 +7,5 @@
   - [_closed/pr-436-action-timeline-core/design.md](_closed/pr-436-action-timeline-core/design.md)
 - 2026-12-20（時計の PR の分割）: 時計の作成（#439）と expedition への適用を別 PR にする
   - 機能の作成と適用を混ぜない
+- 2026-12-20（ゲーム内の時計）: 実時間 × `timeScale` で進む時計と確認用の story を作った（PR #439）
+  - [_closed/pr-439-action-timeline-game-clock/design.md](_closed/pr-439-action-timeline-game-clock/design.md)
