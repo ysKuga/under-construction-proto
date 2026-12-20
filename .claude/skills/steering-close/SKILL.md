@@ -103,5 +103,9 @@ EOF
 [.claude/rules/commit.md](../../rules/commit.md) に従い、中身の変更有無で分ける。
 
 - 移動 + リンク書換のみ → `chore(steering): ... の steering を close する`
+  - `git add`: 手順 3 でリンクを書き換えたファイル(親 backlog 等)のみ
+    - 移動はスクリプトの `git mv` でステージ済み
+    - 削除された `_pr/` を `git add` に含めない(pathspec エラーで以降のコマンドが止まる)
+    - 理由: PR #439 の close で `git add -A <親>/_pr` が失敗した
 - backlog の完了反映など中身の変更 → `docs(steering): ... を完了にする`
 - 部品側(移動)を先にコミットする
