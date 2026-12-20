@@ -41,6 +41,10 @@ component-name/
   - 部品 hook 同士の配線(ある部品 hook の戻り値を別の部品 hook へ渡す) → ベース hook
     - 部品 hook 内で同列の部品 hook を import しない([sibling-import.md](../sibling-import.md))
   - 定数 → `index.constants.ts`。部品 hook・ベース hook・`index.tsx` のどこからも参照できる
+- `_hooks/` へ分ける目安: 関心（state とその派生値の組）が 2 つ以上
+  - 関心が 1 つ（state 1 つと派生値のみ）なら、ベース hook で `useState` を持ってよい
+    - 部品 hook が 1 つだけになり、ベース hook が中継するだけになるため
+  - 理由: PR #436 の確認用の表示（timeline-preview）で、rules-reviewer が「要検討」とし判断が分かれた
 
 #### 理由
 
