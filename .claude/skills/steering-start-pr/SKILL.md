@@ -62,10 +62,23 @@ gh pr create --draft --base <main or 依存先ブランチ> --assignee @me --tit
 - PR タイトルの issue 番号は手で付ける([.claude/rules/pr.md](../../rules/pr.md))
 - 本文は概要だけでよい。変更内容は [pr-create](../pr-create/SKILL.md) で完成させる
 - 発行された PR 番号を控える
+- 親 issue があれば、本文の PR の一覧へ `- #<PR番号>` を足す
+
+```bash
+gh issue view <issue番号> --json body -q .body > <scratchpad>/<issue番号>.md
+# PR の一覧の末尾へ `- #<PR番号>` を足す（一覧が無ければ末尾へ追記）
+gh issue edit <issue番号> --body-file <scratchpad>/<issue番号>.md
+```
+
+- 理由: PR #436 の作成後に手で足していた
 
 ### 4. steering を作成する
 
 - `_pr/pr-{番号}-slug/` を作成する(検討段階のものがあれば `git mv`)
+- 実装計画（backlog.md）・テストの範囲を決める前に、親 issue の本文・親 design を確認する
+  - 「実装時に検討」「今後」とした項目は、計画・テストに入れない
+  - 最初の PR は、目的を満たす最も単純な形にする
+  - 理由: PR #436 で、親で「戦闘の実装時に検討」とした判断（打ち消し等）を最初の PR の計画・テストへ入れ、範囲を絞り直した
 - [.claude/.steering/CLAUDE.md](../../.steering/CLAUDE.md) の構成に従い3ファイルを置く
   - design.md: `# タイトル` → `PR: #番号`(親があれば `(親: #N)`) → 目的 → 背景・制約 → 懸念・リスク
   - backlog.md: `# 実装計画（<タイトル>）` + 未完了項目
