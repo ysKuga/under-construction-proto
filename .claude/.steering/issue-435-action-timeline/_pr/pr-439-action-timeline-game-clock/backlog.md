@@ -1,8 +1,5 @@
-# 実装計画（expedition への game-clock の導入）
+# 実装計画（ゲーム内の時計）
 
-- [ ] 導入範囲を決める
-  - time-control-03 の `game-clock-store` から持ってくるもの
-  - 時刻の単位・進め方（実時間の経過 × `timeScale`）
-  - 置き場（`src/features/` か expedition 配下か）
-- [ ] 時計を実装する
-- [ ] expedition へ組み込む
+- [ ] 時計の store とテスト
+- [ ] 毎フレーム時計を進める hook
+- [ ] 確認用の表示と story
