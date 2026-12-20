@@ -1,14 +1,19 @@
 ---
 name: status-note
-description: ユーザーへ確認・判断を求める時、作業の概要と返答の仕方を `scratch/status.md` へ書き出す。進め方の確認・承認待ち・質問等、返答を待って止まる場面では毎回使用する。流れたログを遡らずに状況と返し方が分かるようにするのが目的。
+description: ユーザーへ確認・判断を求める時、作業の概要と返答の仕方を、対象の steering ディレクトリの `status.md`（untracked）へ書き出す。進め方の確認・承認待ち・質問等、返答を待って止まる場面では毎回使用する。流れたログを遡らずに状況と返し方が分かるようにするのが目的。
 ---
 
 ## 手順
 
-1. `scratch/status.md` を上書きで書き出す（固定名。都度別名にしない、`scratch/` は gitignore 対象）
+1. 対象の steering ディレクトリの `status.md` を上書きで書き出す（固定名。都度別名にしない）
+   - 置き場: 作業中の issue のディレクトリ（`.claude/.steering/issue-N-slug/status.md`）
+     - issue 非紐づけの作業: `.claude/.steering/status.md`
+   - untracked のまま置く。コミットしない
+     - 理由: git の差分（untracked）に出て、確認しやすいため
+     - steering をコミットする時、ディレクトリ単位で `git add` せず `status.md` を除く
 2. チャットの返答にも確認事項を書く
    - `## 確認` の見出しの下へ番号付きでまとめる（本文へ混ぜない）
-   - 末尾に `scratch/status.md` へ書き出した旨を 1 行添える
+   - 末尾に `status.md` へ書き出した旨を 1 行添える
 
 ## 構成
 
