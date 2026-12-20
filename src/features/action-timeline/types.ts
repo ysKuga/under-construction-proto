@@ -1,3 +1,5 @@
+import { StoreApi } from 'zustand/vanilla'
+
 import { Actor } from '@/types/theater/actor'
 
 /** 行動の段階（docs/concept/ideas/action-phase.md の 5 段階） */
@@ -30,6 +32,31 @@ export type AdvanceTimelineResult = {
   /** 進めた後の状態 */
   state: TimelineState
 }
+
+/** ゲーム内の時計の状態 */
+export type GameClockState = {
+  /**
+   * 実時間の経過分だけ時刻を進める
+   *
+   * @param realDeltaMs 経過した実時間（ms）
+   */
+  advance: (realDeltaMs: number) => void
+  /** 現在時刻（ゲーム内の ms） */
+  now: number
+  /** 時刻を 0 へ戻す */
+  reset: () => void
+  /**
+   * 進行速度を設定する
+   *
+   * @param timeScale 進行速度
+   */
+  setTimeScale: (timeScale: number) => void
+  /** 実時間に対する進行速度。1 が等倍、0 は停止 */
+  timeScale: number
+}
+
+/** ゲーム内の時計の store */
+export type GameClockStore = StoreApi<GameClockState>
 
 /** 企図 1 件の定義 */
 export type Intent = {
