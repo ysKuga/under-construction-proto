@@ -14,6 +14,10 @@ import {
 } from '../../../../../_events'
 import { CarriedItemStoreProvider } from '../../../../../_stores/carried-items'
 import {
+  GameClockStoreProvider,
+  useGameClockStoreApi,
+} from '../../../../../_stores/game-clock'
+import {
   ItemStoreProvider,
   useItemStoreApi,
 } from '../../../../../_stores/items'
@@ -52,7 +56,9 @@ const Wrapper = (props: PropsWithChildren) => (
                 initialActors={{ [PLAYER_ACTOR_ID]: CHARGE_SPOT.cell }}
               >
                 <WaypointFlowStoreProvider>
-                  {props.children}
+                  <GameClockStoreProvider>
+                    {props.children}
+                  </GameClockStoreProvider>
                 </WaypointFlowStoreProvider>
               </ActorsStoreProvider>
             </ItemStoreProvider>
@@ -76,6 +82,7 @@ const setupEnergySpotUse = (consumed: number) => {
       return {
         dispatcher: useExpeditionEventDispatcher(),
         energy: useEnergyStoreApi(),
+        gameClock: useGameClockStoreApi(),
         items: useItemStoreApi(),
         moveHistory: useMoveHistoryStoreApi(),
         playerActivity: usePlayerActivityStoreApi(),
@@ -92,6 +99,18 @@ const setupEnergySpotUse = (consumed: number) => {
 const currentEnergy = (energy: ReturnType<typeof useEnergyStoreApi>) =>
   energy.getState().getEnergyInfo(PLAYER_ACTOR_ID).current
 
+/**
+ * 時計を進める
+ *
+ * - 毎フレームの進行（requestAnimationFrame）はフェイクタイマーで止め、テストから直接進める
+ */
+const advanceClock = (
+  gameClock: ReturnType<typeof useGameClockStoreApi>,
+  ms: number,
+) => {
+  act(() => gameClock.getState().advance(ms))
+}
+
 beforeEach(() => {
   vi.useFakeTimers()
 })
@@ -101,7 +120,7 @@ afterEach(() => {
 })
 
 test('不足分だけ時間経過ごとに 1 ずつ補給し、完了で停止中へ戻る', async () => {
-  const { dispatcher, energy, items, moveHistory, playerActivity } =
+  const { dispatcher, energy, gameClock, items, moveHistory, playerActivity } =
     setupEnergySpotUse(2)
   const before = currentEnergy(energy)
 
@@ -113,16 +132,12 @@ test('不足分だけ時間経過ごとに 1 ずつ補給し、完了で停止�
 
   expect(playerActivity.getState().activity).toBe('charging')
 
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(ENERGY_SPOT_CHARGE_INTERVAL_MS)
-  })
+  advanceClock(gameClock, ENERGY_SPOT_CHARGE_INTERVAL_MS)
 
   expect(currentEnergy(energy)).toBe(before + 1)
   expect(playerActivity.getState().activity).toBe('charging')
 
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(ENERGY_SPOT_CHARGE_INTERVAL_MS)
-  })
+  advanceClock(gameClock, ENERGY_SPOT_CHARGE_INTERVAL_MS)
 
   expect(currentEnergy(energy)).toBe(before + 2)
   expect(playerActivity.getState().activity).toBe('idle')
@@ -133,13 +148,13 @@ test('不足分だけ時間経過ごとに 1 ずつ補給し、完了で停止�
 })
 
 test('不足分が残量を超える場合、残量の分だけ補給する', async () => {
-  const { dispatcher, energy, items } = setupEnergySpotUse(10)
+  const { dispatcher, energy, gameClock, items } = setupEnergySpotUse(10)
   const before = currentEnergy(energy)
 
   await act(async () => {
     await dispatcher['Expedition-use-energy-spot'](undefined)
-    await vi.advanceTimersByTimeAsync(ENERGY_SPOT_CHARGE_INTERVAL_MS * 10)
   })
+  advanceClock(gameClock, ENERGY_SPOT_CHARGE_INTERVAL_MS * 10)
 
   expect(currentEnergy(energy)).toBe(before + CHARGE_SPOT.stock!)
   expect(items.getState().getItemAtCell(CHARGE_SPOT.cell)).toBeUndefined()
@@ -169,4 +184,17 @@ test('移動中・補給中なら使用を拒否する', async () => {
   await expect(
     dispatcher['Expedition-use-energy-spot'](undefined),
   ).resolves.toBe(false)
+})
+
+test('時計が止まっている間は補給しない', async () => {
+  const { dispatcher, energy, gameClock } = setupEnergySpotUse(2)
+  const before = currentEnergy(energy)
+
+  await act(async () => {
+    await dispatcher['Expedition-use-energy-spot'](undefined)
+  })
+  gameClock.getState().setTimeScale(0)
+  advanceClock(gameClock, ENERGY_SPOT_CHARGE_INTERVAL_MS * 10)
+
+  expect(currentEnergy(energy)).toBe(before)
 })
