@@ -64,10 +64,15 @@ gh pr create --draft --base <main or 依存先ブランチ> --assignee @me --tit
 - 発行された PR 番号を控える
 - ブランチの issue（ブランチ名の先頭の番号）の本文の PR の一覧へ、`- #<PR番号>` を足す
   - 理由: PR #436 の作成後に手で足していた
+  - 一覧は新しい順（降順）。先頭へ足す
+    - 理由
+      - 末尾へ足すと、PR が増えるほど新しい PR を見るのにスクロールが要る
+      - 既存の issue（#393・#137 等）も降順
+      - issue #435 で末尾へ足し、昇順になった
 
 ```bash
 gh issue view <issue番号> --json body -q .body > <scratchpad>/<issue番号>.md
-# PR の一覧の末尾へ `- #<PR番号>` を足す（一覧が無ければ末尾へ追記）
+# PR の一覧の先頭へ `- #<PR番号>` を足す（一覧が無ければ `## PR` の見出しごと末尾へ追記）
 gh issue edit <issue番号> --body-file <scratchpad>/<issue番号>.md
 ```
 
