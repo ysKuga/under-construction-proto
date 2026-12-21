@@ -16,3 +16,5 @@
 - 2026-12-21（移動の企図化）: EN 切れの移行の前に、移動も企図にする
   - 最小の変更から積み、2 つ目の PR（観察のみ）で範囲・方針を確かめる
   - EN 復帰も企図にする（切替式の偶奇を GM の状態で持つ）
+- 2026-12-21（タイムラインの store）: 企図の追加・時計の時刻での進行・記録を持つ store と確認用の story を作った（PR #444）
+  - [_closed/pr-444-action-timeline-timeline-store/design.md](_closed/pr-444-action-timeline-timeline-store/design.md)
