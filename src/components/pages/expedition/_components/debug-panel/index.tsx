@@ -10,6 +10,7 @@ import { FogMode } from '../../_stores/fog/types'
 
 import { EnergySliders } from './_components/energy-sliders'
 import { MotionSliders } from './_components/motion-sliders'
+import { TimeScaleSelect } from './_components/time-scale-select'
 import { useDebugPanel } from './index.hooks'
 
 /** 「初期表示」select の選択肢 */
@@ -20,7 +21,7 @@ const FOG_MODE_OPTIONS: readonly { label: string; value: FogMode }[] = [
 ]
 
 /**
- * デバッグ要素（表示設定の切替・リセット・盤面生成・EN 調整・歩行モーション調整）
+ * デバッグ要素（表示設定の切替・リセット・盤面生成・進行速度・EN 調整・歩行モーション調整）
  *
  * - 本実装（`_contents/index.tsx`）には並べず、story で基本構成と組み合わせる
  * - 呼び出しボタンは CSS anchor positioning で選択肢パネルの呼び出しボタンの右隣へ寄せる
@@ -203,6 +204,7 @@ export const DebugPanel = () => {
             <button onClick={handleRegenerateClick} type="button">
               再生成
             </button>
+            <TimeScaleSelect />
             <EnergySliders />
             <MotionSliders />
           </div>
