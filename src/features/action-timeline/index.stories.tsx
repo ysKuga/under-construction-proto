@@ -2,6 +2,7 @@ import { Meta, StoryObj } from '@storybook/nextjs-vite'
 
 import { GameClockPreview } from './_components/game-clock-preview'
 import { TimelinePreview as StoryComponent } from './_components/timeline-preview'
+import { TimelineStorePreview } from './_components/timeline-store-preview'
 import { Intent } from './types'
 
 /** 予備動作・実行・事後の 3 段階を持つ攻撃の企図 */
@@ -32,4 +33,9 @@ export const Default: Story = {
 /** ゲーム内の時計。進行速度の切替で時刻の進みが変わる */
 export const GameClock: Story = {
   render: () => <GameClockPreview />,
+}
+
+/** タイムラインの store。追加した企図が時計の時刻で段階を進める */
+export const TimelineStore: Story = {
+  render: () => <TimelineStorePreview />,
 }
