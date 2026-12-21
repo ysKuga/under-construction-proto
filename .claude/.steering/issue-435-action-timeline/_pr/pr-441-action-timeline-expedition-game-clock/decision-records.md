@@ -7,3 +7,6 @@
   - 時計の Provider は差分を小さくするため最も内側（`ChoicesStoreProvider` の内側）に置き、Provider 内で毎フレーム進める
   - 補給は時計を `subscribe` し、開始からの経過で終えているべき回数まで補給する
   - 進行速度の選択肢は `TIME_SCALE_OPTIONS`（確認用 component の定数）を機能の `index.ts` から公開して使う
+- 2026-12-21（範囲の確定）: 選択肢パネルを開いている間の時計の停止は本 PR で足さない
+  - 必要になった時に別の PR で足す
+  - `TIME_SCALE_OPTIONS` の置き場は今のまま（機能の `index.ts` から公開）
