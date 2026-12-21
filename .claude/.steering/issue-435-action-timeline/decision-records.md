@@ -9,3 +9,5 @@
   - 機能の作成と適用を混ぜない
 - 2026-12-20（ゲーム内の時計）: 実時間 × `timeScale` で進む時計と確認用の story を作った（PR #439）
   - [_closed/pr-439-action-timeline-game-clock/design.md](_closed/pr-439-action-timeline-game-clock/design.md)
+- 2026-12-21（expedition への時計の適用）: 時計を store として置き、EN スポットの補給を時計の時刻で進めた（PR #441）
+  - [_closed/pr-441-action-timeline-expedition-game-clock/design.md](_closed/pr-441-action-timeline-expedition-game-clock/design.md)

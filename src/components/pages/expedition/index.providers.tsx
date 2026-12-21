@@ -22,6 +22,7 @@ import { DisplaySettingsStoreProvider } from './_stores/display-settings'
 import { EnergySettingsStoreProvider } from './_stores/energy-settings'
 import { FogStoreProvider } from './_stores/fog'
 import { FollowPathStoreProvider } from './_stores/follow-path'
+import { GameClockStoreProvider } from './_stores/game-clock'
 import { GamePhaseStoreProvider } from './_stores/game-phase'
 import { ItemStoreProvider } from './_stores/items'
 import { MoveHistoryStoreProvider } from './_stores/move-history'
@@ -45,7 +46,7 @@ type ExpeditionProvidersProps = PropsWithChildren<ExpeditionProps>
  *     （fog store を購読するため）
  *   - `FogStoreProvider` は `StageLayoutProvider` の内側に置く\
  *     （霧セル・視界の初期中心を盤面配置から決めるため）
- *   - `ExpeditionChoices` は最も内側（`ChoicesStoreProvider` の内側）に置く\
+ *   - `ExpeditionChoices` は最も内側（`ChoicesStoreProvider`・`GameClockStoreProvider` の内側）に置く\
  *     （選択肢の処理が中継点フロー・ステージの handle 等の Provider を参照するため）
  * - 盤面生成（issue #315）: 最外の `StageSeedProvider`（`_contexts/stage-seed`）が
  *   seed から盤面配置を生成して `StageLayoutProvider` で配り、seed 変更時は配下を丸ごと再マウントする
@@ -113,8 +114,10 @@ const StageProviders = (props: ExpeditionProvidersProps) => {
                                 <HexStageHandleProvider>
                                   <PlayerActorEventTargetProvider>
                                     <ChoicesStoreProvider>
-                                      <ExpeditionChoices />
-                                      {children}
+                                      <GameClockStoreProvider>
+                                        <ExpeditionChoices />
+                                        {children}
+                                      </GameClockStoreProvider>
                                     </ChoicesStoreProvider>
                                   </PlayerActorEventTargetProvider>
                                 </HexStageHandleProvider>

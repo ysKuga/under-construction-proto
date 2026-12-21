@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react'
-import { interval, Subscription, take } from 'rxjs'
 
 import {
   useEnergyEventDispatcher,
@@ -10,6 +9,7 @@ import { useActorsStoreApi } from '@/components/pages/expedition/_stage-componen
 
 import { useExpeditionEventListener } from '../../../../../_events'
 import { countEnergySpotCharge } from '../../../../../_lib/count-energy-spot-charge'
+import { useGameClockStoreApi } from '../../../../../_stores/game-clock'
 import { useItemStoreApi } from '../../../../../_stores/items'
 import { useMoveHistoryStoreApi } from '../../../../../_stores/move-history'
 import { usePlayerActivityStoreApi } from '../../../../../_stores/player-activity'
@@ -21,25 +21,26 @@ import { ENERGY_SPOT_CHARGE_INTERVAL_MS } from '../../../../../constants'
  *
  * - 停止中かつ補給できる（EN が上限未満・スポットの残量あり）場合のみ受理する。\
  *   それ以外は `preventDefault()` で拒否する
- * - 補給回数（`countEnergySpotCharge`）を先に決め、`ENERGY_SPOT_CHARGE_INTERVAL_MS`
- *   ごとにスポットを 1 回分消費し補給する。中断はしない（issue #297）
+ * - 補給回数（`countEnergySpotCharge`）を先に決め、ゲーム内の時計の時刻で
+ *   `ENERGY_SPOT_CHARGE_INTERVAL_MS` ごとにスポットを 1 回分消費し補給する。中断はしない（issue #297）
  * - 補給中は行為 store を `charging` にし、完了で `idle` へ戻す
  * - 受理した使用は手数の履歴へ記録する
- * - 時間経過は time-control 導入までの暫定として rxjs の `interval` で持つ
+ * - 時計の進行速度（停止・加速等）に合わせて補給も止まる・速まる
  */
 export const useEnergySpotUseEventListener = (): void => {
   const actorsStoreApi = useActorsStoreApi()
   const energy = useEnergyStoreApi()
   const energyDispatch = useEnergyEventDispatcher()
+  const gameClockStoreApi = useGameClockStoreApi()
   const itemStoreApi = useItemStoreApi()
   const moveHistoryStoreApi = useMoveHistoryStoreApi()
   const playerActivityStoreApi = usePlayerActivityStoreApi()
   const waypointFlowStoreApi = useWaypointFlowStoreApi()
-  /** 補給の時間経過の購読 */
-  const chargeSubscriptionRef = useRef<Subscription>(undefined)
+  /** 補給の時計の購読の解除 */
+  const unsubscribeChargeRef = useRef<() => void>(undefined)
 
   // unmount（リセットによる再マウント含む）: 補給の時間経過を止める
-  useEffect(() => () => chargeSubscriptionRef.current?.unsubscribe(), [])
+  useEffect(() => () => unsubscribeChargeRef.current?.(), [])
 
   useExpeditionEventListener('Expedition-use-energy-spot', (event) => {
     const cell = actorsStoreApi.getState().actors[PLAYER_ACTOR_ID]
@@ -68,22 +69,36 @@ export const useEnergySpotUseEventListener = (): void => {
     playerActivityStoreApi.getState().setActivity('charging')
     moveHistoryStoreApi.getState().record({ kind: 'use-energy-spot' })
 
-    chargeSubscriptionRef.current = interval(ENERGY_SPOT_CHARGE_INTERVAL_MS)
-      .pipe(take(count))
-      .subscribe({
-        complete: () => {
-          playerActivityStoreApi.getState().setActivity('idle')
-        },
-        next: () => {
-          const consumed = itemStoreApi.getState().consumeItem(spot.id)
+    /** 補給を始めた時刻（ゲーム内の ms） */
+    const startedAt = gameClockStoreApi.getState().now
+    /** 補給済みの回数 */
+    let charged = 0
 
-          if (!consumed) return
+    // 時計が進むたび、時刻に達した回数分を補給し、全回数を終えたら停止中へ戻す
+    unsubscribeChargeRef.current = gameClockStoreApi.subscribe(({ now }) => {
+      /** 今の時刻までに終えているべき補給の回数 */
+      const due = Math.min(
+        count,
+        Math.floor((now - startedAt) / ENERGY_SPOT_CHARGE_INTERVAL_MS),
+      )
 
-          void energyDispatch['Energy-charge']({
-            actorId: PLAYER_ACTOR_ID,
-            amount: consumed.amount,
-          })
-        },
-      })
+      for (; charged < due; charged++) {
+        const consumed = itemStoreApi.getState().consumeItem(spot.id)
+
+        if (!consumed) continue
+
+        void energyDispatch['Energy-charge']({
+          actorId: PLAYER_ACTOR_ID,
+          amount: consumed.amount,
+        })
+      }
+
+      // 補給の残りあり: 次の時刻を待つ
+      if (charged < count) return
+
+      unsubscribeChargeRef.current?.()
+      unsubscribeChargeRef.current = undefined
+      playerActivityStoreApi.getState().setActivity('idle')
+    })
   })
 }
