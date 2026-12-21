@@ -90,3 +90,31 @@ export type TimelineState = {
   /** 現在時刻 */
   now: number
 }
+
+/** タイムラインの store */
+export type TimelineStore = StoreApi<TimelineStoreState>
+
+/** タイムラインの store の状態 */
+export type TimelineStoreState = {
+  /**
+   * 企図を時刻 now から始める
+   *
+   * - 時刻 now までに終わる段階を終えてから足す
+   *
+   * @param intent 追加する企図
+   * @param now 現在時刻
+   */
+  add: (intent: Intent, now: number) => void
+  /**
+   * 時刻 until まで進め、所要時間の経過した段階を終える
+   *
+   * - 段階が終わらなければ store を更新しない
+   *
+   * @param until 進める先の時刻
+   */
+  advance: (until: number) => void
+  /** 終えた段階の記録（時刻順、追記のみ） */
+  log: TimelineLogEntry[]
+  /** タイムライン */
+  timeline: TimelineState
+}
