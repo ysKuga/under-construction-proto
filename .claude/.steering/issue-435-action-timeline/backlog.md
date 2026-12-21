@@ -2,7 +2,7 @@
 
 - [ ] PR を積んで導入する
   1. タイムラインの store を作る（機能と確認用の story のみ）
-     - [_pr/pr-444-action-timeline-timeline-store/design.md](_pr/pr-444-action-timeline-timeline-store/design.md)
+     - [_closed/pr-444-action-timeline-timeline-store/design.md](_closed/pr-444-action-timeline-timeline-store/design.md)
   2. expedition へ適用し、1 マスの移動を企図として載せる（観察のみ、挙動は変えない）
      - デバッグ要素で GM の終了時刻と `HexStage-move-stop` を並べて見る
   3. 移動の終了を GM の時刻で決める（HexStage・follow-path）
