@@ -55,5 +55,15 @@ export const createItemStore = (initialItems: ItemInstance[]): ItemStore => {
     reset: () => {
       set(initialState)
     },
+    restoreSpotStocks: () => {
+      set((state) => ({
+        itemsById: {
+          ...state.itemsById,
+          ...toItemsById(
+            initialItems.filter((item) => item.stock !== undefined),
+          ),
+        },
+      }))
+    },
   }))
 }

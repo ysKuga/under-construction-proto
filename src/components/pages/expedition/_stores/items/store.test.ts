@@ -61,3 +61,16 @@ test('reset で初期状態に戻る', () => {
 
   expect(store.getState().getItemAtCell({ q: 0, r: 1 })).toEqual(CHARGE_ITEM)
 })
+
+test('restoreSpotStocks でスポットの残量のみ初期値へ戻る', () => {
+  const store = createItemStore([CHARGE_ITEM, CHARGE_SPOT])
+
+  store.getState().consumeItem('item-1')
+  store.getState().consumeItem('spot-1')
+  store.getState().consumeItem('spot-1')
+  store.getState().restoreSpotStocks()
+
+  expect(store.getState().getItemAtCell({ q: 0, r: 3 })).toEqual(CHARGE_SPOT)
+  // 消費済みの stock 未指定のアイテムは戻さない
+  expect(store.getState().getItemAtCell({ q: 0, r: 1 })).toBeUndefined()
+})
