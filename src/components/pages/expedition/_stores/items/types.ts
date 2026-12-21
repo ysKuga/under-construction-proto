@@ -57,6 +57,8 @@ export type ItemState = {
   itemsById: Record<string, ItemInstance>
   /** 初期状態に戻す */
   reset: () => void
+  /** スポット（stock 指定）の残量を初期値へ戻す。他のアイテムはそのまま */
+  restoreSpotStocks: () => void
 }
 
 export type ItemStore = StoreApi<ItemState>

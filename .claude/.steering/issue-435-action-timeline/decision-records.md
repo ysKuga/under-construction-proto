@@ -11,3 +11,5 @@
   - [_closed/pr-439-action-timeline-game-clock/design.md](_closed/pr-439-action-timeline-game-clock/design.md)
 - 2026-12-21（expedition への時計の適用）: 時計を store として置き、EN スポットの補給を時計の時刻で進めた（PR #441）
   - [_closed/pr-441-action-timeline-expedition-game-clock/design.md](_closed/pr-441-action-timeline-expedition-game-clock/design.md)
+- 2026-12-21（EN スポットの残量の復元）: デバッグ要素にスポットの残量を初期値へ戻すボタンを置いた（PR #442、#441 の上に積む）
+  - [_closed/pr-442-action-timeline-spot-stock-restore/design.md](_closed/pr-442-action-timeline-spot-stock-restore/design.md)
