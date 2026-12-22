@@ -2,6 +2,7 @@ import { RefObject } from 'react'
 
 import { HexStageHandle } from '@/components/pages/expedition/_stage-components/hex-stage'
 import { HexCell } from '@/components/pages/expedition/_stage-components/hex-stage/_lib/hex'
+import { Actor } from '@/types/theater/actor'
 
 import { MoveTargetDisplayMode } from '../../../../_stores/display-settings/types'
 
@@ -21,8 +22,8 @@ export type EnterGuard = {
 }
 
 export type UseStageReturn = {
-  /** `HexStage` と player bot で共有する EventTarget（`PlayerActorEventTargetProvider`） */
-  actorEventTarget: EventTarget
+  /** `HexStage` へ渡す actorId ごとの EventTarget（player は `PlayerActorEventTargetProvider` のもの） */
+  actorEventTargets: Partial<Record<Actor['id'], EventTarget>>
   /** 歩行中の体の上下の最大持ち上げ量(world) */
   bodyBobHeight: number
   /** `HexStage` へ渡す進入可否（実際の移動判定・選択可能表示用。EN 残量チェック込みの全ガード） */
