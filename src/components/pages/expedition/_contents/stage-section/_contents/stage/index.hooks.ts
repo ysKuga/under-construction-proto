@@ -11,6 +11,7 @@ import { useGamePhaseStore } from '../../../../_stores/game-phase'
 import { usePlayerActivityStore } from '../../../../_stores/player-activity'
 import { useWaypointFlowStore } from '../../../../_stores/waypoint-flow'
 
+import { useAddMoveIntentOnMove } from './_hooks/use-add-move-intent-on-move'
 import { useArriveAtGoalOnCellReach } from './_hooks/use-arrive-at-goal-on-cell-reach'
 import { useCanEnterCell } from './_hooks/use-can-enter-cell'
 import { useCancelWaypointFlowOnEscape } from './_hooks/use-cancel-waypoint-flow-on-escape'
@@ -88,6 +89,7 @@ export const useStage = (): UseStageReturn => {
   useRecordHistoryOnEnergyDepleted()
   useResetToCheckpointEventListener()
   useSetPlayerActivityOnMove()
+  useAddMoveIntentOnMove()
   useEnergySpotUseEventListener()
 
   // 経路プレビューの点は、bot がマスの中心に着いた時点で消す（進行の記録を到達時に行う）
