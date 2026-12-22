@@ -18,3 +18,7 @@
   - EN 復帰も企図にする（切替式の偶奇を GM の状態で持つ）
 - 2026-12-21（タイムラインの store）: 企図の追加・時計の時刻での進行・記録を持つ store と確認用の story を作った（PR #444）
   - [_closed/pr-444-action-timeline-timeline-store/design.md](_closed/pr-444-action-timeline-timeline-store/design.md)
+- 2026-12-23（移動の観察）: 1 マスの移動を企図として載せ、GM の終了と画面の到着を比べた（PR #445）
+  - 画面の到着は約 100ms 遅い。大半は React の反映から CSS transition の開始までの待ち
+  - 後続は GM の企図の終了で移動を終える
+  - [_closed/pr-445-action-timeline-expedition-move-intent/design.md](_closed/pr-445-action-timeline-expedition-move-intent/design.md)

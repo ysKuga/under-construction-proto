@@ -38,3 +38,6 @@ export const ENERGY_SPOT_CHARGE_INTERVAL_MS = 300
 
 /** EN スポットでの補給の完了（「補給完了！」）を表示し続ける時間（ms。issue #297） */
 export const ENERGY_SPOT_CHARGED_NOTICE_MS = 1500
+
+/** 移動の企図の識別子の接頭辞（タイムラインの記録から移動の企図を見分ける。issue #435） */
+export const MOVE_INTENT_ID_PREFIX = 'move-'
