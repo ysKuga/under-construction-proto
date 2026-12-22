@@ -27,6 +27,7 @@ import { GamePhaseStoreProvider } from './_stores/game-phase'
 import { ItemStoreProvider } from './_stores/items'
 import { MoveHistoryStoreProvider } from './_stores/move-history'
 import { PlayerActivityStoreProvider } from './_stores/player-activity'
+import { TimelineStoreProvider } from './_stores/timeline'
 import { WaypointFlowStoreProvider } from './_stores/waypoint-flow'
 import { ExpeditionProps } from './index.types'
 
@@ -42,11 +43,13 @@ type ExpeditionProvidersProps = PropsWithChildren<ExpeditionProps>
  *     （携行アイテム使用の listener が携行 store を参照するため）
  *   - `ExpeditionEventProvider` は `PlayerActivityStoreProvider` の内側に置く\
  *     （EN スポットで補給中の操作を拒否する listener が行為 store を参照するため）
+ *   - `TimelineStoreProvider` は `GameClockStoreProvider` の内側に置く\
+ *     （時計の時刻でタイムラインを進めるため）
  *   - `VisibilityRegistryProvider` は `FogStoreProvider` の内側に置く\
  *     （fog store を購読するため）
  *   - `FogStoreProvider` は `StageLayoutProvider` の内側に置く\
  *     （霧セル・視界の初期中心を盤面配置から決めるため）
- *   - `ExpeditionChoices` は最も内側（`ChoicesStoreProvider`・`GameClockStoreProvider` の内側）に置く\
+ *   - `ExpeditionChoices` は最も内側（`ChoicesStoreProvider`・`GameClockStoreProvider`・`TimelineStoreProvider` の内側）に置く\
  *     （選択肢の処理が中継点フロー・ステージの handle 等の Provider を参照するため）
  * - 盤面生成（issue #315）: 最外の `StageSeedProvider`（`_contexts/stage-seed`）が
  *   seed から盤面配置を生成して `StageLayoutProvider` で配り、seed 変更時は配下を丸ごと再マウントする
@@ -115,8 +118,10 @@ const StageProviders = (props: ExpeditionProvidersProps) => {
                                   <PlayerActorEventTargetProvider>
                                     <ChoicesStoreProvider>
                                       <GameClockStoreProvider>
-                                        <ExpeditionChoices />
-                                        {children}
+                                        <TimelineStoreProvider>
+                                          <ExpeditionChoices />
+                                          {children}
+                                        </TimelineStoreProvider>
                                       </GameClockStoreProvider>
                                     </ChoicesStoreProvider>
                                   </PlayerActorEventTargetProvider>
