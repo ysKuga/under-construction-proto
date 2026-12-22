@@ -22,3 +22,6 @@
   - 画面の到着は約 100ms 遅い。大半は React の反映から CSS transition の開始までの待ち
   - 後続は GM の企図の終了で移動を終える
   - [_closed/pr-445-action-timeline-expedition-move-intent/design.md](_closed/pr-445-action-timeline-expedition-move-intent/design.md)
+- 2026-12-23（actor への移行）: 07 の前に、歩行・向きの判断を HexStage から全 actor 共通の `Actor` へ移す PR（#447）を挟む
+  - 指示を受けたアクションは actor 自身が行う。player かどうかはデータに依らせる
+  - [_pr/pr-447-action-timeline-actor-motion/design.md](_pr/pr-447-action-timeline-actor-motion/design.md)
