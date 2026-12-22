@@ -21,7 +21,7 @@ PR: #447（親: #435）
 
 ## 構成
 
-- 置き場: `hex-stage/_components/actors-layer/_components/actor/`
+- 置き場: `hex-stage/_components/actors-layer/_components/actor/`（向き・歩行の hook は配下の `_hooks/use-motion-on-move.ts`）
 - ActorsLayer は store の全 actor を `Actor` で並べるのみ
 - `Actor` が自分の actorId について持つもの
   - bot・位置を決める div（warp なら transition 0ms）
@@ -37,3 +37,8 @@ PR: #447（親: #435）
 
 - 向きの算出を位置の変化から行うため、`useHexMove` の `onFacingChange` と同じ結果になるか確認が要る
 - story の mob が操作に反応するようになる
+- 歩行の開始・向きの変更が、移動の命令の直後から、store の位置の変化を受けた次の描画へ遅れる
+- 自動移動の途中停止（EN 切れ等）で歩行を止める時機が、止まった判断の時点から直前のマスの `transitionend` へ変わる
+- 自動移動の途中で `transitionend` が次のマスへ進むタイマーより先に来た場合、歩行が一度止まりうる
+- 変更ファイル数が 10 を超える（コード 12）
+  - `actorEventTargets` の参照の固定に `useStage`（`index.hooks.ts`・`index.types.ts`）の変更が要る
