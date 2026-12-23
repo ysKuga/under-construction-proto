@@ -5,7 +5,7 @@ import {
   useBoxBotActionDispatcher,
 } from '@/components/theater/figure/box-bot'
 
-import { usePlayerActorEventTarget } from '../../../_contexts/player-actor-event-target'
+import { usePlayerActorEventTarget } from '../../../_hooks/use-player-actor-event-target'
 import { useGamePhaseStoreApi } from '../../../_stores/game-phase'
 
 /** ゴール到達時の両手の持ち上げ角 (rad、下げ位置から)。万歳に近づけ既定より高く上げる */

@@ -5,8 +5,8 @@ import {
 } from '@/components/theater/figure/box-bot'
 import { PLAYER_ACTOR_ID } from '@/components/pages/expedition/_stage-components/hex-stage/constants'
 
-import { usePlayerActorEventTarget } from '../../../../../_contexts/player-actor-event-target'
 import { useEnergyOutAfterStop } from '../../../../../_hooks/use-energy-out-after-stop'
+import { usePlayerActorEventTarget } from '../../../../../_hooks/use-player-actor-event-target'
 import { useGamePhaseStoreApi } from '../../../../../_stores/game-phase'
 
 /**
@@ -15,7 +15,7 @@ import { useGamePhaseStoreApi } from '../../../../../_stores/game-phase'
  * - EN 切れ演出(予防姿勢)の発火・復帰は `useOutOfEnergyEventListener`（`_stores/energy`、
  *   scope 全体で 1 回だけマウント。issue-181-en）が Energy-depleted/Energy-recovered
  *   購読で一元的に担う。ここでは player bot と共有する EventTarget
- *   （`PlayerActorEventTargetProvider`）宛ての energyOut dispatcher を actorId キーで
+ *   （actors store の `eventTargets`）宛ての energyOut dispatcher を actorId キーで
  *   登録するだけでよい
  * - 演出は歩いている途中で始まらないよう、停止まで待たせる（`useEnergyOutAfterStop`）
  * - EN 切れ演出を許可しないフェーズ（ゴール後の終了状態）では演出しない（issue #137）。\

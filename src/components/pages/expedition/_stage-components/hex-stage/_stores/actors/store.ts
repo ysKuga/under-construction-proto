@@ -19,6 +19,13 @@ const registerElement = (
   )
 }
 
+/** actorId を除いた map を返す */
+const omitActor = <T>(
+  map: Record<Actor['id'], T>,
+  actorId: Actor['id'],
+): Record<Actor['id'], T> =>
+  Object.fromEntries(Object.entries(map).filter(([id]) => id !== actorId))
+
 /**
  * actor 位置 store を生成する
  *
@@ -31,11 +38,13 @@ export const createActorsStore = (
     actors: initialActors,
     despawnActor: (actorId) => {
       set((state) => ({
-        actors: Object.fromEntries(
-          Object.entries(state.actors).filter(([id]) => id !== actorId),
-        ),
+        actors: omitActor(state.actors, actorId),
+        eventTargets: omitActor(state.eventTargets, actorId),
       }))
     },
+    eventTargets: Object.fromEntries(
+      Object.keys(initialActors).map((id) => [id, new EventTarget()]),
+    ),
     moveActor: (actorId, target, options) => {
       set((state) => ({
         actors: { ...state.actors, [actorId]: target },
@@ -62,6 +71,11 @@ export const createActorsStore = (
     spawnActor: (actorId, cell) => {
       set((state) => ({
         actors: { ...state.actors, [actorId]: cell },
+        // 既存 actorId の上書きでは、購読済みの側を切らないよう EventTarget を引き継ぐ
+        eventTargets: {
+          ...state.eventTargets,
+          [actorId]: state.eventTargets[actorId] ?? new EventTarget(),
+        },
       }))
     },
   }))

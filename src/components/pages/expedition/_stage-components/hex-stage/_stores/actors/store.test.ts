@@ -87,3 +87,30 @@ test('kind 省略の moveActor で移動種別が move に戻る', () => {
 
   expect(store.getState().moveKinds.player).toBe('move')
 })
+
+test('初期配置した actor ごとに EventTarget を持つ', () => {
+  const store = createActorsStore({ player: { q: 0, r: 0 } })
+
+  expect(store.getState().eventTargets.player).toBeInstanceOf(EventTarget)
+})
+
+test('moveActor では EventTarget を作り直さない', () => {
+  const store = createActorsStore({ player: { q: 0, r: 0 } })
+  const before = store.getState().eventTargets.player
+
+  store.getState().moveActor('player', { q: 1, r: 0 })
+
+  expect(store.getState().eventTargets.player).toBe(before)
+})
+
+test('spawnActor で EventTarget が追加され、despawnActor で取り除かれる', () => {
+  const store = createActorsStore({ player: { q: 0, r: 0 } })
+
+  store.getState().spawnActor('mob-1', { q: 2, r: 1 })
+
+  expect(store.getState().eventTargets['mob-1']).toBeInstanceOf(EventTarget)
+
+  store.getState().despawnActor('mob-1')
+
+  expect(Object.keys(store.getState().eventTargets)).toEqual(['player'])
+})

@@ -1,12 +1,11 @@
 import { act, renderHook } from '@testing-library/react'
 import { PropsWithChildren } from 'react'
 
+import { ActorsStoreProvider } from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actors'
+import { PLAYER_ACTOR_ID } from '@/components/pages/expedition/_stage-components/hex-stage/constants'
 import { ACTION_ARM_TOGGLE } from '@/components/theater/figure/box-bot'
 
-import {
-  PlayerActorEventTargetProvider,
-  usePlayerActorEventTarget,
-} from '../../../_contexts/player-actor-event-target'
+import { usePlayerActorEventTarget } from '../../../_hooks/use-player-actor-event-target'
 import {
   GamePhaseStoreProvider,
   useGamePhaseStoreApi,
@@ -14,13 +13,16 @@ import {
 
 import { useEffectRaiseArmsOnPhaseCleared } from './use-effect-raise-arms-on-phase-cleared'
 
+// actors store の購読（`useStore`）を使うため
+vi.unmock('zustand')
+
 const Wrapper = (props: PropsWithChildren) => {
   const { children } = props
 
   return (
-    <PlayerActorEventTargetProvider>
+    <ActorsStoreProvider initialActors={{ [PLAYER_ACTOR_ID]: { q: 0, r: 0 } }}>
       <GamePhaseStoreProvider>{children}</GamePhaseStoreProvider>
-    </PlayerActorEventTargetProvider>
+    </ActorsStoreProvider>
   )
 }
 

@@ -4,7 +4,6 @@ import {
   TransitionEvent,
   useCallback,
   useRef,
-  useState,
 } from 'react'
 
 import {
@@ -37,13 +36,6 @@ type ActorProps = {
   cols: number
   /** 移動中に walking action(歩行モーション)を再生するか */
   enableWalking: boolean
-  /**
-   * bot と共有する EventTarget（省略可）
-   *
-   * - 省略時は instance 固有のものを生成する
-   * - 呼び出し元から直接 dispatch したい action（EN 切れ演出等）がある場合に渡す
-   */
-  eventTarget?: EventTarget
   /** 六角形の外接円半径 (px) */
   hexSize: number
   /** walking の脚振り角の振幅(rad)（省略時は `WALKING_DEFAULTS.swingAngle`） */
@@ -134,7 +126,6 @@ export const Actor = memo((props: ActorProps) => {
     bodyBobHeight,
     cols,
     enableWalking,
-    eventTarget: eventTargetProp,
     hexSize,
     legSwingAngle,
     maxWalkCycleSec,
@@ -144,10 +135,8 @@ export const Actor = memo((props: ActorProps) => {
     size,
   } = props
 
-  /** bot と共有する EventTarget。渡されなければ 1 度だけ生成する */
-  const [eventTarget] = useState<EventTarget>(
-    () => eventTargetProp ?? new EventTarget(),
-  )
+  /** bot と共有する EventTarget（呼び出し元は同じ actorId で store から引き、action を dispatch する） */
+  const eventTarget = useActorsStore((state) => state.eventTargets[actorId])
   /** 現在セル */
   const cell = useActorsStore((state) => state.actors[actorId])
   /** 直近の移動種別 */

@@ -42,8 +42,8 @@ import { ExpeditionProps } from './index.types'
  *   store 側の consume/charge-listener が担う。proto-01 の `use-find-path-tick`
  *   と同じ経路）
  * - EN 切れ演出（予防姿勢、issue #181、proto-01 の `energyOutAction` 相当）:
- *   `HexStage` が `actorEventTargets` prop 経由で bot と共有する EventTarget を公開
- *   するようにし（stage-06 と同じ方式）、stage content で `useBoxBotActionDispatcher`
+ *   actors store が actor ごとに持つ bot と共有する EventTarget（`eventTargets`）を
+ *   player の actorId で引き、stage content で `useBoxBotActionDispatcher`
  *   から `energyOut` dispatcher を得る。`useRegisterEnergyOut`（`_stores/energy`、
  *   proto-01 と共通化）へ登録するだけでよく、トグル発火・復帰は
  *   `useOutOfEnergyEventListener`（scope 全体で 1 回だけ）が
