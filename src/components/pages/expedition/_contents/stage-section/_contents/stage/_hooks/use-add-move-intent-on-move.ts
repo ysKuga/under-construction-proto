@@ -13,7 +13,7 @@ import { MOVE_INTENT_ID_PREFIX } from '../../../../../constants'
  *
  * - `HexStage-move-start` ごとに `move` 企図を時計の現在時刻から始める
  * - 所要時間は 1 マスの移動時間（`moveDurationMs`）
- * - 観察用。移動・演出の挙動は変えない（移動の終了は従来どおり `HexStage-move-stop`）
+ * - 企図の終了で 1 マスの移動が終わる（`useEffectEndMoveOnMoveIntentEnd` が actor の移動中の項目を外す）
  */
 export const useAddMoveIntentOnMove = (): void => {
   /** 1 マスの移動時間（ms） */

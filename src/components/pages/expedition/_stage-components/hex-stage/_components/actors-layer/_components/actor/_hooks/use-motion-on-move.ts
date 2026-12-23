@@ -31,7 +31,7 @@ type UseMotionOnMoveReturn = {
  * - ワープ: 歩かず、`pickInitialFacingTarget` で選んだ隣接マスへ向く
  * - 初期表示時は向きを調整しない（表示後に向きが切り替わって見えるため）
  * - 歩行の on 側はトグル方式のため、on 済みかを ref で追跡する
- * - 歩行の停止は呼び出し側が到着(`transitionend`)で `stopWalking` を呼ぶ
+ * - 歩行の停止は呼び出し側が移動の終了（移動中の項目が外れた時）で `stopWalking` を呼ぶ
  *
  * @param eventTarget bot と共有する EventTarget
  * @param cell actor の現在セル
