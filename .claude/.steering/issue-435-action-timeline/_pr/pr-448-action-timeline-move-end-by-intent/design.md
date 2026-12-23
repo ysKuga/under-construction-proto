@@ -7,7 +7,10 @@ PR: #448（親: #435）
 1 マスの移動の終了を、画面の移動（`transitionend`）でなく GM の移動の企図の終了で決める。
 
 - 画面の移動は見た目のみ。描画の待ちの分遅れて追いつく
-- 3 つに分けた PR の 1 つ目（2: 移動中のクリックの拒否、3: `MoveTimingReadout` の比較の切替え）
+- 4 つに分けた PR の 1 つ目。本 PR は「移動中」の項目と、GM の企図の終了で外す listener まで
+  - 2: `Actor`・HexStage・`useFollowPath` の項目の監視への切替え
+  - 3: 移動中のクリックの拒否
+  - 4: `MoveTimingReadout` の比較の切替え
 
 ## 背景・制約
 
@@ -20,11 +23,12 @@ PR: #448（親: #435）
 
 - actors store に actor ごとの「移動中」の項目を置く
 - expedition 側の listener が、GM の移動の企図の終了で項目を外す
-- `Actor`: 項目が外れたのを見て歩行を止める
-- HexStage: 項目が外れたのを見て `HexStage-move-stop` を出し、自動移動の次のマスへ進む
+- hex-stage の story（GM なし）: `HexStage-move-start` から `moveDurationMs` 後に項目を外す
+- 次の PR
+  - `Actor`: 項目が外れたのを見て歩行を止める
+  - HexStage: 項目が外れたのを見て `HexStage-move-stop` を出し、自動移動の次のマスへ進む
 - `HexStageHandle.endMove(actorId)` は不採用
 
 ## 懸念・リスク
 
-- `HexStage-move-stop` を直接出すテスト（`use-reset-to-checkpoint-event-listener`・`use-energy-out-after-stop`）の前提が変わりうる
-- hex-stage の story（expedition の GM なし）で、「移動中」を外す役が要る
+- 移動中のクリックで企図が重なると、先の企図の終了で項目が早く外れる（3 つ目の PR で拒否するまで）
