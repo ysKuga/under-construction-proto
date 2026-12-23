@@ -1,3 +1,4 @@
+import { match } from 'ts-pattern'
 import { createStore } from 'zustand/vanilla'
 
 import { Actor } from '@/types/theater/actor'
@@ -40,18 +41,32 @@ export const createActorsStore = (
       set((state) => ({
         actors: omitActor(state.actors, actorId),
         eventTargets: omitActor(state.eventTargets, actorId),
+        moving: omitActor(state.moving, actorId),
       }))
+    },
+    endMove: (actorId) => {
+      set((state) => ({ moving: omitActor(state.moving, actorId) }))
     },
     eventTargets: Object.fromEntries(
       Object.keys(initialActors).map((id) => [id, new EventTarget()]),
     ),
     moveActor: (actorId, target, options) => {
+      /** 移動種別 */
+      const kind = options?.kind ?? 'move'
+
       set((state) => ({
         actors: { ...state.actors, [actorId]: target },
-        moveKinds: { ...state.moveKinds, [actorId]: options?.kind ?? 'move' },
+        moveKinds: { ...state.moveKinds, [actorId]: kind },
+        moving: match(kind)
+          // 移動: 移動中の項目を付ける
+          .with('move', () => ({ ...state.moving, [actorId]: true }))
+          // ワープ: 移動の終了を待たないため外す
+          .with('warp', () => omitActor(state.moving, actorId))
+          .exhaustive(),
       }))
     },
     moveKinds: {},
+    moving: {},
     overlayAnchors: {},
     overlayContainers: {},
     registerOverlayAnchor: (actorId, el) => {

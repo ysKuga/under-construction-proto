@@ -114,3 +114,24 @@ test('spawnActor で EventTarget が追加され、despawnActor で取り除か�
 
   expect(Object.keys(store.getState().eventTargets)).toEqual(['player'])
 })
+
+test('moveActor で移動中になり、endMove で外れる', () => {
+  const store = createActorsStore({ player: { q: 0, r: 0 } })
+
+  store.getState().moveActor('player', { q: 1, r: 0 })
+
+  expect(store.getState().moving.player).toBe(true)
+
+  store.getState().endMove('player')
+
+  expect(store.getState().moving).toEqual({})
+})
+
+test('warp の moveActor では移動中にならない', () => {
+  const store = createActorsStore({ player: { q: 0, r: 0 } })
+
+  store.getState().moveActor('player', { q: 1, r: 0 })
+  store.getState().moveActor('player', { q: 3, r: 1 }, { kind: 'warp' })
+
+  expect(store.getState().moving).toEqual({})
+})

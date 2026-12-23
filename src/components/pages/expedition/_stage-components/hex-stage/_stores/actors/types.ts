@@ -25,6 +25,12 @@ export type ActorsState = {
   /** actor を取り除く */
   despawnActor: (actorId: Actor['id']) => void
   /**
+   * actor の移動中の項目を外す
+   *
+   * - 1 マスの移動の終了を伝える。HexStage の外側（expedition の GM 等）が呼ぶ
+   */
+  endMove: (actorId: Actor['id']) => void
+  /**
    * actorId ごとの bot と共有する EventTarget
    *
    * - actor の配置（初期配置・`spawnActor`）で生成し、`despawnActor` で取り除く
@@ -36,6 +42,7 @@ export type ActorsState = {
    * actor を target セルへ移動する
    *
    * - `options.kind` で移動種別を指定する（省略時は `move`）
+   * - `move` では移動中の項目を付け、`warp` では外す（`moving`）
    */
   moveActor: (
     actorId: Actor['id'],
@@ -48,6 +55,13 @@ export type ActorsState = {
    * - `ActorsLayer` が位置の transition の有無を切り替えるのに使う。未設定は `move` 扱い
    */
   moveKinds: Partial<Record<Actor['id'], ActorMoveKind>>
+  /**
+   * actorId ごとの移動中か
+   *
+   * - `moveActor`（`move`）で付き、`endMove` で外れる。未設定は移動中でない
+   * - 画面の移動（CSS transition）の終了でなく、外側が決めた移動の終了で外れる
+   */
+  moving: Partial<Record<Actor['id'], boolean>>
   /**
    * actorId ごとのオーバーレイ追従先(アンカー) DOM
    *
