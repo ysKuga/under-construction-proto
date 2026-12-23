@@ -61,6 +61,14 @@ _components/
 - PR #379 で、合意を取らずに一括で移動・コミットし、判断基準の誤りで全て作り直した
 - 置き場の判断の誤りは PR #375 から繰り返している（上記「pages 配下」の理由）
 
+## 1 つの component 専用の hook
+
+特定の 1 component からのみ使う hook、その component 配下の `_hooks/` へ置く。同列・上位の `_hooks/` へ置かない。
+
+- 例: `Actor` の向き・歩行の hook → `actor/_hooks/use-motion-on-move.ts`
+- 複数の component から使う → 共通の親の `_hooks/`
+- 理由: PR #447 で、`Actor` 専用の hook（`use-motion-on-move`）の置き場が本ルールから読み取れず、rules-reviewer の確認を経て決めた
+
 ## 既存構成の見直し
 
 新規追加時に限らず、実装が進み子コンポーネントの使用元が特定の親1つに絞られたと判明した時点でリファクタ対象とする。
