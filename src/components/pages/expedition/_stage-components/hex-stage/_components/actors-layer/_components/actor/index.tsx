@@ -1,10 +1,4 @@
-import {
-  CSSProperties,
-  memo,
-  TransitionEvent,
-  useCallback,
-  useRef,
-} from 'react'
+import { CSSProperties, memo, useCallback, useRef } from 'react'
 
 import {
   armToggleAction,
@@ -25,6 +19,7 @@ import {
 import { computeWalkCycleSec } from '../../../../_lib/walk-cycle'
 import { useActorsStore } from '../../../../_stores/actors'
 
+import { useEffectStopWalkingOnMoveEnd } from './_hooks/use-effect-stop-walking-on-move-end'
 import { useMotionOnMove } from './_hooks/use-motion-on-move'
 
 type ActorProps = {
@@ -44,12 +39,6 @@ type ActorProps = {
   maxWalkCycleSec: number
   /** セル間移動アニメーションの所要時間(ms) */
   moveDurationMs: number
-  /**
-   * セル間移動アニメーション(位置決め div の CSS transition)完了時(省略可)
-   *
-   * - `left`/`top` それぞれの `transitionend` で二重に呼ばれうる
-   */
-  onArrived?: (actorId: ActorType['id']) => void
   /** 行数 */
   rows: number
   /** bot の一辺 px。マスサイズとは独立 */
@@ -108,17 +97,15 @@ const BASE_SPEED_APPROACH_RATE = 10
  * - 床の rotateX を打ち消す逆 rotateX で、傾いた床の上でも直立させる（stage-06 の
  *   `ActorsLayer` と同一手法）
  * - 移動の指示（store の位置の更新）を受けて、自身で向き・歩行を始める（`useMotionOnMove`）。
- *   位置決め div の CSS transition 完了（到着）で歩行を止め、`onArrived` で知らせる。
- *   次の移動が続けば transition が上書きされ到着は発火しないため、歩行は維持される
+ *   actors store の移動中の項目が外れたら歩行を止める（`useEffectStopWalkingOnMoveEnd`）
  * - 移動種別が `warp` のときは `left`/`top` の transition を 0ms にし、移動先へ即座に
- *   描画する（issue #289）。0ms の transition は `transitionend` が発火しないため
- *   `onArrived` は呼ばれない
+ *   描画する（issue #289）
  * - `walking` action の脚振り周期(`cycleSec`)を `moveDurationMs` と連動させる。
  *   上限(`maxWalkCycleSec`)と指数(`WALK_CADENCE_EXPONENT`)の意図は `computeWalkCycleSec` 参照
  * - 描画位置がセル中心に到達したら `HexStage-cell-reach` を発行する（`useEffectCellReach`）
  * - 位置決め div 内にオーバーレイ追従先(アンカー) DOM を用意し、`registerOverlayAnchor`
  *   で登録する（issue #137）。注入用コンテナは floor の 3D 空間外の `ActorOverlayLayer` が持つ
- * - `React.memo` 化済み。呼び出し元は `onArrived` 等の関数 props を安定化すること
+ * - `React.memo` 化済み
  */
 export const Actor = memo((props: ActorProps) => {
   const {
@@ -130,7 +117,6 @@ export const Actor = memo((props: ActorProps) => {
     legSwingAngle,
     maxWalkCycleSec,
     moveDurationMs,
-    onArrived,
     rows,
     size,
   } = props
@@ -166,6 +152,8 @@ export const Actor = memo((props: ActorProps) => {
     rows,
     enableWalking,
   )
+
+  useEffectStopWalkingOnMoveEnd(actorId, stopWalking)
 
   useEffectCellReach(
     actorId,
@@ -203,23 +191,6 @@ export const Actor = memo((props: ActorProps) => {
     width: size,
   }
 
-  /**
-   * 到着。歩行を止め、呼び出し元へ知らせる
-   *
-   * - hex 座標は移動方向によって `left`/`top` の一方しか値が変化しない場合があるため、両方を対象にする
-   */
-  const handleTransitionEnd = (event: TransitionEvent<HTMLDivElement>) => {
-    /** 位置の transition の完了か */
-    const isPositionTransition =
-      event.propertyName === 'left' || event.propertyName === 'top'
-
-    // 位置以外の transition（床の傾きに伴う transform 等）: 扱わない
-    if (!isPositionTransition) return
-
-    stopWalking()
-    onArrived?.(actorId)
-  }
-
   /** walking の脚振り周期(秒)。移動時間から算出する(`computeWalkCycleSec` 参照) */
   const cycleSec = computeWalkCycleSec(
     moveDurationMs,
@@ -231,7 +202,7 @@ export const Actor = memo((props: ActorProps) => {
   const speedApproachRate = BASE_SPEED_APPROACH_RATE / cycleSec
 
   return (
-    <div onTransitionEnd={handleTransitionEnd} ref={positionRef} style={style}>
+    <div ref={positionRef} style={style}>
       <BoxBot01
         actionConfig={{
           bodyBobbing: {

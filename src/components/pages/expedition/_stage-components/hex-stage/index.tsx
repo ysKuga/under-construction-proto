@@ -11,9 +11,8 @@ import {
   useRef,
 } from 'react'
 
-import { Actor } from '@/types/theater/actor'
-
 import { useEffectFollowCamera } from './_hooks/use-effect-follow-camera'
+import { useEffectMoveEnd } from './_hooks/use-effect-move-end'
 import { usePerspectiveControl } from './_hooks/use-perspective-control'
 import { MOTION_DEFAULTS, PLAYER_ACTOR_ID } from './constants'
 
@@ -175,6 +174,8 @@ type HexStageProps = PropsWithChildren<{
  * - `ref`（`HexStageHandle.followPath`）で経路に沿った自動移動を命令できる
  *   （`useFollowPath`、issue #226）。1 マスごとにクリック移動と同じ検証を通し、
  *   進入不可ならその場で停止して `onFollowPathEnd` へ通知する
+ * - 1 マスの移動の終了は、player の actors store の移動中の項目が外れたことで知る（`useEffectMoveEnd`）。
+ *   自動移動中なら次のマスへ進め、そうでなければ `HexStage-move-stop` を発行する
  * - `ref`（`HexStageHandle.warp`）で移動アニメーションなしに任意セルへ移せる
  *   （store の `moveActor` に移動種別 `warp` を指定、issue #289）。チェックポイントへのリセット等で使う
  * - actor の移動開始・停止は `HexStageEventProvider`（`_events`、`HexStage` の外側に置く）の
@@ -246,9 +247,8 @@ export const HexStage = (props: HexStageProps) => {
 
   useEffectFollowCamera(viewportRef, sceneRef)
 
-  const { followPath, notifyArrived } = useFollowPath(
+  const { followPath, notifyMoveEnd } = useFollowPath(
     tryMove,
-    moveDurationMs,
     (blockedCell) => {
       void hexStageEventDispatcher['HexStage-move-stop']({
         actorId: PLAYER_ACTOR_ID,
@@ -270,32 +270,16 @@ export const HexStage = (props: HexStageProps) => {
     [followPath, setTilt, tryMove, warp],
   )
 
-  /**
-   * actor のセル間移動アニメーション完了。player が次の移動が来ないまま止まったら停止を通知する
-   *
-   * - 歩行の停止は actor 自身が行う。ここでは player の到着のみ扱う（`HexStage` が動かすのは player のみ）
-   * - `ActorsLayer`（`React.memo` 化済み、issue-181-en backlog）の `onArrived`
-   *   prop が毎レンダー新規関数だと memo が効かなくなるため `useCallback`
-   *   で参照を固定する
-   * - 自動移動(`followPath`)中は途中の到着で停止を通知しない。停止（`HexStage-move-stop`
-   *   の発行）は `useFollowPath` の終了通知側で行う
-   */
-  const handleArrived = useCallback(
-    (actorId: Actor['id']) => {
-      /** player の到着か */
-      const isPlayer = actorId === PLAYER_ACTOR_ID
-
-      // player 以外の到着: HexStage は player のみ動かすため扱わない
-      if (!isPlayer) return
-
-      // 自動移動の途中の到着: 停止は useFollowPath の終了通知側で行う
-      if (notifyArrived()) return
+  useEffectMoveEnd(
+    PLAYER_ACTOR_ID,
+    useCallback(() => {
+      // 自動移動中: useFollowPath が次のマスへ進む。停止は useFollowPath の終了通知側で行う
+      if (notifyMoveEnd()) return
 
       void hexStageEventDispatcher['HexStage-move-stop']({
         actorId: PLAYER_ACTOR_ID,
       })
-    },
-    [notifyArrived, hexStageEventDispatcher],
+    }, [notifyMoveEnd, hexStageEventDispatcher]),
   )
 
   /**
@@ -363,7 +347,6 @@ export const HexStage = (props: HexStageProps) => {
                 legSwingAngle={legSwingAngle}
                 maxWalkCycleSec={maxWalkCycleSec}
                 moveDurationMs={moveDurationMs}
-                onArrived={handleArrived}
                 rows={rows}
                 size={botSize}
               />

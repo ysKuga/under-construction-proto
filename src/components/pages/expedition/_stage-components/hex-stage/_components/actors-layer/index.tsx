@@ -1,8 +1,6 @@
 import { memo } from 'react'
 import { shallow } from 'zustand/shallow'
 
-import { Actor as ActorType } from '@/types/theater/actor'
-
 import { useActorsStore } from '../../_stores/actors'
 
 import { Actor } from './_components/actor'
@@ -26,12 +24,6 @@ type ActorsLayerProps = {
   maxWalkCycleSec?: number
   /** セル間移動アニメーションの所要時間(ms)（省略時は `300`） */
   moveDurationMs?: number
-  /**
-   * actor のセル間移動アニメーション(位置決め div の CSS transition)完了時(省略可)
-   *
-   * - `left`/`top` それぞれの `transitionend` で二重に呼ばれても安全な実装にすること
-   */
-  onArrived?: (actorId: ActorType['id']) => void
   /** 行数 */
   rows: number
   /** actor (box-bot-01) の一辺 px。マスサイズとは独立 */
@@ -46,8 +38,7 @@ type ActorsLayerProps = {
  * - actor の移動では一覧が変わらないため再レンダリングしない。spawn/despawn のときのみ
  *   再レンダリングする(issue #215)
  * - `React.memo` 化済み（issue-181-en backlog）。EN 残量等 expedition 固有の状態変化に
- *   巻き込まれず再レンダリングしないため、呼び出し元は `onArrived`
- *   等の props を安定化すること
+ *   巻き込まれず再レンダリングしないため、呼び出し元は props を安定化すること
  * - visibility registry・ref registry 化は対象外（試作スコープ、issue #162）
  */
 export const ActorsLayer = memo((props: ActorsLayerProps) => {
