@@ -1,8 +1,6 @@
 # 実装計画（企図のタイムラインと GM による裁定）
 
 - [ ] PR を積んで導入する
-  0. actor の EventTarget を actors store で持つ（#447 と 1 の間に積む）
-     - [design](_closed/pr-450-action-timeline-actor-event-targets/design.md)
   1. 移動の終了を GM の時刻で決める（4 つの PR に分ける）
      - 画面の移動は見た目のみ。描画の待ちの分遅れて追いつく
      - (decision-records.md 2026-12-23)

@@ -36,3 +36,5 @@
   - 変更ファイルが 10 を超える見込みのため 3 つの PR に分ける
 - 2026-12-23（移動の終了の PR の分割）: 1 つ目を「移動中」の項目・listener と、`Actor`・HexStage の切替えの 2 つに分ける
   - 変更ファイルが約 16 の見込み
+- 2026-12-23（actor の EventTarget）: actor の EventTarget を actors store で持った（PR #450）
+  - [_closed/pr-450-action-timeline-actor-event-targets/design.md](_closed/pr-450-action-timeline-actor-event-targets/design.md)
