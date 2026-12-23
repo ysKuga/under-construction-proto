@@ -9,6 +9,7 @@
      1. actors store の「移動中」の項目と、GM の企図の終了で外す listener
         - [_pr/pr-448-action-timeline-move-end-by-intent/design.md](_pr/pr-448-action-timeline-move-end-by-intent/design.md)
      2. `Actor`・HexStage・`useFollowPath` の終了を、`transitionend` から項目の監視へ切り替える
+        - [_pr/pr-451-action-timeline-move-end-switch/design.md](_pr/pr-451-action-timeline-move-end-switch/design.md)
      3. 移動中の隣のマスのクリックを拒否する
      4. `MoveTimingReadout` を「GM の企図の終了」と「画面の移動の終了」の比較へ替える
   2. EN 切れ・復帰を企図にする（停止待ち・偶奇管理・300ms のタイマーを除く）
