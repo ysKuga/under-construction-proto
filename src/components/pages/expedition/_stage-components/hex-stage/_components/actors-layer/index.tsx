@@ -8,12 +8,6 @@ import { useActorsStore } from '../../_stores/actors'
 import { Actor } from './_components/actor'
 
 type ActorsLayerProps = {
-  /**
-   * actorId ごとの bot と共有する EventTarget（省略可）
-   *
-   * - 含まれない actor は instance 固有のものを生成する
-   */
-  actorEventTargets?: Partial<Record<ActorType['id'], EventTarget>>
   /** 歩行中の体の上下(body-bobbing)の最大持ち上げ量(world)（省略時は `BODY_BOBBING_DEFAULTS.height`） */
   bodyBobHeight?: number
   /** 列数 */
@@ -52,17 +46,12 @@ type ActorsLayerProps = {
  * - actor の移動では一覧が変わらないため再レンダリングしない。spawn/despawn のときのみ
  *   再レンダリングする(issue #215)
  * - `React.memo` 化済み（issue-181-en backlog）。EN 残量等 expedition 固有の状態変化に
- *   巻き込まれず再レンダリングしないため、呼び出し元は `onArrived`・`actorEventTargets`
+ *   巻き込まれず再レンダリングしないため、呼び出し元は `onArrived`
  *   等の props を安定化すること
  * - visibility registry・ref registry 化は対象外（試作スコープ、issue #162）
  */
 export const ActorsLayer = memo((props: ActorsLayerProps) => {
-  const {
-    actorEventTargets,
-    maxWalkCycleSec = 1.2,
-    moveDurationMs = 300,
-    ...actorProps
-  } = props
+  const { maxWalkCycleSec = 1.2, moveDurationMs = 300, ...actorProps } = props
 
   /** actorId の一覧 */
   const actorIds = useActorsStore((state) => Object.keys(state.actors), shallow)
@@ -71,7 +60,6 @@ export const ActorsLayer = memo((props: ActorsLayerProps) => {
     <Actor
       {...actorProps}
       actorId={actorId}
-      eventTarget={actorEventTargets?.[actorId]}
       key={actorId}
       maxWalkCycleSec={maxWalkCycleSec}
       moveDurationMs={moveDurationMs}

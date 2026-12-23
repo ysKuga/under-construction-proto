@@ -1,10 +1,7 @@
-import { useMemo } from 'react'
-
 import { PLAYER_ACTOR_ID } from '@/components/pages/expedition/_stage-components/hex-stage/constants'
 import { useHexStageHandleRef } from '@/components/pages/expedition/_stage-components/hex-stage/_contexts/hex-stage-handle'
 import { useActorsStore } from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actors'
 
-import { usePlayerActorEventTarget } from '../../../../_contexts/player-actor-event-target'
 import { useAdvanceFollowPathOnCellReach } from '../../../../_hooks/use-advance-follow-path-on-cell-reach'
 import { usePreviewPath } from '../../../../_hooks/use-preview-path'
 import { useDisplaySettingsStore } from '../../../../_stores/display-settings'
@@ -73,12 +70,6 @@ export const useStage = (): UseStageReturn => {
   )
   const hexStageHandleRef = useHexStageHandleRef()
   const previewPath = usePreviewPath()
-  const actorEventTarget = usePlayerActorEventTarget()
-  /** `HexStage` へ渡す actorId ごとの EventTarget（`ActorsLayer` の memo を効かせるため参照を固定する） */
-  const actorEventTargets = useMemo(
-    () => ({ [PLAYER_ACTOR_ID]: actorEventTarget }),
-    [actorEventTarget],
-  )
   const { canEnterCell, canEnterCellPerceived } = useCanEnterCell()
   const handleCellChange = useHandleCellChange()
   const handleFollowPathEnd = useHandleFollowPathEnd()
@@ -104,7 +95,6 @@ export const useStage = (): UseStageReturn => {
   useArriveAtGoalOnCellReach(PLAYER_ACTOR_ID)
 
   return {
-    actorEventTargets,
     bodyBobHeight,
     canEnterCell,
     canEnterCellPerceived,

@@ -36,7 +36,6 @@ import { useStage } from './index.hooks'
  */
 export const Stage = () => {
   const {
-    actorEventTargets,
     bodyBobHeight,
     canEnterCell,
     canEnterCellPerceived,
@@ -64,7 +63,6 @@ export const Stage = () => {
     // 床(scene)の幅へ合わせる
     <div className="w-min [anchor-name:--expedition-stage]">
       <HexStage
-        actorEventTargets={actorEventTargets}
         belowFloor={
           // 設定アイコン・選択肢パネルの呼び出しボタンを床の左下へ重ねる
           <div className="relative">

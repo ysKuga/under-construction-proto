@@ -9,7 +9,6 @@ import { HexStageEventProvider } from '@/components/pages/expedition/_stage-comp
 import { ActorsStoreProvider } from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actors'
 
 import { ExpeditionChoices } from './_choices'
-import { PlayerActorEventTargetProvider } from './_contexts/player-actor-event-target'
 import { ResetProvider } from './_contexts/reset'
 import { useStageLayout } from './_contexts/stage-layout'
 import { StageSeedProvider } from './_contexts/stage-seed'
@@ -115,16 +114,14 @@ const StageProviders = (props: ExpeditionProvidersProps) => {
                             <EnergySettingsStoreProvider>
                               <GamePhaseStoreProvider>
                                 <HexStageHandleProvider>
-                                  <PlayerActorEventTargetProvider>
-                                    <ChoicesStoreProvider>
-                                      <GameClockStoreProvider>
-                                        <TimelineStoreProvider>
-                                          <ExpeditionChoices />
-                                          {children}
-                                        </TimelineStoreProvider>
-                                      </GameClockStoreProvider>
-                                    </ChoicesStoreProvider>
-                                  </PlayerActorEventTargetProvider>
+                                  <ChoicesStoreProvider>
+                                    <GameClockStoreProvider>
+                                      <TimelineStoreProvider>
+                                        <ExpeditionChoices />
+                                        {children}
+                                      </TimelineStoreProvider>
+                                    </GameClockStoreProvider>
+                                  </ChoicesStoreProvider>
                                 </HexStageHandleProvider>
                               </GamePhaseStoreProvider>
                             </EnergySettingsStoreProvider>

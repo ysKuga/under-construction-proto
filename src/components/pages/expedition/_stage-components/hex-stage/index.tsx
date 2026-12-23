@@ -64,15 +64,6 @@ export type HexStageHandle = {
 
 type HexStageProps = PropsWithChildren<{
   /**
-   * actorId ごとの bot と共有する EventTarget（省略可）
-   *
-   * - 含まれない actor は instance 固有のものを生成する
-   * - EN 切れ演出(`energyOutAction`、issue #181)等、呼び出し元から直接 dispatch
-   *   したい action がある場合に渡す（stage-06 と同じ方式）
-   * - 参照を安定させること（`ActorsLayer` の `React.memo` を効かせるため）
-   */
-  actorEventTargets?: Partial<Record<Actor['id'], EventTarget>>
-  /**
    * 床の直下へ置く要素（省略可）
    *
    * - 床と同じ幅で置く（expedition のセル情報パネル等）
@@ -207,7 +198,6 @@ type HexStageProps = PropsWithChildren<{
  */
 export const HexStage = (props: HexStageProps) => {
   const {
-    actorEventTargets,
     belowFloor,
     bodyBobHeight = MOTION_DEFAULTS.bodyBobHeight,
     botSize,
@@ -366,7 +356,6 @@ export const HexStage = (props: HexStageProps) => {
                 rows={rows}
               />
               <ActorsLayer
-                actorEventTargets={actorEventTargets}
                 bodyBobHeight={bodyBobHeight}
                 cols={cols}
                 enableWalking={enableWalking}

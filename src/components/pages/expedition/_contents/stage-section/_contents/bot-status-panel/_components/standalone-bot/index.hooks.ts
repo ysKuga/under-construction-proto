@@ -1,4 +1,4 @@
-import { usePlayerActorEventTarget } from '../../../../../../_contexts/player-actor-event-target'
+import { usePlayerActorEventTarget } from '../../../../../../_hooks/use-player-actor-event-target'
 import { useDisplaySettingsStore } from '../../../../../../_stores/display-settings'
 
 import { useRelayEvents } from './_hooks/use-relay-events'
@@ -11,7 +11,7 @@ import { UseStandaloneBotReturn } from './index.types'
 /**
  * 独立 bot の EventTarget を生成し、大きさとともに返す
  *
- * - player bot と共有する EventTarget（`PlayerActorEventTargetProvider`）へ dispatch
+ * - player bot と共有する EventTarget（actors store の `eventTargets`）へ dispatch
  *   された `STANDALONE_BOT_RELAYED_ACTIONS` のイベントを、独立 bot の EventTarget へ再送する
  * - 向き(face)は、操作パネルの「状態表示の向きを同期」が有効な間のみ再送する
  */

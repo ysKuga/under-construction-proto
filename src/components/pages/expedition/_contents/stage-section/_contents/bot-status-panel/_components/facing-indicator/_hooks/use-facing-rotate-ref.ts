@@ -6,7 +6,7 @@ import {
   yawToScreenAngle,
 } from '@/components/theater/figure/box-bot'
 
-import { usePlayerActorEventTarget } from '../../../../../../../_contexts/player-actor-event-target'
+import { usePlayerActorEventTarget } from '../../../../../../../_hooks/use-player-actor-event-target'
 
 /** rad を deg へ変換する */
 const toDeg = (rad: number): number => (rad * 180) / Math.PI
