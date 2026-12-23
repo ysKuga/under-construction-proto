@@ -11,7 +11,7 @@ const NON_ADJACENT: HexCell = { q: 1, r: 3 }
 const renderHexMove = (canEnter?: (cell: HexCell) => boolean) => {
   const moveActor = vi.fn<(cell: HexCell) => void>()
   const { result } = renderHook(() =>
-    useHexMove(CURRENT, moveActor, undefined, undefined, canEnter),
+    useHexMove(CURRENT, moveActor, undefined, canEnter),
   )
 
   return { moveActor, result }

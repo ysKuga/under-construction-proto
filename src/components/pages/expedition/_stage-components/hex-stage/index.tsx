@@ -7,19 +7,11 @@ import {
   ReactNode,
   Ref,
   useCallback,
-  useEffect,
   useImperativeHandle,
   useRef,
-  useState,
 } from 'react'
 
-import {
-  faceAction,
-  screenAngleToYaw,
-  useBoxBotActionDispatcher,
-  walkingAction,
-  walkingResetAction,
-} from '@/components/theater/figure/box-bot'
+import { Actor } from '@/types/theater/actor'
 
 import { useEffectFollowCamera } from './_hooks/use-effect-follow-camera'
 import { usePerspectiveControl } from './_hooks/use-perspective-control'
@@ -31,11 +23,7 @@ import { GeoLayer } from './_components/geo-layer'
 import { useHexStageEventDispatcher } from './_events'
 import { useFollowPath } from './_hooks/use-follow-path'
 import { useHexMove } from './_hooks/use-hex-move'
-import {
-  HexCell,
-  hexDirectionToScreenAngle,
-  pickInitialFacingTarget,
-} from './_lib/hex'
+import { HexCell } from './_lib/hex'
 import { useActorsStore } from './_stores/actors'
 
 /** `HexStage` が呼び出し元へ公開する imperative API */
@@ -68,7 +56,7 @@ export type HexStageHandle = {
    *
    * - 通過マスの到達(`HexStage-cell-reach`)は発行せず、`cell` の到達のみ発行する
    * - 移動成立の通知(`onCellChange`・`HexStage-move-start`/`HexStage-move-stop`)は行わない
-   * - 向きは `pickInitialFacingTarget` で選んだ隣接マスへ向ける
+   * - 向きは actor が `pickInitialFacingTarget` で選んだ隣接マスへ向ける
    * - 停止中の呼出を前提とする（移動中の歩行・自動移動は止めない）
    */
   warp: (cell: HexCell) => void
@@ -76,13 +64,14 @@ export type HexStageHandle = {
 
 type HexStageProps = PropsWithChildren<{
   /**
-   * player bot と共有する EventTarget（省略可）
+   * actorId ごとの bot と共有する EventTarget（省略可）
    *
-   * - 省略時は box-bot-01 が instance 固有のものを内部生成する
+   * - 含まれない actor は instance 固有のものを生成する
    * - EN 切れ演出(`energyOutAction`、issue #181)等、呼び出し元から直接 dispatch
    *   したい action がある場合に渡す（stage-06 と同じ方式）
+   * - 参照を安定させること（`ActorsLayer` の `React.memo` を効かせるため）
    */
-  actorEventTarget?: EventTarget
+  actorEventTargets?: Partial<Record<Actor['id'], EventTarget>>
   /**
    * 床の直下へ置く要素（省略可）
    *
@@ -180,17 +169,9 @@ type HexStageProps = PropsWithChildren<{
  *   spawn/despawn は呼び出し元が `useActorsStoreApi` 経由で store を直接操作する
  * - `interactive`（既定 `true`）を `false` にすると `GeoLayer` は非対話になる。
  *   クリックを外側のレイヤー（expedition の `WaypointSelectLayer` 等）へ委ねる
- * - セル移動のたび `useHexMove` が算出した進行方向の画面角度を `screenAngleToYaw`
- *   （box-bot-01 のカメラモデルに基づく数値逆算）で yaw へ変換し、bot と共有する
- *   `eventTarget` 経由で `face` action へ dispatch。bot を進行方向へ向かせる
- * - 初期表示時は向きを調整しない（表示後に向きが切り替わって見えるため）
- * - `enableWalking`(既定 `false`)が true のときのみ、移動開始で `walking` action を on
- *   にする（トグル方式のため `isWalkingRef` で on 済みかを追跡）。歩行は到着まで
- *   継続させ、位置決め div の CSS transition 完了（`ActorsLayer` の `onArrived`、
- *   到着＝次の移動が来ないまま静止したタイミング）で `walkingReset()`（腕・脚を
- *   規定位置(0)へ即座にスナップする action）を呼んで歩行を止める。次の移動が
- *   続けば `onArrived` は発火しない（transition が新しい移動先へ上書きされる）ため
- *   自然に on が維持される
+ * - 向き・歩行は actor 自身が行う（`ActorsLayer` の各 `Actor`）。`HexStage` は store の
+ *   位置を更新するのみで、`face`/`walking` 等の action を dispatch しない。
+ *   `enableWalking`(既定 `false`)は `ActorsLayer` へ渡す
  * - `registerCellVisibilityNode` を渡すと hex タイルの表示/非表示を呼び出し元
  *   （visibility registry）に委ねられる（expedition で使用）
  * - `canEnterCell` を渡すと `useHexMove` の隣接判定に加えてそのセルへの移動を
@@ -222,30 +203,11 @@ type HexStageProps = PropsWithChildren<{
  * - セル間移動アニメーションの所要時間(`moveDurationMs`)・walking 周期上限
  *   (`maxWalkCycleSec`)・脚振り角の振幅(`legSwingAngle`)・体の上下量(`bodyBobHeight`)は
  *   props で受け取り `ActorsLayer` へ渡す。調整 UI は呼び出し元が持つ（expedition の `stage/_components/stage-settings`・`_components/debug-panel`）。
- *   腕振り角は 180 度(`ActorsLayer` 内で固定値)で調整不要とのユーザー判断のため props なし
+ *   腕振り角は 180 度(`ActorsLayer` の `Actor` 内で固定値)で調整不要とのユーザー判断のため props なし
  */
-/**
- * ワープ時の向き(yaw, rad)を返す
- *
- * - `pickInitialFacingTarget` で選んだ隣接マスへ向ける。向ける先がなければ `undefined`
- */
-const computeWarpFacingRad = (
-  cell: HexCell,
-  cols: number,
-  rows: number,
-): number | undefined => {
-  const target = pickInitialFacingTarget(cell, cols, rows)
-  const screenAngle = target && hexDirectionToScreenAngle(cell, target)
-
-  return screenAngle === undefined ? undefined : screenAngleToYaw(screenAngle)
-}
-
-/** 到着時、腕・脚を規定位置(0)へ戻す(`walkingReset`)のにかける時間(ms) */
-const WALKING_RESET_DURATION_MS = 200
-
 export const HexStage = (props: HexStageProps) => {
   const {
-    actorEventTarget,
+    actorEventTargets,
     belowFloor,
     bodyBobHeight = MOTION_DEFAULTS.bodyBobHeight,
     botSize,
@@ -267,42 +229,9 @@ export const HexStage = (props: HexStageProps) => {
     rows,
   } = props
 
-  /**
-   * player bot(box-bot-01)と共有する EventTarget
-   *
-   * - lazy initializer で 1 度だけ生成する（`BoxBotEventProvider` と同じ手法）。
-   *   `face` action(進行方向転換)を外部から発火するために `ActorsLayer` へ渡す
-   * - `actorEventTarget` prop が渡された場合はそれを使う。呼び出し元(expedition
-   *   等)が `energyOutAction`(issue #181)のような、`HexStage` 自身が
-   *   知らない action を同じ bot へ直接 dispatch できるようにするため
-   */
-  const [eventTarget] = useState<EventTarget>(
-    () => actorEventTarget ?? new EventTarget(),
-  )
-  const { face, walking, walkingReset } = useBoxBotActionDispatcher(
-    eventTarget,
-    [faceAction, walkingAction, walkingResetAction],
-  )
   /** player の現在セル。store は player・mob 共通で保持するため `PLAYER_ACTOR_ID` で引く */
   const currentCell = useActorsStore((state) => state.actors[PLAYER_ACTOR_ID])
   const moveActorTo = useActorsStore((state) => state.moveActor)
-
-  /** 歩行 action の on 状態(on 側はトグル方式のため呼び出し側で追跡する) */
-  const isWalkingRef = useRef(false)
-  /** `warp`(useCallback)で最新の `face` を読むための ref */
-  const faceRef = useRef(face)
-  /** `handleArrived`(useCallback 依存配列空)で最新の enableWalking を読むための ref */
-  const enableWalkingRef = useRef(enableWalking)
-  /** `handleArrived`(useCallback 依存配列空)で最新の walkingReset を読むための ref */
-  const walkingResetRef = useRef(walkingReset)
-
-  useEffect(() => {
-    // 毎レンダー最新の face/enableWalking/walkingReset を ref へ反映する
-    // (react-hooks/refs: render 中の書込み禁止)
-    faceRef.current = face
-    enableWalkingRef.current = enableWalking
-    walkingResetRef.current = walkingReset
-  })
 
   const hexStageEventDispatcher = useHexStageEventDispatcher()
 
@@ -310,18 +239,10 @@ export const HexStage = (props: HexStageProps) => {
     currentCell,
     (cell) => moveActorTo(PLAYER_ACTOR_ID, cell),
     (cell) => {
-      if (enableWalking && !isWalkingRef.current) {
-        isWalkingRef.current = true
-        void walking()
-      }
-
       void hexStageEventDispatcher['HexStage-move-start']({
         actorId: PLAYER_ACTOR_ID,
       })
       onCellChange?.(cell)
-    },
-    (screenAngle) => {
-      void face({ rad: screenAngleToYaw(screenAngle) })
     },
     canEnterCell,
   )
@@ -335,24 +256,10 @@ export const HexStage = (props: HexStageProps) => {
 
   useEffectFollowCamera(viewportRef, sceneRef)
 
-  /**
-   * 歩行を off にする(腕・脚を規定位置へ戻す)
-   *
-   * - `enableWalking`/`walkingReset` は ref 経由で最新値を読む（`handleArrived`
-   *   の参照固定のため依存配列空）
-   */
-  const stopWalking = useCallback(() => {
-    if (!enableWalkingRef.current || !isWalkingRef.current) return
-
-    isWalkingRef.current = false
-    void walkingResetRef.current(WALKING_RESET_DURATION_MS)
-  }, [])
-
   const { followPath, notifyArrived } = useFollowPath(
     tryMove,
     moveDurationMs,
     (blockedCell) => {
-      stopWalking()
       void hexStageEventDispatcher['HexStage-move-stop']({
         actorId: PLAYER_ACTOR_ID,
       })
@@ -363,12 +270,8 @@ export const HexStage = (props: HexStageProps) => {
   const warp = useCallback(
     (cell: HexCell) => {
       moveActorTo(PLAYER_ACTOR_ID, cell, { kind: 'warp' })
-
-      const rad = computeWarpFacingRad(cell, cols, rows)
-
-      if (rad !== undefined) void faceRef.current({ rad })
     },
-    [cols, moveActorTo, rows],
+    [moveActorTo],
   )
 
   useImperativeHandle(
@@ -378,22 +281,32 @@ export const HexStage = (props: HexStageProps) => {
   )
 
   /**
-   * セル間移動アニメーション完了。次の移動が来ないまま止まったら歩行を off にする
+   * actor のセル間移動アニメーション完了。player が次の移動が来ないまま止まったら停止を通知する
    *
+   * - 歩行の停止は actor 自身が行う。ここでは player の到着のみ扱う（`HexStage` が動かすのは player のみ）
    * - `ActorsLayer`（`React.memo` 化済み、issue-181-en backlog）の `onArrived`
    *   prop が毎レンダー新規関数だと memo が効かなくなるため `useCallback`
    *   で参照を固定する
-   * - 自動移動(`followPath`)中は途中の到着で歩行を止めない。停止（`HexStage-move-stop`
-   *   の発行含む）は `useFollowPath` の終了通知側で行う
+   * - 自動移動(`followPath`)中は途中の到着で停止を通知しない。停止（`HexStage-move-stop`
+   *   の発行）は `useFollowPath` の終了通知側で行う
    */
-  const handleArrived = useCallback(() => {
-    if (notifyArrived()) return
+  const handleArrived = useCallback(
+    (actorId: Actor['id']) => {
+      /** player の到着か */
+      const isPlayer = actorId === PLAYER_ACTOR_ID
 
-    stopWalking()
-    void hexStageEventDispatcher['HexStage-move-stop']({
-      actorId: PLAYER_ACTOR_ID,
-    })
-  }, [notifyArrived, hexStageEventDispatcher, stopWalking])
+      // player 以外の到着: HexStage は player のみ動かすため扱わない
+      if (!isPlayer) return
+
+      // 自動移動の途中の到着: 停止は useFollowPath の終了通知側で行う
+      if (notifyArrived()) return
+
+      void hexStageEventDispatcher['HexStage-move-stop']({
+        actorId: PLAYER_ACTOR_ID,
+      })
+    },
+    [notifyArrived, hexStageEventDispatcher],
+  )
 
   /**
    * scene を包む表示領域のスタイル
@@ -453,9 +366,10 @@ export const HexStage = (props: HexStageProps) => {
                 rows={rows}
               />
               <ActorsLayer
+                actorEventTargets={actorEventTargets}
                 bodyBobHeight={bodyBobHeight}
                 cols={cols}
-                eventTarget={eventTarget}
+                enableWalking={enableWalking}
                 hexSize={hexSize}
                 legSwingAngle={legSwingAngle}
                 maxWalkCycleSec={maxWalkCycleSec}
