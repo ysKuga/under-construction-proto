@@ -2,7 +2,7 @@
 
 - [ ] PR を積んで導入する
   1. 歩行・向きの判断を HexStage から actor へ移す（下準備、挙動は変えない）
-     - [_pr/pr-447-action-timeline-actor-motion/design.md](_pr/pr-447-action-timeline-actor-motion/design.md)
+     - [_closed/pr-447-action-timeline-actor-motion/design.md](_closed/pr-447-action-timeline-actor-motion/design.md)
   2. 移動の終了を GM の時刻で決める（HexStage・follow-path）
      - 画面の移動は見た目のみ。描画の待ちの分遅れて追いつく
      - (decision-records.md 2026-12-23)
