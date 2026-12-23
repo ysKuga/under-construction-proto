@@ -25,3 +25,12 @@
 - 2026-12-23（actor への移行）: 07 の前に、歩行・向きの判断を HexStage から全 actor 共通の `Actor` へ移す PR（#447）を挟む
   - 指示を受けたアクションは actor 自身が行う。player かどうかはデータに依らせる
   - [_closed/pr-447-action-timeline-actor-motion/design.md](_closed/pr-447-action-timeline-actor-motion/design.md)
+- 2026-12-23（actor への移行の完了）: 歩行・向きの判断を `Actor` へ移した（PR #447）
+  - [_closed/pr-447-action-timeline-actor-motion/design.md](_closed/pr-447-action-timeline-actor-motion/design.md)
+- 2026-12-23（移動の終了の方針）: GM の企図の終了を actors store の「移動中」の項目で伝える
+  - expedition 側の listener が企図の終了で外す
+  - `Actor` は歩行を止め、HexStage は `HexStage-move-stop` を出して次のマスへ進む
+  - `HexStageHandle.endMove` は不採用
+  - 移動中の隣のマスのクリックは拒否する
+  - `timeScale` が等倍でない時の画面の移動の速さは扱わない
+  - 変更ファイルが 10 を超える見込みのため 3 つの PR に分ける
