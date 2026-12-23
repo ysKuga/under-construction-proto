@@ -16,6 +16,7 @@ import { useCanEnterCell } from './_hooks/use-can-enter-cell'
 import { useCancelWaypointFlowOnEscape } from './_hooks/use-cancel-waypoint-flow-on-escape'
 import { useCellClickEventListener } from './_hooks/use-cell-click-event-listener'
 import { useClearWaypointFlowOnEnergyDepleted } from './_hooks/use-clear-waypoint-flow-on-energy-depleted'
+import { useEffectEndMoveOnMoveIntentEnd } from './_hooks/use-effect-end-move-on-move-intent-end'
 import { useEnergySpotUseEventListener } from './_hooks/use-energy-spot-use-event-listener'
 import { useHandleCellChange } from './_hooks/use-handle-cell-change'
 import { useHandleFollowPathEnd } from './_hooks/use-handle-follow-path-end'
@@ -88,6 +89,7 @@ export const useStage = (): UseStageReturn => {
   useResetToCheckpointEventListener()
   useSetPlayerActivityOnMove()
   useAddMoveIntentOnMove()
+  useEffectEndMoveOnMoveIntentEnd()
   useEnergySpotUseEventListener()
 
   // 経路プレビューの点は、bot がマスの中心に着いた時点で消す（進行の記録を到達時に行う）
