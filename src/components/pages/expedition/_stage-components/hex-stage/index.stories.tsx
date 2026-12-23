@@ -1,7 +1,7 @@
 import { Meta, StoryObj } from '@storybook/nextjs-vite'
 import { useCallback, useRef, useState } from 'react'
 
-import { PLAYER_ACTOR_ID } from './constants'
+import { MOTION_DEFAULTS, PLAYER_ACTOR_ID } from './constants'
 
 import { MoveOnAdjacentCellClick } from './_components/move-on-adjacent-cell-click'
 import {
@@ -10,15 +10,53 @@ import {
 } from './_contexts/hex-stage-handle'
 import { HexStageEventProvider, useHexStageEventListener } from './_events'
 import { colRowToAxial, HexCell } from './_lib/hex'
-import { ActorsStoreProvider, useActorsStore } from './_stores/actors'
+import {
+  ActorsStoreProvider,
+  useActorsStore,
+  useActorsStoreApi,
+} from './_stores/actors'
 
 import { HexStage as StoryComponent } from '.'
+
+/**
+ * 移動の開始から 1 マスの移動時間の後に、actor の移動中の項目を外す
+ *
+ * - expedition では GM の移動の企図の終了で外す。story には GM がないため時間で代える
+ */
+const EndMoveAfterDuration = (props: {
+  /** 1 マスの移動時間(ms)（省略時は `MOTION_DEFAULTS.moveDurationMs`） */
+  moveDurationMs?: number
+}) => {
+  const { moveDurationMs = MOTION_DEFAULTS.moveDurationMs } = props
+
+  const actorsStoreApi = useActorsStoreApi()
+
+  useHexStageEventListener(
+    'HexStage-move-start',
+    useCallback(
+      (event) => {
+        setTimeout(
+          () => actorsStoreApi.getState().endMove(event.detail.actorId),
+          moveDurationMs,
+        )
+      },
+      [actorsStoreApi, moveDurationMs],
+    ),
+  )
+
+  return null
+}
 
 /** context の handle を `ref` へ渡して `HexStage` を描画する（`MoveOnAdjacentCellClick` が参照する） */
 const HexStageWithHandle = (args: Story['args']) => {
   const hexStageHandleRef = useHexStageHandleRef()
 
-  return <StoryComponent {...DEFAULT_ARGS} {...args} ref={hexStageHandleRef} />
+  return (
+    <>
+      <EndMoveAfterDuration moveDurationMs={args?.moveDurationMs} />
+      <StoryComponent {...DEFAULT_ARGS} {...args} ref={hexStageHandleRef} />
+    </>
+  )
 }
 
 const meta: Meta<typeof StoryComponent> = {
@@ -160,6 +198,7 @@ const WarpRender = (args: Story['args']) => {
       >
         ワープ
       </button>
+      <EndMoveAfterDuration moveDurationMs={args?.moveDurationMs} />
       <StoryComponent {...DEFAULT_ARGS} {...args} ref={hexStageHandleRef} />
       <ReachLog />
     </>
