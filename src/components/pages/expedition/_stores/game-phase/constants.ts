@@ -5,6 +5,7 @@ import { GamePhase, PhasePermissions } from './types'
  *
  * - フェーズを追加したら行を足す。各所の判定は変えない
  * - `clearing`・`cleared` は終了状態。操作を受け付けず、ゴール以外の演出を出さない
+ * - ゴールを通る経路の自動移動は、ゴールで止まる（`enterCell` が false になり、次のマスへ進入できない）
  */
 export const PHASE_PERMISSIONS = {
   clearing: {
