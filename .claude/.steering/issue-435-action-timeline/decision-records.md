@@ -42,3 +42,6 @@
   - 中核は CLI でも動く形。確かめ方は React なしのテスト（スクリプトの入口は要る時に足す）
   - Actor の歩行は、規則が actors store へ書く今のアクションを反映する（hex-stage はタイムラインを知らない）
   - PR を A〜E（backlog の 1〜5）に分けて積み直す
+- 2026-12-24（中核のデータ）: 企図にアクションの中身と actor ごとの列を持たせ、段階の開始を記録した（PR #452）
+  - 記録の開始・終了の項目は `edge`（`kind` は出来事の種類に取っておく）
+  - [_closed/pr-452-action-timeline-intent-queue/design.md](_closed/pr-452-action-timeline-intent-queue/design.md)
