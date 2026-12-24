@@ -2,6 +2,7 @@
 
 - [ ] PR を積んで導入する
   1. GM: 段階ごとの通知・規則の実行・残りの企図の中止。React なしのシナリオのテスト
+     - [_pr/pr-454-action-timeline-game-master/design.md](_pr/pr-454-action-timeline-game-master/design.md)
   2. expedition の移動の規則: クリックで move 企図を足し、規則が進入を判定して位置を更新する
   3. 経路の実行を move 企図の並びにし、HexStage の `followPath`・`useFollowPath`・`moveTo` を除く
   4. Actor の歩行を、規則が actors store へ書く今のアクションの反映にする
