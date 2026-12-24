@@ -46,6 +46,9 @@ pre-commit:
       exclude: "next-env.d.ts"
       run: yarn oxlint --fix {staged_files}
       stage_fixed: true
+    # steering 配下の status.md（確認の書き出し、untracked で運用）のコミット抑止
+    prevent-steering-status:
+      run: bash ./scripts/husky/pre-commit/prevent-steering-status.sh
 
 prepare-commit-msg:
   commands:

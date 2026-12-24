@@ -18,6 +18,10 @@ description: 対応完了した steering ディレクトリを `_closed/` へ移
   - または design.md の「目的」を達成
 - 対応 PR がある場合、`gh pr view <番号> --json state,mergedAt` でマージ状況を確認する
 - 未完了項目が残る場合は close 対象外とし、残項目を提示して終了する
+- close をコミットするブランチが main に届くか確かめる
+  - 今のブランチの PR が開いているか: `gh pr view --json state`
+  - 閉じた PR・捨てる予定のブランチなら、main へ届く別のブランチでコミットする
+  - 理由: PR #450 の close を、後で閉じた PR #451 のブランチでコミットし、main へ届かずやり直した（PR #452）
 - 判定結果と移動先をユーザーへ提示し、承認を得てから次へ進む
 
 ### 2. 移動先を決める
@@ -109,3 +113,14 @@ EOF
     - 理由: PR #439 の close で `git add -A <親>/_pr` が失敗した
 - backlog の完了反映など中身の変更 → `docs(steering): ... を完了にする`
 - 部品側(移動)を先にコミットする
+
+## PR をマージせず閉じる時
+
+閉じる PR のブランチに、他の steering の更新（close・親 backlog の完了反映）が乗っていないか確かめる。
+
+```bash
+git log --oneline origin/main..<ブランチ> -- .claude/.steering
+```
+
+- 閉じる PR 自身の steering 以外のコミットがあれば、main へ届くブランチへ移す（cherry-pick、または手順 1〜5 のやり直し）
+- 理由: 上記の PR #450 の close（PR #452）
