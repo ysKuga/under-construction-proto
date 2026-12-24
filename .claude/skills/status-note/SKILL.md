@@ -11,6 +11,8 @@ description: ユーザーへ確認・判断を求める時、作業の概要と�
    - untracked のまま置く。コミットしない
      - 理由: git の差分（untracked）に出て、確認しやすいため
      - steering をコミットする時、ディレクトリ単位で `git add` せず `status.md` を除く
+     - ステージに入っていると lefthook の pre-commit（`prevent-steering-status`）がコミットを止める
+       - 理由: PR #452 で、ディレクトリ単位の `git add` で `status.md` をコミットし、外すコミットを足した
 2. チャットの返答にも確認事項を書く
    - `## [確認]` の見出しの下へ番号付きでまとめる（本文へ混ぜない）
    - 末尾に `status.md` へ書き出した旨を 1 行添える
