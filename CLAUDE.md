@@ -115,6 +115,10 @@ export const reducePointerState = (
 
 @.claude/rules/if-intent.md
 
+### ゲームの中核
+
+@.claude/rules/game-core-independence.md
+
 ### event
 
 @.claude/rules/event-driven-actions.md
