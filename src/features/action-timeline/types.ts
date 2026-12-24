@@ -23,11 +23,13 @@ export type ActiveIntent = {
   phaseEndsAt: number
   /** 今の段階（`intent.phases` の添字） */
   phaseIndex: number
+  /** 今の段階の開始を記録したか */
+  phaseStarted: boolean
 }
 
 /** `advanceTimeline` の戻り値 */
 export type AdvanceTimelineResult = {
-  /** この呼出で終えた段階の記録（時刻順） */
+  /** この呼出で始めた・終えた段階の記録（時刻順） */
   emitted: TimelineLogEntry[]
   /** 進めた後の状態 */
   state: TimelineState
@@ -60,6 +62,12 @@ export type GameClockStore = StoreApi<GameClockState>
 
 /** 企図 1 件の定義 */
 export type Intent = {
+  /**
+   * アクションの中身（省略可）
+   *
+   * - `kind` で種類を表す。中身は種類ごとに決め、規則が `kind` で見分けて読む
+   */
+  action?: IntentAction
   /** 企図する actor */
   actorId: Actor['id']
   /** 企図の識別子 */
@@ -73,22 +81,42 @@ export type Intent = {
   }[]
 }
 
-/** 段階の終了の記録 1 件。最後の段階の終了は企図の完了を表す */
+/** 企図のアクションの中身 */
+export type IntentAction = {
+  /** 種類の中身 */
+  [key: string]: unknown
+  /** 種類（`move` 等） */
+  kind: string
+}
+
+/**
+ * 段階の開始・終了の記録 1 件
+ *
+ * - 最初の段階の開始は企図の開始、最後の段階の終了は企図の完了を表す
+ */
 export type TimelineLogEntry = {
-  /** 終了した時刻 */
+  /** 時刻 */
   at: number
+  /** 開始か終了か */
+  edge: 'end' | 'start'
   /** 企図の識別子 */
   intentId: Intent['id']
-  /** 終了した段階 */
+  /** 段階 */
   phase: ActionPhase
 }
 
 /** タイムラインの状態 */
 export type TimelineState = {
-  /** 進行中の企図（追加順） */
+  /** 進行中の企図（追加順）。1 actor につき 1 件 */
   active: ActiveIntent[]
   /** 現在時刻 */
   now: number
+  /**
+   * 順番待ちの企図（追加順）
+   *
+   * - actor の進行中の企図が終わった時刻に、その actor の先頭が始まる
+   */
+  queued: Intent[]
 }
 
 /** タイムラインの store */
@@ -100,20 +128,21 @@ export type TimelineStoreState = {
    * 企図を時刻 now から始める
    *
    * - 時刻 now までに終わる段階を終えてから足す
+   * - actor に進行中・順番待ちの企図があれば、順番待ちへ足す（`addIntent`）
    *
    * @param intent 追加する企図
    * @param now 現在時刻
    */
   add: (intent: Intent, now: number) => void
   /**
-   * 時刻 until まで進め、所要時間の経過した段階を終える
+   * 時刻 until まで進め、段階を始め・所要時間の経過した段階を終える
    *
-   * - 段階が終わらなければ store を更新しない
+   * - 段階が始まらず終わらなければ store を更新しない
    *
    * @param until 進める先の時刻
    */
   advance: (until: number) => void
-  /** 終えた段階の記録（時刻順、追記のみ） */
+  /** 始めた・終えた段階の記録（時刻順、追記のみ） */
   log: TimelineLogEntry[]
   /** タイムライン */
   timeline: TimelineState
