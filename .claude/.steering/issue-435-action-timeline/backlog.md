@@ -2,7 +2,7 @@
 
 - [ ] PR を積んで導入する
   1. 中核のデータ: 企図のアクションの中身・actor ごとの列・段階の開始の記録
-     - [_pr/pr-452-action-timeline-intent-queue/design.md](_pr/pr-452-action-timeline-intent-queue/design.md)
+     - [_closed/pr-452-action-timeline-intent-queue/design.md](_closed/pr-452-action-timeline-intent-queue/design.md)
   2. GM: 段階ごとの通知・規則の実行・残りの企図の中止。React なしのシナリオのテスト
   3. expedition の移動の規則: クリックで move 企図を足し、規則が進入を判定して位置を更新する
   4. 経路の実行を move 企図の並びにし、HexStage の `followPath`・`useFollowPath`・`moveTo` を除く
