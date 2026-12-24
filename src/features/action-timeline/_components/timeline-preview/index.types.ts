@@ -12,7 +12,7 @@ export type UseTimelinePreviewReturn = {
   currentTime: number
   /** 現在時刻の縦線の位置（棒の領域に対する %） */
   cursorPercent: number
-  /** 表示中の時刻までに終えた段階の記録 */
+  /** 表示中の時刻までに始めた・終えた段階の記録 */
   emitted: TimelineLogEntry[]
   /** 全ての企図が終わる時刻（スライダーの上限） */
   endTime: number

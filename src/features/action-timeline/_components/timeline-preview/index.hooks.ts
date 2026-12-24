@@ -34,7 +34,7 @@ export const useTimelinePreview = (
   )
   /** 表示中の時刻（企図の変更で `endTime` が縮んだ場合に備えて上限で抑える） */
   const currentTime = Math.min(time, endTime)
-  /** 表示中の時刻までに終えた段階の記録 */
+  /** 表示中の時刻までに始めた・終えた段階の記録 */
   const emitted = useMemo(
     () =>
       advanceTimeline(

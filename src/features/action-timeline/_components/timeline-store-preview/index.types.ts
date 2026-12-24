@@ -5,6 +5,6 @@ export type UseTimelineStorePreviewReturn = {
   active: ActiveIntent[]
   /** 企図を時計の現在時刻から始める */
   addIntent: () => void
-  /** 終えた段階の記録 */
+  /** 始めた・終えた段階の記録 */
   log: TimelineLogEntry[]
 }
