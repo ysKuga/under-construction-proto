@@ -15,7 +15,7 @@ const move = (id: string): Intent => ({
 })
 
 describe('createTimelineStore', () => {
-  it('企図を追加時の時刻から始め、終えた段階を記録へ追記する', () => {
+  it('企図を追加時の時刻から始め、始めた・終えた段階を記録へ追記する', () => {
     const store = createTimelineStore()
 
     store.getState().add(move('a'), 30)
@@ -23,13 +23,15 @@ describe('createTimelineStore', () => {
     store.getState().advance(180)
 
     expect(store.getState().log).toEqual([
-      { at: 130, intentId: 'a', phase: 'execution' },
-      { at: 180, intentId: 'a', phase: 'resolution' },
+      { at: 30, edge: 'start', intentId: 'a', phase: 'execution' },
+      { at: 130, edge: 'end', intentId: 'a', phase: 'execution' },
+      { at: 130, edge: 'start', intentId: 'a', phase: 'resolution' },
+      { at: 180, edge: 'end', intentId: 'a', phase: 'resolution' },
     ])
     expect(store.getState().timeline.active).toEqual([])
   })
 
-  it('段階の終わらない時刻へ進めても store を更新しない', () => {
+  it('段階の始まらず終わらない時刻へ進めても store を更新しない', () => {
     const store = createTimelineStore()
     /** store の更新の回数 */
     let updates = 0
@@ -46,10 +48,13 @@ describe('createTimelineStore', () => {
     const store = createTimelineStore()
 
     store.getState().add(move('a'), 0)
-    store.getState().add(move('b'), 120)
+    store.getState().add({ ...move('b'), actorId: 'b' }, 120)
 
     expect(store.getState().log).toEqual([
-      { at: 100, intentId: 'a', phase: 'execution' },
+      { at: 0, edge: 'start', intentId: 'a', phase: 'execution' },
+      { at: 100, edge: 'end', intentId: 'a', phase: 'execution' },
+      { at: 100, edge: 'start', intentId: 'a', phase: 'resolution' },
+      { at: 120, edge: 'start', intentId: 'b', phase: 'execution' },
     ])
     expect(
       store.getState().timeline.active.map(({ intent, phaseEndsAt }) => ({

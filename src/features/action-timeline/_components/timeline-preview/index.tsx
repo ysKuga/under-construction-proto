@@ -72,9 +72,9 @@ export const TimelinePreview = (props: TimelinePreviewProps) => {
         </div>
       </div>
       <ol className="text-sm tabular-nums">
-        {emitted.map(({ at, intentId, phase }) => (
-          <li key={`${intentId}-${phase}`}>
-            {at} {intentId} {phase}
+        {emitted.map(({ at, edge, intentId, phase }) => (
+          <li key={`${intentId}-${phase}-${edge}`}>
+            {at} {intentId} {phase} {edge}
           </li>
         ))}
       </ol>

@@ -19,7 +19,7 @@ export const useTimelineStorePreview = (): UseTimelineStorePreviewReturn => {
   const [timelineStore] = useState(createTimelineStore)
   /** 進行中の企図 */
   const active = useStore(timelineStore, (state) => state.timeline.active)
-  /** 終えた段階の記録 */
+  /** 始めた・終えた段階の記録 */
   const log = useStore(timelineStore, (state) => state.log)
   const { addIntent } = useAddIntent(gameClockStore, timelineStore)
 

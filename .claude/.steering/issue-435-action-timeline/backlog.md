@@ -1,13 +1,11 @@
 # 実装計画（企図のタイムラインと GM による裁定）
 
 - [ ] PR を積んで導入する
-  0. actor の EventTarget を actors store で持つ（#447 と 1 の間に積む）
-     - [design](_pr/pr-450-action-timeline-actor-event-targets/design.md)
-  1. 移動の終了を GM の時刻で決める（3 つの PR に分ける）
-     - 画面の移動は見た目のみ。描画の待ちの分遅れて追いつく
-     - (decision-records.md 2026-12-23)
-     1. actors store の「移動中」の項目と listener。`Actor`・HexStage の終了をその項目の監視へ切り替える
-     2. 移動中の隣のマスのクリックを拒否する
-     3. `MoveTimingReadout` を「GM の企図の終了」と「画面の移動の終了」の比較へ替える
-  2. EN 切れ・復帰を企図にする（停止待ち・偶奇管理・300ms のタイマーを除く）
-  3. #434 の救助パネルを GM の段階の購読へ替える（#434 のブランチを 3 の前段へ付け替える）
+  1. GM: 段階ごとの通知・規則の実行・残りの企図の中止。React なしのシナリオのテスト
+  2. expedition の移動の規則: クリックで move 企図を足し、規則が進入を判定して位置を更新する
+  3. 経路の実行を move 企図の並びにし、HexStage の `followPath`・`useFollowPath`・`moveTo` を除く
+  4. Actor の歩行を、規則が actors store へ書く今のアクションの反映にする
+  5. `MoveTimingReadout` を「GM の企図の終了」と「画面の移動の終了」の比較へ替える
+  6. EN 切れ・復帰を企図にする（停止待ち・偶奇管理・300ms のタイマーを除く）
+  7. #434 の救助パネルを GM の段階の購読へ替える（#434 のブランチを 7 の前段へ付け替える）
+  - (decision-records.md 2026-12-24)

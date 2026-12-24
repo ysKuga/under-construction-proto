@@ -1,7 +1,11 @@
 import { ActionPhase, TimelineState } from '../../types'
 
 /** 企図のない初期状態 */
-export const EMPTY_TIMELINE: TimelineState = { active: [], now: 0 }
+export const EMPTY_TIMELINE: TimelineState = {
+  active: [],
+  now: 0,
+  queued: [],
+}
 
 /** 段階ごとの横棒の色 */
 export const PHASE_CLASS_NAME = {

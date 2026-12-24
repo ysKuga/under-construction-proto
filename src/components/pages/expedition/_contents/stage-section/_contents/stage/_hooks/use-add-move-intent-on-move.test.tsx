@@ -94,7 +94,8 @@ describe('useAddMoveIntentOnMove', () => {
     act(() => gameClockStoreApi.getState().advance(duration))
 
     expect(timelineStoreApi.getState().log).toEqual([
-      { at: duration, intentId: 'move-1', phase: 'execution' },
+      { at: 0, edge: 'start', intentId: 'move-1', phase: 'execution' },
+      { at: duration, edge: 'end', intentId: 'move-1', phase: 'execution' },
     ])
   })
 

@@ -31,9 +31,10 @@ export const TimelineStorePreview = () => {
       <section>
         <h2 className="font-bold">記録</h2>
         <ol data-testid="log">
-          {log.map(({ at, intentId, phase }) => (
-            <li key={`${intentId}-${phase}`}>
-              {Math.round(at)}: {intentId} の {phase} を終えた
+          {log.map(({ at, edge, intentId, phase }) => (
+            <li key={`${intentId}-${phase}-${edge}`}>
+              {Math.round(at)}: {intentId} の {phase} を
+              {edge === 'start' ? '始めた' : '終えた'}
             </li>
           ))}
         </ol>
