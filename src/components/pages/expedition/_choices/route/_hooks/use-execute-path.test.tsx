@@ -120,3 +120,30 @@ test('実行を拒否されたら企図を足さない', async () => {
   expect(result.current.timelineStoreApi.getState().log).toEqual([])
   expect(result.current.followPathStoreApi.getState().isFollowing()).toBe(false)
 })
+
+test('企図の進行中は開始せず、経路の提示を残す。終わった後は開始できる', async () => {
+  const result = setup(false)
+  const { followPathStoreApi, timelineStoreApi, waypointFlowStoreApi } =
+    result.current
+
+  act(() =>
+    timelineStoreApi.getState().add(
+      {
+        action: { kind: 'energy-recover' },
+        actorId: PLAYER_ACTOR_ID,
+        id: 'recover',
+        phases: [{ duration: 500, phase: 'outcome' }],
+      },
+      0,
+    ),
+  )
+  await act(() => result.current.executePath())
+
+  expect(followPathStoreApi.getState().isFollowing()).toBe(false)
+  expect(waypointFlowStoreApi.getState().flowState).toBe('proposing')
+
+  act(() => timelineStoreApi.getState().advance(500))
+  await act(() => result.current.executePath())
+
+  expect(followPathStoreApi.getState().isFollowing()).toBe(true)
+})

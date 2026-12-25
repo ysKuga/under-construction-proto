@@ -1,6 +1,7 @@
 import { useCallback, useRef } from 'react'
 
 import { PLAYER_ACTOR_ID } from '@/components/pages/expedition/_stage-components/hex-stage/constants'
+import { isActorBusy } from '@/features/action-timeline'
 
 import { createPathMoveIntents } from '../../../_actions/move'
 import { useExpeditionEventDispatcher } from '../../../_events'
@@ -24,6 +25,7 @@ import { MOVE_INTENT_ID_PREFIX } from '../../../constants'
  * - 自動移動中は `HexStage` を非対話化し、クリックによる割込みを防ぐ
  * - 開始前に `Expedition-execute-path` を発行し、listener に拒否されたら（EN 切れ等）
  *   開始しない。経路提示後に EN が切れた場合の対策
+ * - player の企図の進行中（移動・復帰の演出）は開始しない。経路の提示は残し、終わった後に実行できる
  * - 開始した経路を 1 手として手数の履歴へ記録する
  */
 export const useExecutePath = (): (() => Promise<void>) => {
@@ -60,6 +62,11 @@ export const useExecutePath = (): (() => Promise<void>) => {
 
     // 実行を拒否された: 開始しない
     if (!executeAllowed) {
+      return
+    }
+
+    // 企図の進行中: 終わるまで開始しない（隣のマスのクリックと揃える）
+    if (isActorBusy(timelineStoreApi.getState().timeline, PLAYER_ACTOR_ID)) {
       return
     }
 

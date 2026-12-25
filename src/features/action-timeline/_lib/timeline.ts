@@ -18,6 +18,20 @@ const startIntent = (intent: Intent, at: number): ActiveIntent => ({
 })
 
 /**
+ * actor が企図を進行中・順番待ちか
+ *
+ * @param state タイムラインの状態
+ * @param actorId 対象の actor
+ */
+export const isActorBusy = (
+  { active, queued }: TimelineState,
+  actorId: Intent['actorId'],
+): boolean =>
+  [...active.map(({ intent }) => intent), ...queued].some(
+    (intent) => intent.actorId === actorId,
+  )
+
+/**
  * 企図を現在時刻から始める
  *
  * - actor に進行中・順番待ちの企図があれば、順番待ちの末尾へ足す
@@ -29,17 +43,10 @@ const startIntent = (intent: Intent, at: number): ActiveIntent => ({
 export const addIntent = (
   state: TimelineState,
   intent: Intent,
-): TimelineState => {
-  /** actor が他の企図を進行中・順番待ちか */
-  const isActorBusy = [
-    ...state.active.map((item) => item.intent),
-    ...state.queued,
-  ].some(({ actorId }) => actorId === intent.actorId)
-
-  return isActorBusy
+): TimelineState =>
+  isActorBusy(state, intent.actorId)
     ? { ...state, queued: [...state.queued, intent] }
     : { ...state, active: [...state.active, startIntent(intent, state.now)] }
-}
 
 /** 企図の次の出来事（今の段階の開始の記録、または終了）の時刻 */
 const getEventAt = (item: ActiveIntent) =>

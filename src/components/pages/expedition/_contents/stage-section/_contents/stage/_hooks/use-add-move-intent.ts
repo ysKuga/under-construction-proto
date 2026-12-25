@@ -2,6 +2,7 @@ import { useCallback, useRef } from 'react'
 
 import { HexCell } from '@/components/pages/expedition/_stage-components/hex-stage/_lib/hex'
 import { PLAYER_ACTOR_ID } from '@/components/pages/expedition/_stage-components/hex-stage/constants'
+import { isActorBusy } from '@/features/action-timeline'
 
 import { canEnterByMove, createMoveIntent } from '../../../../../_actions/move'
 import { MoveSituation } from '../../../../../_actions/move/types'
@@ -34,13 +35,9 @@ export const useAddMoveIntent = (
   return useCallback(
     (cell: HexCell) => {
       const { add, timeline } = timelineStoreApi.getState()
-      /** player の企図が進行中か */
-      const isBusy = timeline.active.some(
-        ({ intent }) => intent.actorId === PLAYER_ACTOR_ID,
-      )
 
       // 企図の進行中: 終わるまで次の移動を受け付けない
-      if (isBusy) return 'busy'
+      if (isActorBusy(timeline, PLAYER_ACTOR_ID)) return 'busy'
 
       /** cell へ進入できるか */
       const canEnter = canEnterByMove(moveSituation, PLAYER_ACTOR_ID, cell)
