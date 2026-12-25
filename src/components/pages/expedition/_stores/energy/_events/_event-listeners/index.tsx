@@ -1,5 +1,4 @@
 import { useConsumeEnergyEventListener } from './use-consume-energy-event-listener'
-import { useOutOfEnergyEventListener } from './use-out-of-energy-event-listener'
 import { useChargeEnergyEventListener } from './use-charge-energy-event-listener'
 
 /**
@@ -10,7 +9,6 @@ import { useChargeEnergyEventListener } from './use-charge-energy-event-listener
 export const EnergyEventListeners = () => {
   useConsumeEnergyEventListener()
   useChargeEnergyEventListener()
-  useOutOfEnergyEventListener()
 
   return null
 }

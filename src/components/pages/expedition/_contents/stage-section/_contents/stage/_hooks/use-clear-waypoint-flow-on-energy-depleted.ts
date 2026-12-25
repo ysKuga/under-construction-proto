@@ -8,7 +8,7 @@ import { useWaypointFlowStoreApi } from '../../../../../_stores/waypoint-flow'
  *
  * - EN 切れでは経路を実行できないため、目標・中継点ごと通常状態へ戻す
  * - 移動による消費・デバッグ操作のどちらの EN 切れも `Energy-depleted` を購読して拾う。\
- *   EN 切れ演出（予防姿勢）と同じイベントのため、`allowMultiple` で購読する
+ *   手数の履歴の記録と同じイベントのため、`allowMultiple` で購読する
  */
 export const useClearWaypointFlowOnEnergyDepleted = (): void => {
   const waypointFlowStoreApi = useWaypointFlowStoreApi()

@@ -11,8 +11,8 @@ import {
  * 独立 bot が受け付け、ステージ上の bot から同期する action
  *
  * - face（向き）は含めない。同期の有無を切り替えるため `useRelayFacing` で別途中継する
- * - energyOut はステージ上の bot 宛てに停止待ち（`useEnergyOutAfterStop`）を経て
- *   dispatch されるため、独立 bot も停止後に演出する
+ * - energyOut はステージ上の `Actor` が今のアクションに合わせて dispatch するため、
+ *   独立 bot も同じ時機に演出する
  * - armToggle はゴール到達時の両手上げ（issue #137）。`energyOut` より後に置き、腕の持ち上げ角を後勝ちで書く
  */
 export const STANDALONE_BOT_RELAYED_ACTIONS = [

@@ -43,7 +43,7 @@ export type ActorsState = {
    *
    * - actor の配置（初期配置・`spawnActor`）で生成し、`despawnActor` で取り除く
    * - `Actor` が bot の action の購読先にし、呼び出し元は同じ actorId で引いて
-   *   action（EN 切れ演出等）を dispatch する
+   *   action（腕上げ等）を dispatch する
    */
   eventTargets: Record<Actor['id'], EventTarget>
   /**
