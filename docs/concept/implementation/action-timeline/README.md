@@ -128,6 +128,8 @@ type OutcomeResolver = {
   resolve: (intent: Intent) => Outcome
   /** 結果を store へ反映する */
   apply?: (intent: Intent, outcome: Outcome) => void
+  /** 企図が最後の段階を終えた時の処理 */
+  complete?: (intent: Intent, outcome: Outcome | undefined) => void
 }
 ```
 

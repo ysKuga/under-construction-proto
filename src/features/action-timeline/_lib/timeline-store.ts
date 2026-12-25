@@ -1,6 +1,11 @@
 import { createStore } from 'zustand/vanilla'
 
-import { OutcomeResolvers, TimelineStore, TimelineStoreState } from '../types'
+import {
+  Intent,
+  OutcomeResolvers,
+  TimelineStore,
+  TimelineStoreState,
+} from '../types'
 
 import { addIntent, stepTimeline } from './timeline'
 
@@ -18,6 +23,12 @@ export const createTimelineStore = (): TimelineStore =>
     /** 登録された結果の処理 */
     const resolvers: OutcomeResolvers = {}
 
+    /** 企図に出た結果を記録から探す */
+    const findOutcome = (intentId: Intent['id']) =>
+      get().log.findLast(
+        (entry) => entry.intentId === intentId && entry.outcome,
+      )?.outcome
+
     /** 時刻 until まで、出来事を 1 つずつ進める */
     const advance = (until: number) => {
       /** 次の出来事 */
@@ -29,12 +40,21 @@ export const createTimelineStore = (): TimelineStore =>
         const { action } = intent
         /** 実行に対する結果が出たか */
         const hasOutcome = outcome !== undefined && action !== undefined
+        /** アクションを持つ企図が、最後の段階を終えたか */
+        const isCompleted =
+          action !== undefined &&
+          !state.active.some((item) => item.intent === intent)
 
         set(({ log }) => ({ log: [...log, entry], timeline: state }))
 
         // 結果が出た: 次の出来事が反映後の状況で決まるよう、先に反映する
         if (hasOutcome) {
           resolvers[action.kind]?.apply?.(intent, outcome)
+        }
+
+        // 最後の段階を終えた: 完了時の処理を呼ぶ
+        if (isCompleted) {
+          resolvers[action.kind]?.complete?.(intent, findOutcome(intent.id))
         }
 
         // 反映で企図が足される場合があるため、最新の状態から進める

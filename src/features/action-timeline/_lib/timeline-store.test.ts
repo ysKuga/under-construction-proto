@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
-import { Intent } from '../types'
+import { Intent, OutcomeResolver } from '../types'
 
 import { createTimelineStore } from './timeline-store'
 
@@ -65,5 +65,44 @@ describe('createTimelineStore', () => {
       { id: 'a', phaseEndsAt: 150 },
       { id: 'b', phaseEndsAt: 220 },
     ])
+  })
+
+  it('最後の段階を終えた時に 1 回だけ、結果を渡して完了時の処理を呼ぶ', () => {
+    const store = createTimelineStore()
+    /** 完了時の処理 */
+    const complete = vi.fn<NonNullable<OutcomeResolver['complete']>>()
+    /** 完了時の処理を持つアクションの企図 */
+    const intent: Intent = { ...move('a'), action: { kind: 'move' } }
+    /** 実行の結果 */
+    const outcome = { isSuccess: true, kind: 'entered' }
+
+    store
+      .getState()
+      .registerResolver('move', { complete, resolve: () => outcome })
+    store.getState().add(intent, 0)
+    store.getState().advance(149)
+    expect(complete).not.toHaveBeenCalled()
+
+    store.getState().advance(200)
+    expect(complete).toHaveBeenCalledExactlyOnceWith(intent, outcome)
+  })
+
+  it('望まない結果の企図は完了時の処理を呼び、取り下げた順番待ちでは呼ばない', () => {
+    const store = createTimelineStore()
+    /** 完了時の処理 */
+    const complete = vi.fn<NonNullable<OutcomeResolver['complete']>>()
+    /** 実行の結果 */
+    const outcome = { isSuccess: false, kind: 'blocked' }
+    /** 進入できない企図 */
+    const blocked: Intent = { ...move('a'), action: { kind: 'move' } }
+
+    store
+      .getState()
+      .registerResolver('move', { complete, resolve: () => outcome })
+    store.getState().add(blocked, 0)
+    store.getState().add({ ...blocked, id: 'a-2' }, 0)
+    store.getState().advance(1000)
+
+    expect(complete).toHaveBeenCalledExactlyOnceWith(blocked, outcome)
   })
 })

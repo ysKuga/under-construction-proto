@@ -115,6 +115,16 @@ export type OutcomeResolver = {
    */
   apply?: (intent: Intent, outcome: IntentOutcome) => void
   /**
+   * 企図が最後の段階を終えた時の処理（省略可）
+   *
+   * - 終了を記録した後、次の出来事へ進む前に呼ぶ
+   * - 望まない結果の企図でも呼ぶ。取り下げられた順番待ちの企図では呼ばない
+   *
+   * @param intent 終えた企図
+   * @param outcome 結果。結果の出ない企図なら `undefined`
+   */
+  complete?: (intent: Intent, outcome: IntentOutcome | undefined) => void
+  /**
    * 実行の開始から結果が発生するまでの時間を返す（省略可）
    *
    * - 実行の開始時に呼ぶ。壁に接していれば短く、離れていれば接触までの時間になる
