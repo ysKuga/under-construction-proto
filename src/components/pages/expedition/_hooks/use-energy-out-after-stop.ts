@@ -11,6 +11,8 @@ import { Actor } from '@/types/theater/actor'
  *   - 移動中でなければそのまま `energyOut` を呼ぶ
  *   - 移動中（停止後の待ち時間含む）は呼ばずに保留し、停止の `ENERGY_OUT_DELAY_MS`
  *     後に反映する（停止箇所でのタメ）
+ *   - 待ち時間は、停止の時点で保留がなくても設ける\
+ *     （EN 切れの通知が停止の直後に届いても、タメが縮まないように）
  * - EN は進入開始時に消費されるため、そのままでは移動時間が長いと歩いている途中で
  *   演出が始まる。EN の値・判定は変えず、演出の発火だけを停止箇所まで遅らせる
  * - 移動の開始・停止は `HexStage-move-start`/`HexStage-move-stop` を購読して知る。
@@ -32,7 +34,7 @@ export const useEnergyOutAfterStop = (
   const isMovingRef = useRef(false)
   /** 移動中に呼ばれ保留した `energyOut` の回数 */
   const pendingCountRef = useRef(0)
-  /** 停止後に保留分を反映するタイマー（待ち時間中のみ値を持つ） */
+  /** 停止後の待ち時間のタイマー（待ち時間中のみ値を持つ）。終了時に保留分を反映する */
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
   /** タイマーから最新の energyOut を読むための ref */
   const energyOutRef = useRef(energyOut)
@@ -68,8 +70,8 @@ export const useEnergyOutAfterStop = (
 
         isMovingRef.current = false
 
-        if (pendingCountRef.current === 0) return
-
+        // 直前の停止の待ち時間が残っていれば、今回の停止から数え直す
+        clearTimeout(timerRef.current)
         timerRef.current = setTimeout(() => {
           timerRef.current = undefined
 
