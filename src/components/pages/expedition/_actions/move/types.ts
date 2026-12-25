@@ -31,6 +31,9 @@ export type MoveSituation = {
 /** 進入した後の処理（EN の消費・アイテムの携行等） */
 export type OnEntered = (actorId: Actor['id'], cell: HexCell) => void
 
+/** 移動が止まった時の処理（経路の途中のマスでは呼ばない） */
+export type OnStopped = (actorId: Actor['id']) => void
+
 /**
  * 経路に沿った移動が終わった時の処理
  *

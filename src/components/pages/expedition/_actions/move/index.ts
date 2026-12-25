@@ -7,7 +7,13 @@ import { Actor } from '@/types/theater/actor'
 
 import { canEnterForPath } from '../../_lib/can-enter-for-path'
 
-import { MoveAction, MoveSituation, OnEntered, OnPathEnded } from './types'
+import {
+  MoveAction,
+  MoveSituation,
+  OnEntered,
+  OnPathEnded,
+  OnStopped,
+} from './types'
 
 /**
  * 1 マスの移動の企図を作る
@@ -93,16 +99,19 @@ export const canEnterByMove = (
  * - 進入できた場合、位置を更新してから `onEntered` を呼ぶ
  * - 移動している間、actor の今のアクションを `move` にする。移動の終了・進入の拒否で消す
  *   （経路の途中のマスでは消さない）
- * - 経路の途中で進入できなかった時と、経路の最後の移動が完了した時に `onPathEnded` を呼ぶ
+ * - 今のアクションを消した後に `onStopped` を呼ぶ
+ * - 経路の途中で進入できなかった時と、経路の最後の移動が完了した時に `onPathEnded` を呼ぶ（`onStopped` の後）
  *
  * @param situation 判定で読み、位置・今のアクションを更新する状況
  * @param onEntered 進入した後の処理
  * @param onPathEnded 経路に沿った移動が終わった時の処理（省略可）
+ * @param onStopped 移動が止まった時の処理（省略可）
  */
 export const createMoveResolver = (
   situation: MoveSituation,
   onEntered: OnEntered,
   onPathEnded?: OnPathEnded,
+  onStopped?: OnStopped,
 ): OutcomeResolver => ({
   apply: ({ action, actorId }, { isSuccess }) => {
     const { cell, isPathEnd } = action as MoveAction
@@ -113,6 +122,7 @@ export const createMoveResolver = (
     // 進入を拒否された: 元のセルに留まり、今のアクションを消す
     if (!isSuccess) {
       setCurrentAction(actorId, undefined)
+      onStopped?.(actorId)
 
       // 経路に沿った移動だった: 経路の終了を伝える
       if (isPathMove) onPathEnded?.(actorId, cell)
@@ -133,6 +143,7 @@ export const createMoveResolver = (
     if (!isMoveFinished) return
 
     situation.actorsStore.getState().setCurrentAction(actorId, undefined)
+    onStopped?.(actorId)
 
     // 経路の最後のマスへの移動を終えた: 経路の終了を伝える
     if (isPathEnd) onPathEnded?.(actorId)
