@@ -30,7 +30,7 @@ import { ExpeditionProps } from './index.types'
  *   `initialFogMode`（既定 `all-hidden`）。`partial` の霧セルはゴールとその6近傍
  * - 確認ダイアログは対象外（別途検討）
  * - 歩行モーション（`HexStage` の `enableWalking`）はデバッグ要素のチェックボックスで切替可能（既定 ON）。
- *   到着時の `walkingReset`（issue #162 の腕脚位置リセット action）により、
+ *   移動の終了時の `walkingReset`（issue #162 の腕脚位置リセット action）により、
  *   1 マスごとの隣接クリック移動でも到着後に行進が続く不自然さが解消したため既定有効化。
  *   無効化との比較用にチェックボックスは残す
 

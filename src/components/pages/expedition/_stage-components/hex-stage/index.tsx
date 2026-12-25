@@ -60,6 +60,7 @@ type HexStageProps = PropsWithChildren<{
   /**
    * 移動中に walking action(歩行モーション)を再生するか(省略時は `false`)
    *
+   * - 歩くのは、actors store の今のアクションが `move` の間のみ
    * - 1 マスごとの隣接クリック移動(150ms transition)だと on → off が一瞬で
    *   切り替わり不自然に見えるため、既定は無効。tick 駆動で複数マスを連続実行する
    *   方式（find-path proto-01 の `useFindPathTick` 等）の方が相性がよい
@@ -131,7 +132,7 @@ type HexStageProps = PropsWithChildren<{
  *   spawn/despawn は呼び出し元が `useActorsStoreApi` 経由で store を直接操作する
  * - `interactive`（既定 `true`）を `false` にすると `GeoLayer` は非対話になる。
  *   クリックを外側のレイヤー（expedition の `WaypointSelectLayer` 等）へ委ねる
- * - 向き・歩行は actor 自身が行う（`ActorsLayer` の各 `Actor`）。`HexStage` は
+ * - 向き・歩行は、位置・今のアクションに合わせて actor 自身が行う（`ActorsLayer` の各 `Actor`）。`HexStage` は
  *   `face`/`walking` 等の action を dispatch しない。
  *   `enableWalking`(既定 `false`)は `ActorsLayer` へ渡す
  * - `registerCellVisibilityNode` を渡すと hex タイルの表示/非表示を呼び出し元

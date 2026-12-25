@@ -25,7 +25,7 @@ import {
 import { computeWalkCycleSec } from '../../../../_lib/walk-cycle'
 import { useActorsStore } from '../../../../_stores/actors'
 
-import { useMotionOnMove } from './_hooks/use-motion-on-move'
+import { useEffectMotionOnMove } from './_hooks/use-effect-motion-on-move'
 
 type ActorProps = {
   /** 描画する actor */
@@ -102,14 +102,14 @@ const BASE_SPEED_APPROACH_RATE = 10
  * hex グリッド上の actor 1 体 (box-bot-01)
  *
  * - player・mob を区別しない。どの actor も同じ描画・挙動を持つ
- * - 自分の現在セル・移動種別を actors store から selector 購読し、自分の移動でのみ再レンダリングする
+ * - 自分の現在セル・移動種別・今のアクションを actors store から selector 購読し、自分の移動でのみ再レンダリングする
  * - 現在セル中心へ絶対配置する。座標計算は `GeoLayer` と同じ `hexCellCenter`/
  *   `computeHexGridBounds` を共有し、セルの見た目位置とズレないようにする
  * - 床の rotateX を打ち消す逆 rotateX で、傾いた床の上でも直立させる（stage-06 の
  *   `ActorsLayer` と同一手法）
- * - 移動の指示（store の位置の更新）を受けて、自身で向き・歩行を始める（`useMotionOnMove`）。
- *   位置決め div の CSS transition 完了（到着）で歩行を止め、`onArrived` で知らせる。
- *   次の移動が続けば transition が上書きされ到着は発火しないため、歩行は維持される
+ * - 移動の指示（store の位置の更新）を受けて自身で向きを変え、今のアクションが移動の間だけ
+ *   歩く（`useEffectMotionOnMove`）
+ * - 位置決め div の CSS transition 完了（到着）を `onArrived` で知らせる
  * - 移動種別が `warp` のときは `left`/`top` の transition を 0ms にし、移動先へ即座に
  *   描画する（issue #289）。0ms の transition は `transitionend` が発火しないため
  *   `onArrived` は呼ばれない
@@ -141,6 +141,8 @@ export const Actor = memo((props: ActorProps) => {
   const cell = useActorsStore((state) => state.actors[actorId])
   /** 直近の移動種別 */
   const moveKind = useActorsStore((state) => state.moveKinds[actorId])
+  /** 今のアクション */
+  const currentAction = useActorsStore((state) => state.currentActions[actorId])
   /** オーバーレイ追従先(アンカー) DOM を store へ登録する */
   const registerOverlayAnchor = useActorsStore(
     (state) => state.registerOverlayAnchor,
@@ -158,10 +160,11 @@ export const Actor = memo((props: ActorProps) => {
   /** 位置決め要素(セル中心への到達判定で描画位置を読む) */
   const positionRef = useRef<HTMLDivElement>(null)
 
-  const { stopWalking } = useMotionOnMove(
+  useEffectMotionOnMove(
     eventTarget,
     cell,
     moveKind,
+    currentAction,
     cols,
     rows,
     enableWalking,
@@ -204,7 +207,7 @@ export const Actor = memo((props: ActorProps) => {
   }
 
   /**
-   * 到着。歩行を止め、呼び出し元へ知らせる
+   * 到着。呼び出し元へ知らせる
    *
    * - hex 座標は移動方向によって `left`/`top` の一方しか値が変化しない場合があるため、両方を対象にする
    */
@@ -216,7 +219,6 @@ export const Actor = memo((props: ActorProps) => {
     // 位置以外の transition（床の傾きに伴う transform 等）: 扱わない
     if (!isPositionTransition) return
 
-    stopWalking()
     onArrived?.(actorId)
   }
 
