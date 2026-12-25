@@ -1,5 +1,6 @@
 import { usePlayerActorEventTarget } from '../../../../../../_hooks/use-player-actor-event-target'
 import { useDisplaySettingsStore } from '../../../../../../_stores/display-settings'
+import { useGameClockStore } from '../../../../../../_stores/game-clock'
 
 import { useRelayEvents } from './_hooks/use-relay-events'
 import { useRelayFacing } from './_hooks/use-relay-facing'
@@ -9,7 +10,7 @@ import { STANDALONE_BOT_RELAYED_ACTIONS } from './index.constants'
 import { UseStandaloneBotReturn } from './index.types'
 
 /**
- * 独立 bot の EventTarget を生成し、大きさとともに返す
+ * 独立 bot の EventTarget を生成し、大きさ・時計の進む速さとともに返す
  *
  * - player bot と共有する EventTarget（actors store の `eventTargets`）へ dispatch
  *   された `STANDALONE_BOT_RELAYED_ACTIONS` のイベントを、独立 bot の EventTarget へ再送する
@@ -22,6 +23,8 @@ export const useStandaloneBot = (): UseStandaloneBotReturn => {
   const syncStandaloneBotFacing = useDisplaySettingsStore(
     (state) => state.syncStandaloneBotFacing,
   )
+  /** 時計の進む速さ（ステージ上の bot と動きの速さを揃える） */
+  const timeScale = useGameClockStore((state) => state.timeScale)
   const { standaloneBotEventTarget } = useStandaloneBotEventTarget()
 
   useRelayEvents(
@@ -35,5 +38,5 @@ export const useStandaloneBot = (): UseStandaloneBotReturn => {
     syncStandaloneBotFacing,
   )
 
-  return { standaloneBotEventTarget, ...useStandaloneBotSize() }
+  return { standaloneBotEventTarget, timeScale, ...useStandaloneBotSize() }
 }

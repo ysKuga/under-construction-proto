@@ -15,11 +15,16 @@ import { useStandaloneBot } from './index.hooks'
  *   dispatch を無視し、同期されない
  * - クリック(既定の `clickBindings` = jump/spin)は `actions` に含めないため反応しない
  *   （ステージ上の bot と同じ）
+ * - 動きの速さは、ステージ上の bot と同じく時計の `timeScale` に従う
  * - 大きさは画面幅で切り替える（`useStandaloneBotSize`）
  */
 export const StandaloneBot = () => {
-  const { canvasHeight, standaloneBotEventTarget, standaloneBotSize } =
-    useStandaloneBot()
+  const {
+    canvasHeight,
+    standaloneBotEventTarget,
+    standaloneBotSize,
+    timeScale,
+  } = useStandaloneBot()
 
   return (
     <BoxBot01
@@ -29,6 +34,7 @@ export const StandaloneBot = () => {
       eventTarget={standaloneBotEventTarget}
       orbit={false}
       style={{ height: standaloneBotSize, width: standaloneBotSize }}
+      timeScale={timeScale}
     />
   )
 }

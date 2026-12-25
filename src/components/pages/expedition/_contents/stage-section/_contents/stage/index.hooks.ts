@@ -6,6 +6,7 @@ import { useAdvanceFollowPathOnCellReach } from '../../../../_hooks/use-advance-
 import { usePreviewPath } from '../../../../_hooks/use-preview-path'
 import { useDisplaySettingsStore } from '../../../../_stores/display-settings'
 import { useFollowPathStore } from '../../../../_stores/follow-path'
+import { useGameClockStore } from '../../../../_stores/game-clock'
 import { useGamePhaseStore } from '../../../../_stores/game-phase'
 import { usePlayerActivityStore } from '../../../../_stores/player-activity'
 import { useWaypointFlowStore } from '../../../../_stores/waypoint-flow'
@@ -46,6 +47,8 @@ export const useStage = (): UseStageReturn => {
   const legSwingAngle = useDisplaySettingsStore((state) => state.legSwingAngle)
   /** 歩行中の体の上下の最大持ち上げ量(world) */
   const bodyBobHeight = useDisplaySettingsStore((state) => state.bodyBobHeight)
+  /** 時計の進む速さ（画面の移動・歩行を時計に従わせる） */
+  const timeScale = useGameClockStore((state) => state.timeScale)
   /** 中継点選択モード中か */
   const waypointSelecting = useWaypointFlowStore(
     (state) => state.flowState === 'selecting',
@@ -120,6 +123,7 @@ export const useStage = (): UseStageReturn => {
     registerMarkerVisibilityNode,
     registerWaypointVisibilityNode,
     hexStageHandleRef,
+    timeScale,
     waypoints,
     waypointSelecting,
   }

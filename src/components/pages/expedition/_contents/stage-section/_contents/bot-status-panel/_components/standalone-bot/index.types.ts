@@ -6,4 +6,6 @@ export type UseStandaloneBotReturn = {
   standaloneBotEventTarget: EventTarget
   /** 独立 bot の一辺 px（画面幅で切替） */
   standaloneBotSize: number
+  /** 時計の進む速さ（1: 等倍、0: 停止） */
+  timeScale: number
 }

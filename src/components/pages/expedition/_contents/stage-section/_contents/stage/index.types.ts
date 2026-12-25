@@ -84,6 +84,8 @@ export type UseStageReturn = {
   registerWaypointVisibilityNode: RegisterCellVisibilityNode
   /** `HexStage` の imperative API。床の傾きの設定（`setTilt`）を命令する */
   hexStageHandleRef: RefObject<null | HexStageHandle>
+  /** 時計の進む速さ（1: 等倍、0: 停止） */
+  timeScale: number
   /** 設置済みの中継点 */
   waypoints: HexCell[]
   /** 中継点選択モード中か */
