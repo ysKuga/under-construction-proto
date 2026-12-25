@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from 'react'
 
+import { useActorsStore } from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actors'
 import { PLAYER_ACTOR_ID } from '@/components/pages/expedition/_stage-components/hex-stage/constants'
 import { useEnergyStore } from '@/components/pages/expedition/_stores/energy'
 
@@ -23,7 +24,10 @@ const canChargeEnergy = (item: ItemInstance) =>
 /**
  * EN 切れの救助の選択肢を登録し、選択時に救済手段を実行する
  *
- * - 登録: 盤面を操作できるフェーズ（`operateStage`）で、player が EN 切れ中、かつ EN スポットで補給中でない
+ * - 登録: 盤面を操作できるフェーズ（`operateStage`）で、player が EN 切れの予防姿勢をとっていて EN が 0、\
+ *   かつ EN スポットで補給中でない
+ *   - 今のアクションを見て、演出の開始と同時に提示する
+ *   - 残量も見て、EN が戻ったらすぐ外す。予防姿勢へ移る途中は、EN が戻っても今のアクションが残るため
  * - 文言
  *   - 手持ち（EN 補給を許可された携行アイテム）あり: アイテムのアイコン + 「使う」
  *   - 手持ちなし: 「チェックポイントへ戻る」
@@ -41,8 +45,12 @@ export const useRescueChoice = (): void => {
   const charging = usePlayerActivityStore(
     (state) => state.activity === 'charging',
   )
+  /** player が EN 切れの予防姿勢をとっているか */
+  const isEnergyOut = useActorsStore(
+    (state) => state.currentActions[PLAYER_ACTOR_ID] === 'energy-out',
+  )
   /** player の EN が切れているか */
-  const energyEmpty = useEnergyStore(
+  const isEnergyEmpty = useEnergyStore(
     (state) => state.getEnergyInfo(PLAYER_ACTOR_ID).current <= 0,
   )
   /** 救済手段として使う手持ちのアイテムの種類。なければ `undefined` */
@@ -76,13 +84,14 @@ export const useRescueChoice = (): void => {
       await expeditionEventDispatcher['Expedition-action-rejected'](undefined)
     }
   }, [carriedItemStoreApi, expeditionEventDispatcher])
-  /** EN 切れ中か（補給中は救済手段を提示しないため除く） */
-  const energyDepleted = operateStageAllowed && energyEmpty && !charging
+  /** 救済手段を提示するか（補給中は提示しない） */
+  const isRescuable =
+    operateStageAllowed && isEnergyOut && isEnergyEmpty && !charging
 
   useEffectRegisterChoice(
     useMemo(
       () =>
-        energyDepleted
+        isRescuable
           ? {
               id: 'rescue',
               label: rescueItemKind ? (
@@ -93,7 +102,7 @@ export const useRescueChoice = (): void => {
               order: 50,
             }
           : undefined,
-      [energyDepleted, rescueItemKind],
+      [isRescuable, rescueItemKind],
     ),
   )
 
