@@ -95,3 +95,8 @@
   - [_closed/pr-470-action-timeline-remove-arrival/design.md](_closed/pr-470-action-timeline-remove-arrival/design.md)
 - 2026-12-25（timeScale の変更の時点）: アクションの途中で変えても、画面の移動・歩行へその場で効かせる
   - 停止から EN 切れの演出までの 300ms は実時間のまま。EN 切れを企図にする時に従わせる
+- 2026-12-25（画面の移動と時計の適用）: 画面の移動・歩行を時計に従わせた（PR #471〜#473）
+  - [_closed/pr-471-action-timeline-box-bot-time-scale/design.md](_closed/pr-471-action-timeline-box-bot-time-scale/design.md)
+  - [_closed/pr-472-action-timeline-hex-stage-time-scale/design.md](_closed/pr-472-action-timeline-hex-stage-time-scale/design.md)
+  - [_closed/pr-473-action-timeline-stage-time-scale/design.md](_closed/pr-473-action-timeline-stage-time-scale/design.md)
+  - 状態表示の bot の歩行の周期（1 秒固定）は、ステージの bot と揃えない
