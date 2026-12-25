@@ -15,7 +15,7 @@ actor の企図を時間軸上へ並べ、ゲームマスター（GM）が時間
 
 - 発端: EN 切れの救助パネルが演出より先に出る（#434）
   - 救助パネルと演出が別々に EN 切れを拾い、時機を各自で決めている
-  - (../issue-137-top-page-transition-target/_issues/issue-393-expedition-responsive/_pr/pr-434-expedition-rescue-timing/decision-records.md 2026-12-20)
+  - (../issue-137-top-page-transition-target/_issues/issue-393-expedition-responsive/_closed/pr-434-expedition-rescue-timing/decision-records.md 2026-12-20)
 - 企図の段階: [action-phase](../../../docs/concept/ideas/action-phase.md) の 5 段階・`interruptibleUntil`
 - 時計: time-control の game-clock（`timeScale` による加速・減速）
   - ([time-control-03](../../../src/prototypes/time-control/time-control-03/README.md))

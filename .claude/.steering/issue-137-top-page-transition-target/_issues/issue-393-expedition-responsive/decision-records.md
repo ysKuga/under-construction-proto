@@ -167,3 +167,5 @@
   - [_closed/pr-480-expedition-stage-camera-scale/design.md](_closed/pr-480-expedition-stage-camera-scale/design.md)
 - 2026-12-25（デバッグパネルのカメラの操作）: デバッグパネルへ全マップ表示の切替・縮尺の変更を足した（PR #481）。「盤面全体の表示への切替と縮尺の変更を足す」を完了にした
   - [_closed/pr-481-expedition-debug-camera-controls/design.md](_closed/pr-481-expedition-debug-camera-controls/design.md)
+- 2026-12-25（救助パネルの時機）: EN 切れの救助の選択肢を、EN 切れ演出の開始と同時に出す形にした（PR #434）
+  - [_closed/pr-434-expedition-rescue-timing/design.md](_closed/pr-434-expedition-rescue-timing/design.md)
