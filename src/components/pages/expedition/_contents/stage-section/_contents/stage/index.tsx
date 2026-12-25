@@ -24,8 +24,8 @@ import { useStage } from './index.hooks'
 /**
  * ステージ（`HexStage` + expedition 固有のレイヤー群）
  *
- * - 隣接クリック移動は `HexStage` の `useHexMove` に内蔵済み（issue #162）。ここでは
- *   移動成立時の処理（EN 消費・アイテムによる補給・ゴール到達判定）を `onCellChange` で受ける
+ * - 移動の判定・位置の更新は GM の結果の処理が行う（`useEffectRegisterMoveResolver`）。
+ *   `HexStage` は actors store の位置を描く
  * - セルのクリック（`HexStage-cell-click`）は `useCellClickEventListener` が移動・目標設定へ振り分ける。
  *   直接移動できないセルのクリックで経路を求め `PathPreviewLayer` へ表示する（issue #137/#226）
  * - 中継点選択モード中は `HexStage` を非対話化し、`WaypointSelectLayer` がセルクリックを
@@ -37,12 +37,10 @@ import { useStage } from './index.hooks'
 export const Stage = () => {
   const {
     bodyBobHeight,
-    canEnterCell,
     canEnterCellPerceived,
     currentCell,
     displayMode,
     enableWalking,
-    handleCellChange,
     handleWaypointCellClick,
     hasNextMove,
     interactive,
@@ -74,7 +72,6 @@ export const Stage = () => {
         }
         bodyBobHeight={bodyBobHeight}
         botSize={BOT_SIZE}
-        canEnterCell={canEnterCell}
         cols={GRID.cols}
         enableWalking={enableWalking}
         hasNextMove={hasNextMove}
@@ -84,7 +81,6 @@ export const Stage = () => {
         legSwingAngle={legSwingAngle}
         maxWalkCycleSec={maxWalkCycleSec}
         moveDurationMs={moveDurationMs}
-        onCellChange={handleCellChange}
         ref={hexStageHandleRef}
         registerCellVisibilityNode={registerFloorVisibilityNode}
         rows={GRID.rows}

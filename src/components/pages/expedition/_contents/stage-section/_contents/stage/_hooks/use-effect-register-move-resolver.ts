@@ -5,7 +5,7 @@ import { useHexStageEventDispatcher } from '@/components/pages/expedition/_stage
 import { createMoveResolver } from '../../../../../_actions/move'
 import { MoveSituation } from '../../../../../_actions/move/types'
 import { useTimelineStoreApi } from '../../../../../_stores/timeline'
-import { HandleFollowPathEnd, UseStageReturn } from '../index.types'
+import { HandleCellChange, HandleFollowPathEnd } from '../index.types'
 
 /**
  * 移動の企図に対する結果の処理を GM へ登録する
@@ -22,7 +22,7 @@ import { HandleFollowPathEnd, UseStageReturn } from '../index.types'
  */
 export const useEffectRegisterMoveResolver = (
   moveSituation: MoveSituation,
-  handleCellChange: UseStageReturn['handleCellChange'],
+  handleCellChange: HandleCellChange,
   handleFollowPathEnd: HandleFollowPathEnd,
 ): void => {
   const hexStageEventDispatcher = useHexStageEventDispatcher()

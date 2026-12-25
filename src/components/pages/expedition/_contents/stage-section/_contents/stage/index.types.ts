@@ -29,6 +29,9 @@ export type EnterGuard = {
   kind: 'perceived' | 'resultOnly'
 }
 
+/** 現在地セル変更時（移動成立時）の処理 */
+export type HandleCellChange = (cell: HexCell) => void
+
 /**
  * 自動移動の終了時の処理
  *
@@ -39,8 +42,6 @@ export type HandleFollowPathEnd = (blockedCell?: HexCell) => void
 export type UseStageReturn = {
   /** 歩行中の体の上下の最大持ち上げ量(world) */
   bodyBobHeight: number
-  /** `HexStage` へ渡す進入可否（実際の移動判定・選択可能表示用。EN 残量チェック込みの全ガード） */
-  canEnterCell: (cell: HexCell) => boolean
   /**
    * `MoveTargetLayer` へ渡す進入可否（`perceived` ガードのみ、EN 残量チェックは除く）
    *
@@ -54,8 +55,6 @@ export type UseStageReturn = {
   displayMode: MoveTargetDisplayMode
   /** 歩行モーションの有無 */
   enableWalking: boolean
-  /** 現在地セル変更時（移動成立時） */
-  handleCellChange: (cell: HexCell) => void
   /** 中継点選択モード中のセルクリック時 */
   handleWaypointCellClick: (cell: HexCell) => void
   /** player の次の移動が控えているか（自動移動の途中の到着では、停止を知らせない） */
@@ -85,7 +84,7 @@ export type UseStageReturn = {
    * - 視界外セルへも中継点を設置できてしまう見た目の不整合（実機検証で発見）を防ぐ
    */
   registerWaypointVisibilityNode: RegisterCellVisibilityNode
-  /** `HexStage` の imperative API。経路に沿った自動移動を命令する */
+  /** `HexStage` の imperative API。床の傾きの設定（`setTilt`）を命令する */
   hexStageHandleRef: RefObject<null | HexStageHandle>
   /** 設置済みの中継点 */
   waypoints: HexCell[]

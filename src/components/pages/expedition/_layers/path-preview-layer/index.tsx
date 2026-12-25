@@ -36,7 +36,7 @@ type PathPreviewLayerProps = {
  *   ON/OFF に関わらず常時表示する（他レイヤーの「未到達マスは隠す」方針とは
  *   目的が異なるための意図的な例外）
  * - 中継点を経由した経路の連結も `index.tsx` 側（`findHexPathViaWaypoints`）で行う
- * - 自動移動は `index.tsx` が表示中の経路を `HexStageHandle.followPath` へ渡して行う（issue #226）
+ * - 自動移動は「実行」（`useExecutePath`）が経路を移動の企図の並びにして行う
  * - 自動移動中は follow-path store（`_stores/follow-path`）を直接購読し、「実行」時点の
  *   経路から移動済みのマスを先頭から消す。1 マスごとの進行で親を経由せず自分自身のみが
  *   再レンダリングされる。経路から切り出さず元の経路の位置を key に保つため、残りの点の
