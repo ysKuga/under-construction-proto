@@ -192,6 +192,16 @@ export interface BoxBotModelProps extends Partial<BoxBot3DConfig> {
    * - fall が横倒し時に体が浮くぶん、この group の `position.y` を上げて影を体へ寄せる
    */
   shadowLiftRef?: RefObject<Group | null>
+  /**
+   * 動きの進む速さ（1: 等倍、0: その姿勢で停止。既定: 1）
+   *
+   * - 動きの途中で変えても、その場から新しい速さで続く
+   * - 対象: walking・walkingReset・face・armToggle・energyOut
+   *   - face は `durationMs` の指定時のみ（省略時は受信時に 1 回で向きを変える）
+   *   - bodyBobbing は脚の角度に連動するため、walking に合わせて変わる
+   *   - それ以外の動き（jump・fall 等）は等倍のまま
+   */
+  timeScale?: number
 }
 
 /** bot 本体で共有する ref 群 */

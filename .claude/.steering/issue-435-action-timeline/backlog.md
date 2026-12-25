@@ -3,6 +3,7 @@
 - [ ] PR を積んで導入する
   1. 画面の移動・歩行を時計（`timeScale`）に従わせる
      1. box-bot の動きの進む速さを `timeScale` で変えられるようにする
+        - [_pr/pr-471-action-timeline-box-bot-time-scale/design.md](_pr/pr-471-action-timeline-box-bot-time-scale/design.md)
      2. HexStage の画面の移動・到達の判定・bot の動きを `timeScale` に合わせる
      3. expedition の時計の `timeScale` を HexStage へ渡す
      - 停止: 移動・足踏みともその位置で止まる

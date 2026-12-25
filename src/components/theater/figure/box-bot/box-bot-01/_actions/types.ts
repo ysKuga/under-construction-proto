@@ -239,4 +239,6 @@ export type BoxBotActionHost = {
    * - fall が `phaseRef` の遷移に合わせて呼ぶ。他 action は `readPosture` で読むだけ
    */
   reportPosture: (phase: number) => void
+  /** 動きの進む速さ（1: 等倍、0: 停止）。`useScaledFrame` へ渡す */
+  timeScale: number
 }

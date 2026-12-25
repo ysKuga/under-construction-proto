@@ -1,8 +1,8 @@
-import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 
 import { useEventListener } from '@/hooks/event'
 
+import { useScaledFrame } from '../../_hooks/use-scaled-frame'
 import type { BoxBotActionContext } from '../types'
 
 import {
@@ -25,6 +25,7 @@ type EnergyOutHost = Pick<
   | 'config'
   | 'eventTarget'
   | 'interactive'
+  | 'timeScale'
 >
 
 /**
@@ -56,6 +57,7 @@ export const useEnergyOut = (host: EnergyOutHost): void => {
     config,
     eventTarget,
     interactive,
+    timeScale,
   } = host
 
   /** 状態フェーズ。0 通常 / 1 予防姿勢へ移行中 / 2 予防姿勢で静止 / 3 復帰中 */
@@ -77,7 +79,7 @@ export const useEnergyOut = (host: EnergyOutHost): void => {
 
   useEventListener(ACTION_ENERGY_OUT, onEnergyOut, { target: eventTarget })
 
-  useFrame((_, dt) => {
+  useScaledFrame(timeScale, (dt) => {
     if (tRef.current >= 0) {
       const dur =
         phaseRef.current === 1 ? ENERGY_OUT_DUR : ENERGY_OUT_RECOVER_DUR

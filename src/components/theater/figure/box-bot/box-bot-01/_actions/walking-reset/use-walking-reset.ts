@@ -1,8 +1,8 @@
-import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 
 import { useEventListener } from '@/hooks/event'
 
+import { useScaledFrame } from '../../_hooks/use-scaled-frame'
 import type { BoxBotActionContext } from '../types'
 
 import { ACTION_WALKING_RESET } from './config'
@@ -15,6 +15,7 @@ type WalkingResetHost = Pick<
   | 'eventTarget'
   | 'readArmSwing'
   | 'readLegSwing'
+  | 'timeScale'
 >
 
 /**
@@ -37,6 +38,7 @@ export const useWalkingReset = (host: WalkingResetHost): void => {
     eventTarget,
     readArmSwing,
     readLegSwing,
+    timeScale,
   } = host
 
   /** 補間の残り時間(ms)。0 以下なら非活性 */
@@ -71,7 +73,7 @@ export const useWalkingReset = (host: WalkingResetHost): void => {
     { allowMultiple: true, target: eventTarget },
   )
 
-  useFrame((_, dt) => {
+  useScaledFrame(timeScale, (dt) => {
     if (remainingMsRef.current <= 0) return
 
     remainingMsRef.current -= dt * 1000

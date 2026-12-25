@@ -211,6 +211,7 @@ export function useBoxBotModel(
     interactive = true,
     onClick,
     rotationY = 0,
+    timeScale = 1,
     ...opts
   } = props
 
@@ -312,6 +313,7 @@ export function useBoxBotModel(
     readLegSwing: () => readLegSwing(leg.leftRef, leg.rightRef),
     readPosture: () => readPosture(postureRef),
     reportPosture: (phase) => writePosture(postureRef, phase),
+    timeScale,
   }
 
   // Context 経由で注入されたアクションを実行。配列順 = useFrame 実行順。
