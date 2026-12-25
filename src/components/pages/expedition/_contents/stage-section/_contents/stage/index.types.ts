@@ -57,8 +57,6 @@ export type UseStageReturn = {
   enableWalking: boolean
   /** 中継点選択モード中のセルクリック時 */
   handleWaypointCellClick: (cell: HexCell) => void
-  /** player の次の移動が控えているか（自動移動の途中の到着では、停止を知らせない） */
-  hasNextMove: () => boolean
   /** `HexStage` を操作可能にするか（中継点選択中・自動移動中・補給中・ゴール到達後は不可） */
   interactive: boolean
   /** walking の脚振り角の振幅(rad) */

@@ -42,7 +42,6 @@ export const Stage = () => {
     displayMode,
     enableWalking,
     handleWaypointCellClick,
-    hasNextMove,
     interactive,
     legSwingAngle,
     maxWalkCycleSec,
@@ -74,7 +73,6 @@ export const Stage = () => {
         botSize={BOT_SIZE}
         cols={GRID.cols}
         enableWalking={enableWalking}
-        hasNextMove={hasNextMove}
         hexSize={HEX_SIZE}
         initialTiltDeg={INITIAL_TILT_DEG}
         interactive={interactive}

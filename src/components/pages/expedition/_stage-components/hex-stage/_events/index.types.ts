@@ -7,7 +7,7 @@ import { HexCell } from '../_lib/hex'
  *
  * - key prefix: `HexStage-`
  * - `HexStage` が actor の状態変化・セルの hover を通知する。expedition 固有の概念は持たない
- *   - 例外: `HexStage-move-start` は位置を更新する側が発行する
+ *   - 例外: `HexStage-move-start`・`HexStage-move-stop` は位置を更新する側が発行する
  */
 export type HexStageEventMap = {
   /**
@@ -57,10 +57,10 @@ export type HexStageEventMap = {
   /**
    * actor の移動が止まった
    *
-   * - 到着時に発行する。次の移動が控えている（`HexStage` の `hasNextMove`）到着では発行しない
-   * - expedition の自動移動が途中で止まった時は、移動の結果の処理も発行する
-   * - 到着(`transitionend`)は `left`/`top` で二重に通知されるため、1 回の停止で\
-   *   2 回発行されうる
+   * - 位置を更新する側（expedition の移動の結果の処理）が、移動の終了・途中停止で発行する。\
+   *   `MoveOnAdjacentCellClick` は移動の終わりを持たないため発行しない
+   * - 経路の途中のマスでは発行しない
+   * - 画面の到着を待たない。見た目上の到達は `HexStage-cell-reach` で知る
    */
   'HexStage-move-stop': {
     /** 対象 actor */

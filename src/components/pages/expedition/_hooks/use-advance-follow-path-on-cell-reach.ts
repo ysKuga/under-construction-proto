@@ -10,7 +10,7 @@ import { useFollowPathStoreApi } from '../_stores/follow-path'
  *
  * - `HexStage-cell-reach` を購読し、follow-path store の `advance` を呼ぶ。経路
  *   プレビューの点が、bot がそのマスの中心に着いた時点で消えるようにするため
- * - 進入開始時（`onCellChange`）に数えると、移動を始めた時点で点が消えてしまう
+ * - 進入開始時（`HexStage-move-start`）に数えると、移動を始めた時点で点が消えてしまう
  * - 自動移動中でなければ `advance` は何もしない（マウント時・停止時の到達通知は無視される）
  *
  * @param actorId 対象 actor

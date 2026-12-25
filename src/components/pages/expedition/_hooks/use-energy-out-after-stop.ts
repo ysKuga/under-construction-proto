@@ -19,7 +19,7 @@ import { Actor } from '@/types/theater/actor'
  *   `actorId` が一致するイベントのみ扱う（mob を追加する際は actor ごとに呼ぶ）
  * - `energyOut` は切替式（EN 切れ/復帰で同じ action を呼ぶ）のため、保留した
  *   回数の偶奇で反映の要否を決める（偶数なら打ち消し合うため呼ばない）
- * - 到着の二重通知で `HexStage-move-stop` が 2 回届いても、移動中でなければ何もしない
+ * - 移動中でない時の `HexStage-move-stop`（1 マスも進めずに止まった時）では何もしない
  * - 移動の開始・停止は他の hook（チェックポイントへのリセットの受理判定等）も購読するため\
  *   `allowMultiple` で購読する
  *

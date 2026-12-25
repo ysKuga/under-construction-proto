@@ -11,8 +11,6 @@ import {
   useRef,
 } from 'react'
 
-import { Actor } from '@/types/theater/actor'
-
 import { useEffectFollowCamera } from './_hooks/use-effect-follow-camera'
 import { usePerspectiveControl } from './_hooks/use-perspective-control'
 import { MOTION_DEFAULTS, PLAYER_ACTOR_ID } from './constants'
@@ -20,7 +18,6 @@ import { MOTION_DEFAULTS, PLAYER_ACTOR_ID } from './constants'
 import { ActorOverlayLayer } from './_components/actor-overlay-layer'
 import { ActorsLayer } from './_components/actors-layer'
 import { GeoLayer } from './_components/geo-layer'
-import { useHexStageEventDispatcher } from './_events'
 import { HexCell } from './_lib/hex'
 import { useActorsStore } from './_stores/actors'
 
@@ -66,12 +63,6 @@ type HexStageProps = PropsWithChildren<{
    *   方式（find-path proto-01 の `useFindPathTick` 等）の方が相性がよい
    */
   enableWalking?: boolean
-  /**
-   * player の次の移動が控えているか（省略時は控えていない）
-   *
-   * - `true` の間の到着は移動の途中とみなし、`HexStage-move-stop` を発行しない
-   */
-  hasNextMove?: () => boolean
   /** 六角形の外接円半径 (px) */
   hexSize: number
   /**
@@ -143,10 +134,9 @@ type HexStageProps = PropsWithChildren<{
  *   `GeoLayer` が `_lib/cell-selectable` の `isCellSelectable` で判定する。分類する呼び出し側も同じ関数を使い揃える
  * - `ref`（`HexStageHandle.warp`）で移動アニメーションなしに任意セルへ移せる
  *   （store の `moveActor` に移動種別 `warp` を指定、issue #289）。現状は `HexStage` の story のみで使う
- * - actor の移動の停止は `HexStageEventProvider`（`_events`、`HexStage` の外側に置く）の
- *   EventTarget へ `HexStage-move-stop` として発行する（開始の `HexStage-move-start` は、位置を更新する側が発行する）。停止箇所に
- *   着いてから行う演出（expedition の EN 切れ演出等）で使う。Provider がなければ
- *   何も起きない
+ * - actor の移動の開始・停止（`HexStage-move-start`/`HexStage-move-stop`）は、位置を更新する側が
+ *   `HexStageEventProvider`（`_events`、`HexStage` の外側に置く）の EventTarget へ発行する。
+ *   `HexStage` は画面の移動の完了を知らせない（マスへの到達は `HexStage-cell-reach`）
  * - `children` は floor 内・`ActorsLayer` の後に重ねる（expedition の
  *   ゴールマーカー等、overlay 用途。stage-06 と同一パターン）
  * - player bot 頭上へのオーバーレイ注入用コンテナは `ActorOverlayLayer` が
@@ -170,7 +160,6 @@ export const HexStage = (props: HexStageProps) => {
     children,
     cols,
     enableWalking = false,
-    hasNextMove,
     hexSize,
     initialTiltDeg = 0,
     interactive = true,
@@ -184,8 +173,6 @@ export const HexStage = (props: HexStageProps) => {
   } = props
 
   const moveActorTo = useActorsStore((state) => state.moveActor)
-
-  const hexStageEventDispatcher = useHexStageEventDispatcher()
 
   const { floorRef, setTilt } = usePerspectiveControl()
 
@@ -204,33 +191,6 @@ export const HexStage = (props: HexStageProps) => {
   )
 
   useImperativeHandle(ref, () => ({ setTilt, warp }), [setTilt, warp])
-
-  /**
-   * actor のセル間移動アニメーション完了。player が次の移動が来ないまま止まったら停止を通知する
-   *
-   * - 歩行の停止は actor 自身が行う。ここでは player の到着のみ扱う（停止の通知は player のみ）
-   * - `ActorsLayer`（`React.memo` 化済み、issue-181-en backlog）の `onArrived`
-   *   prop が毎レンダー新規関数だと memo が効かなくなるため `useCallback`
-   *   で参照を固定する
-   * - 次の移動が控えている（`hasNextMove`）間は、途中の到着とみなし停止を通知しない
-   */
-  const handleArrived = useCallback(
-    (actorId: Actor['id']) => {
-      /** player の到着か */
-      const isPlayer = actorId === PLAYER_ACTOR_ID
-
-      // player 以外の到着: 停止の通知は player のみのため扱わない
-      if (!isPlayer) return
-
-      // 次の移動が控えている: 移動の途中のため停止を通知しない
-      if (hasNextMove?.()) return
-
-      void hexStageEventDispatcher['HexStage-move-stop']({
-        actorId: PLAYER_ACTOR_ID,
-      })
-    },
-    [hasNextMove, hexStageEventDispatcher],
-  )
 
   /**
    * scene を包む表示領域のスタイル
@@ -297,7 +257,6 @@ export const HexStage = (props: HexStageProps) => {
                 legSwingAngle={legSwingAngle}
                 maxWalkCycleSec={maxWalkCycleSec}
                 moveDurationMs={moveDurationMs}
-                onArrived={handleArrived}
                 rows={rows}
                 size={botSize}
               />
