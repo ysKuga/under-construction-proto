@@ -6,6 +6,15 @@ import { HexCell } from '@/components/pages/expedition/_stage-components/hex-sta
 import { MoveTargetDisplayMode } from '../../../../_stores/display-settings/types'
 
 /**
+ * player の隣のマスへの移動の企図を足す
+ *
+ * - `added`: 足した
+ * - `blocked`: 進入できないため足さなかった
+ * - `busy`: 企図の進行中（移動中）のため足さなかった
+ */
+export type AddMoveIntent = (cell: HexCell) => 'added' | 'blocked' | 'busy'
+
+/**
  * 進入拒否条件を1件表す
  *
  * - `perceived`: 認識として不可（未到達・EN 切れ等、事前に把握できるため
