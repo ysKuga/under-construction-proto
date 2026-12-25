@@ -1,8 +1,8 @@
 # actor の役割
 
-盤面上の actor（player・mob 等）が受けたアクション（歩く・止まる・向く等）、actor 自身が判断して行う。
+盤面上の actor（player・mob 等）が受けたアクション（歩く・止まる・向く等）、actor 自身が表示へ反映する。
 
-- actor: 自分の actorId についての判断（向き・歩行の開始・停止等）を持つ
+- actor: 自分の位置・今のアクションを、向き・歩行へ反映する
 - 盤面（HexStage 等）: 描画と、クリック・到着の通知のみ。actor ごとの判断を持たない
   - 進入できるか等の判定、結果の処理（`_actions/<アクションの種類>/`）で行う（[game-core-independence.md](../game-core-independence.md)）
 - player 専用の component を作らない
