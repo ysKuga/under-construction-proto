@@ -11,6 +11,7 @@ import {
   useRef,
 } from 'react'
 
+import { useCameraControl } from './_hooks/use-camera-control'
 import { useEffectFollowCamera } from './_hooks/use-effect-follow-camera'
 import { usePerspectiveControl } from './_hooks/use-perspective-control'
 import { MOTION_DEFAULTS, PLAYER_ACTOR_ID } from './constants'
@@ -23,6 +24,19 @@ import { useActorsStore } from './_stores/actors'
 
 /** `HexStage` が呼び出し元へ公開する imperative API */
 export type HexStageHandle = {
+  /**
+   * bot を中心に映す時の縮尺（1: 等倍）を設定する
+   *
+   * - 再レンダリングを起こさない（`useCameraControl`）
+   * - `CAMERA_SCALE` の範囲にクランプする
+   */
+  setCameraScale: (scale: number) => void
+  /**
+   * 盤面全体を表示領域に収めるかを切り替える
+   *
+   * - `true` の間、縮尺は自動で決まる（等倍より拡大しない）。`setCameraScale` の値は `false` へ戻した時に効く
+   */
+  setFitsFloor: (fitsFloor: boolean) => void
   /**
    * 床の傾き(rotateX, deg)を設定する
    *
@@ -120,7 +134,8 @@ type HexStageProps = PropsWithChildren<{
  * - 遠近表現（perspective + rotateX の台形床）は stage-05/06 と同一。傾きは
  *   `usePerspectiveControl`（stage-05 からコピー）が `--floor-tilt` を ref 直書き
  * - scene は表示領域で包む（issue #393）。表示領域の大きさは中身で変わらず、幅は画面幅基準・縦横比 4:3。
- *   はみ出しは切る。`useEffectFollowCamera` が player bot を表示領域の中心へ合わせる（カメラの追従）。
+ *   はみ出しは切る。`useEffectFollowCamera` が player bot（`setFitsFloor` 中は盤面全体）を
+ *   表示領域の中心へ合わせる（カメラの追従）。縮尺は `ref`（`HexStageHandle.setCameraScale`）で変える。
  *   吹き出し(`ActorOverlayLayer`)は表示領域の外に置く。bot へ追従するため、カメラと共に動く
  * - actor(player・mob 共通)の位置は外側の `ActorsStoreProvider`（zustand store）が
  *   `actorId` ごとに保持する。移動の判定・位置の更新は呼び出し側が行い
@@ -183,13 +198,20 @@ export const HexStage = (props: HexStageProps) => {
   const moveActorTo = useActorsStore((state) => state.moveActor)
 
   const { floorRef, setTilt } = usePerspectiveControl()
+  const { cameraSettingsRef, setCameraScale, setFitsFloor } = useCameraControl()
 
   /** 表示領域の要素 */
   const viewportRef = useRef<HTMLDivElement>(null)
-  /** カメラの追従で平行移動させる scene の要素 */
+  /** カメラの追従で平行移動・拡縮させる scene の要素 */
   const sceneRef = useRef<HTMLDivElement>(null)
 
-  useEffectFollowCamera(viewportRef, sceneRef)
+  useEffectFollowCamera(
+    viewportRef,
+    sceneRef,
+    floorRef,
+    cameraSettingsRef,
+    botSize,
+  )
 
   const warp = useCallback(
     (cell: HexCell) => {
@@ -198,7 +220,11 @@ export const HexStage = (props: HexStageProps) => {
     [moveActorTo],
   )
 
-  useImperativeHandle(ref, () => ({ setTilt, warp }), [setTilt, warp])
+  useImperativeHandle(
+    ref,
+    () => ({ setCameraScale, setFitsFloor, setTilt, warp }),
+    [setCameraScale, setFitsFloor, setTilt, warp],
+  )
 
   /**
    * scene を包む表示領域のスタイル
