@@ -1,75 +1,75 @@
-import { act, render } from '@testing-library/react'
-import { useEffect } from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { act, renderHook } from '@testing-library/react'
+import { PropsWithChildren } from 'react'
 
-import { HexStageHandle } from '..'
 import { MoveOnAdjacentCellClick } from '../_components/move-on-adjacent-cell-click'
 import {
-  HexStageHandleProvider,
-  useHexStageHandleRef,
-} from '../_contexts/hex-stage-handle'
-import { HexStageEventProvider, useHexStageEventDispatcher } from '../_events'
+  HexStageEventProvider,
+  useHexStageEventDispatcher,
+  useHexStageEventListener,
+} from '../_events'
 import { HexCell } from '../_lib/hex'
+import { ActorsStoreProvider, useActorsStoreApi } from '../_stores/actors'
+import { PLAYER_ACTOR_ID } from '../constants'
 
-/** テストから `HexStage-cell-click` を発行する dispatcher */
-type Dispatch = (cell: HexCell) => Promise<unknown>
+vi.unmock('zustand')
 
-/** context の handle を差し替え、dispatcher を外へ渡す */
-const Harness = (props: {
-  handle: null | HexStageHandle
-  onReady: (dispatch: Dispatch) => void
-}) => {
-  const { handle, onReady } = props
-  const handleRef = useHexStageHandleRef()
-  const dispatcher = useHexStageEventDispatcher()
+/** player を (1,1) に置き、`MoveOnAdjacentCellClick` を付ける */
+const Wrapper = (props: PropsWithChildren) => (
+  <ActorsStoreProvider initialActors={{ [PLAYER_ACTOR_ID]: { q: 1, r: 1 } }}>
+    <HexStageEventProvider>
+      <MoveOnAdjacentCellClick />
+      {props.children}
+    </HexStageEventProvider>
+  </ActorsStoreProvider>
+)
 
-  useEffect(() => {
-    // handle を差し替え、dispatcher をテストへ渡す
-    handleRef.current = handle
-    onReady((cell) => dispatcher['HexStage-cell-click']({ cell }))
-  })
+/** クリック・位置の取得・移動の開始の通知を用意する */
+const setup = () => {
+  /** 移動の開始の通知 */
+  const onMoveStart = vi.fn<() => void>()
+  const { result } = renderHook(
+    () => {
+      useHexStageEventListener('HexStage-move-start', onMoveStart)
 
-  return null
-}
-
-const renderMoveOnAdjacentCellClick = (handle: null | HexStageHandle) => {
-  let dispatch: Dispatch = async () => {}
-
-  render(
-    <HexStageHandleProvider>
-      <HexStageEventProvider>
-        <MoveOnAdjacentCellClick />
-        <Harness
-          handle={handle}
-          onReady={(next) => {
-            dispatch = next
-          }}
-        />
-      </HexStageEventProvider>
-    </HexStageHandleProvider>,
+      return {
+        actorsStoreApi: useActorsStoreApi(),
+        dispatcher: useHexStageEventDispatcher(),
+      }
+    },
+    { wrapper: Wrapper },
   )
 
-  return (cell: HexCell) => act(() => dispatch(cell))
+  /** セルをクリックする */
+  const click = (cell: HexCell) =>
+    act(async () => {
+      await result.current.dispatcher['HexStage-cell-click']({ cell })
+    })
+  /** player の位置 */
+  const getCell = () =>
+    result.current.actorsStoreApi.getState().actors[PLAYER_ACTOR_ID]
+
+  return { click, getCell, onMoveStart }
 }
 
 describe('MoveOnAdjacentCellClick', () => {
-  it('セルのクリックで、そのセルへの moveTo を呼ぶ', async () => {
-    const moveTo = vi.fn<(cell: HexCell) => boolean>(() => true)
-    const click = renderMoveOnAdjacentCellClick({
-      followPath: () => {},
-      moveTo,
-      setTilt: () => {},
-      warp: () => {},
-    })
+  it('隣接セルのクリックで移動し、移動の開始を知らせる', async () => {
+    const { click, getCell, onMoveStart } = setup()
 
-    await click({ q: 1, r: 0 })
+    await click({ q: 1, r: 2 })
 
-    expect(moveTo).toHaveBeenCalledWith({ q: 1, r: 0 })
+    expect(getCell()).toEqual({ q: 1, r: 2 })
+    expect(onMoveStart).toHaveBeenCalledTimes(1)
   })
 
-  it('handle 未設定でも落ちない', async () => {
-    const click = renderMoveOnAdjacentCellClick(null)
+  it.each<{ cell: HexCell; name: string }>([
+    { cell: { q: 1, r: 1 }, name: '現在セル' },
+    { cell: { q: 1, r: 3 }, name: '隣接しないセル' },
+  ])('$name のクリックでは移動しない', async ({ cell }) => {
+    const { click, getCell, onMoveStart } = setup()
 
-    await expect(click({ q: 1, r: 0 })).resolves.not.toThrow()
+    await click(cell)
+
+    expect(getCell()).toEqual({ q: 1, r: 1 })
+    expect(onMoveStart).not.toHaveBeenCalled()
   })
 })

@@ -65,8 +65,8 @@ const hexVertex = (index: number, hexSize: number) => {
  *   食い違うため不採用（issue #137 検討。proto-01 `_components/one-way-layer` と同じ方針）
  * - 座標計算は `ObstacleLayer` と同じ `computeHexGridBounds`/`hexCellCenter` を共有し、
  *   見た目位置がズレないようにする
- * - `pointerEvents: none` でクリックを下層（`GeoLayer`）へ通す。選択拒否自体は
- *   `HexStage` の `canEnterCell` 判定（`useHexMove` 組込み）で行う
+ * - `pointerEvents: none` でクリックを下層（`GeoLayer`）へ通す。進入の拒否自体は
+ *   移動の判定（`_actions/move` の `canEnterByMove`）で行う
  * - `React.memo` 化済み（issue-181-en backlog）。EN 残量等の expedition 固有の
  *   状態変化に巻き込まれて再レンダリングしない
  */

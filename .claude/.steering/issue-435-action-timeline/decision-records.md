@@ -72,3 +72,12 @@
   - `HexStage-move-stop` は画面の到着のまま
   - 時計（`timeScale`）に従う。画面の移動の速さは変えない
   - 自動移動中に移動時間の調整を変えても、実行中の経路へは反映しない
+- 2026-12-25（経路の実行）: 自動移動を移動の企図の並びで進め、HexStage から移動の実行を除いた（PR #459〜#464）
+  - [_closed/pr-459-action-timeline-intent-complete/design.md](_closed/pr-459-action-timeline-intent-complete/design.md)
+  - [_closed/pr-460-action-timeline-path-move-intents/design.md](_closed/pr-460-action-timeline-path-move-intents/design.md)
+  - [_closed/pr-461-action-timeline-execute-path-intents/design.md](_closed/pr-461-action-timeline-execute-path-intents/design.md)
+  - [_closed/pr-462-action-timeline-energy-out-delay/design.md](_closed/pr-462-action-timeline-energy-out-delay/design.md)
+  - [_closed/pr-463-action-timeline-stage-move-props/design.md](_closed/pr-463-action-timeline-stage-move-props/design.md)
+  - [_closed/pr-464-action-timeline-hex-stage-move/design.md](_closed/pr-464-action-timeline-hex-stage-move/design.md)
+- 2026-12-25（曲がる経路の歩行）: 斜めを含む経路の最後のマスで歩行が早く止まる不具合は、Actor の歩行を今のアクションの反映にする時に直す
+  - 歩行の停止の決め方ごと替わるため

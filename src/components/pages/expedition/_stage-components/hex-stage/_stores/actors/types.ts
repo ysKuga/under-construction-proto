@@ -16,8 +16,8 @@ export type ActorMoveKind = 'move' | 'warp'
 /**
  * hex グリッド上の actor(player・mob 共通)位置を保持する store
  *
- * - player・mob を区別せず `actorId` で一元管理する。player 固有の移動検証(隣接判定・
- *   進入可否)は `useHexMove` の責務、ここでは state 更新のみ行う
+ * - player・mob を区別せず `actorId` で一元管理する。移動の判定(隣接・進入可否)は
+ *   位置を更新する側の責務、ここでは state 更新のみ行う
  */
 export type ActorsState = {
   /** actorId ごとの現在セル */

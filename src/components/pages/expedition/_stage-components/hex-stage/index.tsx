@@ -21,29 +21,11 @@ import { ActorOverlayLayer } from './_components/actor-overlay-layer'
 import { ActorsLayer } from './_components/actors-layer'
 import { GeoLayer } from './_components/geo-layer'
 import { useHexStageEventDispatcher } from './_events'
-import { useFollowPath } from './_hooks/use-follow-path'
-import { useHexMove } from './_hooks/use-hex-move'
 import { HexCell } from './_lib/hex'
 import { useActorsStore } from './_stores/actors'
 
 /** `HexStage` が呼び出し元へ公開する imperative API */
 export type HexStageHandle = {
-  /**
-   * player を `path` に沿って 1 マスずつ自動移動させる
-   *
-   * - `path` は現在地セルを含まない隣接セルの連なり(`findHexPath` の戻り値と同形)
-   * - 各マスの移動はクリック移動と同じ検証(`canEnterCell`)を通す。進入不可なら
-   *   その場で停止する。終了は `onFollowPathEnd` で通知する
-   */
-  followPath: (path: HexCell[]) => void
-  /**
-   * player を隣接セル `cell` へ 1 マス移動させる。移動したら `true`、隣接でない・進入不可なら `false`
-   *
-   * - クリック移動と同じ検証(隣接判定・`canEnterCell`)を通し、移動成立時は
-   *   `onCellChange`・`HexStage-move-start` を通知する
-   * - 呼出し側(`HexStage-cell-click` の購読側等)がクリックを分類して移動を命令するために使う
-   */
-  moveTo: (cell: HexCell) => boolean
   /**
    * 床の傾き(rotateX, deg)を設定する
    *
@@ -55,9 +37,9 @@ export type HexStageHandle = {
    * player を移動アニメーションなしで `cell` へ移す
    *
    * - 通過マスの到達(`HexStage-cell-reach`)は発行せず、`cell` の到達のみ発行する
-   * - 移動成立の通知(`onCellChange`・`HexStage-move-start`/`HexStage-move-stop`)は行わない
+   * - 移動の通知(`HexStage-move-start`/`HexStage-move-stop`)は行わない
    * - 向きは actor が `pickInitialFacingTarget` で選んだ隣接マスへ向ける
-   * - 停止中の呼出を前提とする（移動中の歩行・自動移動は止めない）
+   * - 停止中の呼出を前提とする（移動中の歩行は止めない）
    */
   warp: (cell: HexCell) => void
 }
@@ -73,13 +55,6 @@ type HexStageProps = PropsWithChildren<{
   bodyBobHeight?: number
   /** actor (box-bot-01) の一辺 px。マスサイズとは独立 */
   botSize: number
-  /**
-   * 対象セルへ進入可能か（省略時は常に進入可能）
-   *
-   * - 隣接判定に加えてこのセルへの移動を拒否できる（expedition の
-   *   障害物セル判定等）。`useHexMove` へそのまま渡す
-   */
-  canEnterCell?: (cell: HexCell) => boolean
   /** 列数 */
   cols: number
   /**
@@ -105,7 +80,7 @@ type HexStageProps = PropsWithChildren<{
    */
   initialTiltDeg?: number
   /**
-   * セルクリックで actor を移動させるか（省略時は `true`）
+   * セルのクリックを受けるか（省略時は `true`）
    *
    * - `false` にすると `GeoLayer` は非対話になる。クリックを外側のレイヤー
    *   （expedition の `WaypointSelectLayer` 等）へ委ねるとき使う
@@ -121,15 +96,6 @@ type HexStageProps = PropsWithChildren<{
   maxWalkCycleSec?: number
   /** セル間移動アニメーションの所要時間(ms)（省略時は `MOTION_DEFAULTS.moveDurationMs`） */
   moveDurationMs?: number
-  /** 現在地セル変更時（省略可） */
-  onCellChange?: (cell: HexCell) => void
-  /**
-   * `followPath` による自動移動の終了時（省略可）
-   *
-   * - 最終セル到着で終了した場合は引数なし。途中で進入不可(EN 切れ等)により
-   *   停止した場合は進入できなかったセルを渡す
-   */
-  onFollowPathEnd?: (blockedCell?: HexCell) => void
   /** perspective 視点距離 (px)。小さいほど遠近が強い（省略時は 800） */
   perspectivePx?: number
   /** imperative API(`HexStageHandle`)の受け取り先（省略可） */
@@ -158,33 +124,26 @@ type HexStageProps = PropsWithChildren<{
  *   はみ出しは切る。`useEffectFollowCamera` が player bot を表示領域の中心へ合わせる（カメラの追従）。
  *   吹き出し(`ActorOverlayLayer`)は表示領域の外に置く。bot へ追従するため、カメラと共に動く
  * - actor(player・mob 共通)の位置は外側の `ActorsStoreProvider`（zustand store）が
- *   `actorId` ごとに保持する。`useHexMove` はクリック検証（隣接判定・進入可否）と
- *   facing 算出のみ行い、位置更新は store の `moveActor` へ委ねる（tick 駆動実行時、
- *   外部からクリックを介さず `moveActor` を直接呼べるようにするため）。`HexStage` 自身は
- *   `PLAYER_ACTOR_ID` の位置のみ扱う。mob(player 以外の actor)は `ActorsLayer` が
+ *   `actorId` ごとに保持する。移動の判定・位置の更新は呼び出し側が行い
+ *   （外部から `moveActor` を直接呼ぶ）、`HexStage` は store の位置を描く。
+ *   `HexStage` 自身が位置を更新するのは `warp`（player のみ）だけ。mob(player 以外の actor)は `ActorsLayer` が
  *   store を直接 selector 購読して描画するため props 経由では受け取らない(issue #215)。
  *   spawn/despawn は呼び出し元が `useActorsStoreApi` 経由で store を直接操作する
  * - `interactive`（既定 `true`）を `false` にすると `GeoLayer` は非対話になる。
  *   クリックを外側のレイヤー（expedition の `WaypointSelectLayer` 等）へ委ねる
- * - 向き・歩行は actor 自身が行う（`ActorsLayer` の各 `Actor`）。`HexStage` は store の
- *   位置を更新するのみで、`face`/`walking` 等の action を dispatch しない。
+ * - 向き・歩行は actor 自身が行う（`ActorsLayer` の各 `Actor`）。`HexStage` は
+ *   `face`/`walking` 等の action を dispatch しない。
  *   `enableWalking`(既定 `false`)は `ActorsLayer` へ渡す
  * - `registerCellVisibilityNode` を渡すと hex タイルの表示/非表示を呼び出し元
  *   （visibility registry）に委ねられる（expedition で使用）
- * - `canEnterCell` を渡すと `useHexMove` の隣接判定に加えてそのセルへの移動を
- *   拒否できる（expedition の障害物セル判定で使用）
  * - セルのクリックは分類（現在セル・移動可・不可）せず `HexStage-cell-click` で発行するのみ。
- *   移動は呼び出し側が分類し `HexStageHandle.moveTo` で命令する。単体で隣接クリック移動
+ *   移動は呼び出し側が分類・判定する。単体で隣接クリック移動
  *   させる場合は `MoveOnAdjacentCellClick` を置く。選択可能表示（`cursor: pointer`）は
  *   `GeoLayer` が `_lib/cell-selectable` の `isCellSelectable` で判定する。分類する呼び出し側も同じ関数を使い揃える
- * - `ref`（`HexStageHandle.moveTo`）で隣接セルへの 1 マス移動を命令できる
- * - `ref`（`HexStageHandle.followPath`）で経路に沿った自動移動を命令できる
- *   （`useFollowPath`、issue #226）。1 マスごとにクリック移動と同じ検証を通し、
- *   進入不可ならその場で停止して `onFollowPathEnd` へ通知する
  * - `ref`（`HexStageHandle.warp`）で移動アニメーションなしに任意セルへ移せる
- *   （store の `moveActor` に移動種別 `warp` を指定、issue #289）。チェックポイントへのリセット等で使う
- * - actor の移動開始・停止は `HexStageEventProvider`（`_events`、`HexStage` の外側に置く）の
- *   EventTarget へ `HexStage-move-start`/`HexStage-move-stop` として発行する。停止箇所に
+ *   （store の `moveActor` に移動種別 `warp` を指定、issue #289）。現状は `HexStage` の story のみで使う
+ * - actor の移動の停止は `HexStageEventProvider`（`_events`、`HexStage` の外側に置く）の
+ *   EventTarget へ `HexStage-move-stop` として発行する（開始の `HexStage-move-start` は、位置を更新する側が発行する）。停止箇所に
  *   着いてから行う演出（expedition の EN 切れ演出等）で使う。Provider がなければ
  *   何も起きない
  * - `children` は floor 内・`ActorsLayer` の後に重ねる（expedition の
@@ -207,7 +166,6 @@ export const HexStage = (props: HexStageProps) => {
     belowFloor,
     bodyBobHeight = MOTION_DEFAULTS.bodyBobHeight,
     botSize,
-    canEnterCell,
     children,
     cols,
     enableWalking = false,
@@ -218,31 +176,15 @@ export const HexStage = (props: HexStageProps) => {
     legSwingAngle = MOTION_DEFAULTS.legSwingAngle,
     maxWalkCycleSec = MOTION_DEFAULTS.maxWalkCycleSec,
     moveDurationMs = MOTION_DEFAULTS.moveDurationMs,
-    onCellChange,
-    onFollowPathEnd,
     perspectivePx = 800,
     ref,
     registerCellVisibilityNode,
     rows,
   } = props
 
-  /** player の現在セル。store は player・mob 共通で保持するため `PLAYER_ACTOR_ID` で引く */
-  const currentCell = useActorsStore((state) => state.actors[PLAYER_ACTOR_ID])
   const moveActorTo = useActorsStore((state) => state.moveActor)
 
   const hexStageEventDispatcher = useHexStageEventDispatcher()
-
-  const { tryMove } = useHexMove(
-    currentCell,
-    (cell) => moveActorTo(PLAYER_ACTOR_ID, cell),
-    (cell) => {
-      void hexStageEventDispatcher['HexStage-move-start']({
-        actorId: PLAYER_ACTOR_ID,
-      })
-      onCellChange?.(cell)
-    },
-    canEnterCell,
-  )
 
   const { floorRef, setTilt } = usePerspectiveControl()
 
@@ -253,17 +195,6 @@ export const HexStage = (props: HexStageProps) => {
 
   useEffectFollowCamera(viewportRef, sceneRef)
 
-  const { followPath, notifyArrived } = useFollowPath(
-    tryMove,
-    moveDurationMs,
-    (blockedCell) => {
-      void hexStageEventDispatcher['HexStage-move-stop']({
-        actorId: PLAYER_ACTOR_ID,
-      })
-      onFollowPathEnd?.(blockedCell)
-    },
-  )
-
   const warp = useCallback(
     (cell: HexCell) => {
       moveActorTo(PLAYER_ACTOR_ID, cell, { kind: 'warp' })
@@ -271,32 +202,24 @@ export const HexStage = (props: HexStageProps) => {
     [moveActorTo],
   )
 
-  useImperativeHandle(
-    ref,
-    () => ({ followPath, moveTo: tryMove, setTilt, warp }),
-    [followPath, setTilt, tryMove, warp],
-  )
+  useImperativeHandle(ref, () => ({ setTilt, warp }), [setTilt, warp])
 
   /**
    * actor のセル間移動アニメーション完了。player が次の移動が来ないまま止まったら停止を通知する
    *
-   * - 歩行の停止は actor 自身が行う。ここでは player の到着のみ扱う（`HexStage` が動かすのは player のみ）
+   * - 歩行の停止は actor 自身が行う。ここでは player の到着のみ扱う（停止の通知は player のみ）
    * - `ActorsLayer`（`React.memo` 化済み、issue-181-en backlog）の `onArrived`
    *   prop が毎レンダー新規関数だと memo が効かなくなるため `useCallback`
    *   で参照を固定する
-   * - 自動移動(`followPath`)中は途中の到着で停止を通知しない。停止（`HexStage-move-stop`
-   *   の発行）は `useFollowPath` の終了通知側で行う
+   * - 次の移動が控えている（`hasNextMove`）間は、途中の到着とみなし停止を通知しない
    */
   const handleArrived = useCallback(
     (actorId: Actor['id']) => {
       /** player の到着か */
       const isPlayer = actorId === PLAYER_ACTOR_ID
 
-      // player 以外の到着: HexStage は player のみ動かすため扱わない
+      // player 以外の到着: 停止の通知は player のみのため扱わない
       if (!isPlayer) return
-
-      // 自動移動の途中の到着: 停止は useFollowPath の終了通知側で行う
-      if (notifyArrived()) return
 
       // 次の移動が控えている: 移動の途中のため停止を通知しない
       if (hasNextMove?.()) return
@@ -305,7 +228,7 @@ export const HexStage = (props: HexStageProps) => {
         actorId: PLAYER_ACTOR_ID,
       })
     },
-    [hasNextMove, notifyArrived, hexStageEventDispatcher],
+    [hasNextMove, hexStageEventDispatcher],
   )
 
   /**
