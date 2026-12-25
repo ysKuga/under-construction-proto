@@ -21,7 +21,6 @@ import { useEnergySpotUseEventListener } from './_hooks/use-energy-spot-use-even
 import { useHandleCellChange } from './_hooks/use-handle-cell-change'
 import { useHandleFollowPathEnd } from './_hooks/use-handle-follow-path-end'
 import { useHandleWaypointCellClick } from './_hooks/use-handle-waypoint-cell-click'
-import { useHasNextMove } from './_hooks/use-has-next-move'
 import { useMoveSituation } from './_hooks/use-move-situation'
 import { useRecordHistoryOnEnergyDepleted } from './_hooks/use-record-history-on-energy-depleted'
 import { useRegisterPlayerEnergyOut } from './_hooks/use-register-player-energy-out'
@@ -76,7 +75,6 @@ export const useStage = (): UseStageReturn => {
   const { canEnterCellPerceived } = useCanEnterCell()
   const handleCellChange = useHandleCellChange()
   const handleFollowPathEnd = useHandleFollowPathEnd()
-  const hasNextMove = useHasNextMove()
   const moveSituation = useMoveSituation()
   const addMoveIntent = useAddMoveIntent(moveSituation)
   const handleWaypointCellClick = useHandleWaypointCellClick()
@@ -111,7 +109,6 @@ export const useStage = (): UseStageReturn => {
     displayMode,
     enableWalking,
     handleWaypointCellClick,
-    hasNextMove,
     interactive:
       operateStageAllowed && !waypointSelecting && !isAutoMoving && !isCharging,
     legSwingAngle,

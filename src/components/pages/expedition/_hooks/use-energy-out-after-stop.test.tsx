@@ -125,7 +125,7 @@ describe('useEnergyOutAfterStop', () => {
     expect(energyOut).toHaveBeenCalledTimes(1)
   })
 
-  it('停止の二重通知でも 1 回だけ呼ぶ', async () => {
+  it('移動中でない時の停止の通知では何もしない', async () => {
     const { callEnergyOut, energyOut, moveStart, moveStop } = renderAfterStop()
 
     await moveStart()
