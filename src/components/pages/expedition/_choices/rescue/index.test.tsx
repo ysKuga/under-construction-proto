@@ -1,6 +1,10 @@
 import { act, renderHook } from '@testing-library/react'
 import { PropsWithChildren } from 'react'
 
+import {
+  ActorsStoreProvider,
+  useActorsStoreApi,
+} from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actors'
 import { PLAYER_ACTOR_ID } from '@/components/pages/expedition/_stage-components/hex-stage/constants'
 import {
   EnergyStoreProvider,
@@ -38,7 +42,11 @@ const Wrapper = (props: PropsWithChildren) => (
           <PlayerActivityStoreProvider>
             <ChoicesStoreProvider>
               <ExpeditionEventProvider>
-                {props.children}
+                <ActorsStoreProvider
+                  initialActors={{ [PLAYER_ACTOR_ID]: { q: 0, r: 0 } }}
+                >
+                  {props.children}
+                </ActorsStoreProvider>
               </ExpeditionEventProvider>
             </ChoicesStoreProvider>
           </PlayerActivityStoreProvider>
@@ -77,6 +85,7 @@ const renderRescueChoice = (
 
       return {
         activity: usePlayerActivityStoreApi(),
+        actors: useActorsStoreApi(),
         carriedItems: useCarriedItemStoreApi(),
         choices: useChoicesStore((state) => state.choices),
         dispatcher: useExpeditionEventDispatcher(),
@@ -87,17 +96,21 @@ const renderRescueChoice = (
   )
 
 /**
- * player の EN を使い切る
+ * player の EN を使い切り、予防姿勢をとらせる
  *
  * @param result 描画結果
  */
 const depleteEnergy = (
   result: ReturnType<typeof renderRescueChoice>['result'],
 ) => {
-  const { energy } = result.current
+  const { actors, energy } = result.current
+  /** EN の上限 */
   const { max } = energy.getState().getEnergyInfo(PLAYER_ACTOR_ID)
 
-  act(() => energy.getState().consume(PLAYER_ACTOR_ID, max))
+  act(() => {
+    energy.getState().consume(PLAYER_ACTOR_ID, max)
+    actors.getState().setCurrentAction(PLAYER_ACTOR_ID, 'energy-out')
+  })
 }
 
 /**
@@ -115,7 +128,24 @@ const selectRescue = (
   })
 
 describe('useRescueChoice', () => {
-  it('EN 切れ中のみ登録し、補給中は外す', () => {
+  it('EN が尽きただけでは登録せず、予防姿勢の間だけ登録する', () => {
+    const { result } = renderRescueChoice()
+    const { actors, energy } = result.current
+    /** EN の上限 */
+    const { max } = energy.getState().getEnergyInfo(PLAYER_ACTOR_ID)
+    const { setCurrentAction } = actors.getState()
+
+    act(() => energy.getState().consume(PLAYER_ACTOR_ID, max))
+    expect(result.current.choices).toEqual([])
+
+    act(() => setCurrentAction(PLAYER_ACTOR_ID, 'energy-out'))
+    expect(result.current.choices.map(({ id }) => id)).toEqual(['rescue'])
+
+    act(() => setCurrentAction(PLAYER_ACTOR_ID, undefined))
+    expect(result.current.choices).toEqual([])
+  })
+
+  it('EN 切れでも、補給中は外す', () => {
     const { result } = renderRescueChoice()
 
     expect(result.current.choices).toEqual([])
@@ -140,6 +170,30 @@ describe('useRescueChoice', () => {
       result.current.energy.getState().getEnergyInfo(PLAYER_ACTOR_ID).current,
     ).toBe(chargeItem.amount)
     expect(onResetToCheckpoint).not.toHaveBeenCalled()
+  })
+
+  it('予防姿勢へ移る途中に使ったら、選択肢を外し、2 個目を使わせない', async () => {
+    const { result } = renderRescueChoice()
+    /** 使われずに残る手持ち */
+    const restItem: ItemInstance = { ...chargeItem, id: 'item-b' }
+
+    depleteEnergy(result)
+    act(() => {
+      const { pickUp } = result.current.carriedItems.getState()
+
+      pickUp(chargeItem)
+      pickUp(restItem)
+    })
+    await selectRescue(result)
+
+    // 今のアクションは `energy-out` のまま（予防姿勢へ移り終えるまで残る）
+    expect(
+      result.current.actors.getState().currentActions[PLAYER_ACTOR_ID],
+    ).toBe('energy-out')
+    expect(result.current.choices).toEqual([])
+    expect(result.current.carriedItems.getState().carriedItems).toEqual([
+      restItem,
+    ])
   })
 
   it('手持ちがなければ、チェックポイントへのリセットを要求する', async () => {
