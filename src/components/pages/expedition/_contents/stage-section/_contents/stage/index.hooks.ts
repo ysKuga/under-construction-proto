@@ -73,7 +73,7 @@ export const useStage = (): UseStageReturn => {
   )
   const hexStageHandleRef = useHexStageHandleRef()
   const previewPath = usePreviewPath()
-  const { canEnterCell, canEnterCellPerceived } = useCanEnterCell()
+  const { canEnterCellPerceived } = useCanEnterCell()
   const handleCellChange = useHandleCellChange()
   const handleFollowPathEnd = useHandleFollowPathEnd()
   const hasNextMove = useHasNextMove()
@@ -106,12 +106,10 @@ export const useStage = (): UseStageReturn => {
 
   return {
     bodyBobHeight,
-    canEnterCell,
     canEnterCellPerceived,
     currentCell,
     displayMode,
     enableWalking,
-    handleCellChange,
     handleWaypointCellClick,
     hasNextMove,
     interactive:

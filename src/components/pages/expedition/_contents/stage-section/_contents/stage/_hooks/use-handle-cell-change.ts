@@ -14,7 +14,7 @@ import { useGamePhaseStoreApi } from '../../../../../_stores/game-phase'
 import { useItemStoreApi } from '../../../../../_stores/items'
 import { useMoveHistoryStoreApi } from '../../../../../_stores/move-history'
 import { useWaypointFlowStoreApi } from '../../../../../_stores/waypoint-flow'
-import { UseStageReturn } from '../index.types'
+import { HandleCellChange } from '../index.types'
 
 /**
  * 現在地セル変更時（移動成立時）の処理を返す
@@ -29,7 +29,7 @@ import { UseStageReturn } from '../index.types'
  * - 自動移動中でなければ（隣接セルへの直接移動）、1 手として手数の履歴へ記録する。\
  *   自動移動は「実行」時に経路ごと 1 手として記録済み
  */
-export const useHandleCellChange = (): UseStageReturn['handleCellChange'] => {
+export const useHandleCellChange = (): HandleCellChange => {
   const markVisited = useFogStore((state) => state.markVisited)
   const carriedItemStoreApi = useCarriedItemStoreApi()
   const energyDispatch = useEnergyEventDispatcher()

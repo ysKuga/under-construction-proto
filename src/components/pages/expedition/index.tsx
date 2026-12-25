@@ -8,7 +8,7 @@ import { ExpeditionProps } from './index.types'
  * Expedition — expedition ページ（hex グリッド版）
  *
  * - proto-02（矩形グリッド・隣接クリック逐次移動）を hex グリッドへ移し替えた
- *   試作。移動方式自体は `HexStage` の `useHexMove` に内蔵済み（issue #162）
+ *   試作。移動は企図としてタイムラインへ足し、GM が結果で位置を更新する（issue #435）
  * - ここでは Provider 群（`ExpeditionProviders`、`index.providers.tsx`）と
  *   ページ内容（`ExpeditionContents`、`_contents/index.tsx`）を組み合わせるのみ
  *   （構造見直し、issue #137）。content 間で共有する state は `_stores/` の各 store に置く
@@ -23,7 +23,7 @@ import { ExpeditionProps } from './index.types'
  *   「中継点」で中継点選択モード（`'selecting'`）へ移行し、`HexStage` を `interactive={false}` にして
  *   `WaypointSelectLayer` がセルクリックを拾って中継点を設置/除去する（設置済みセルへ 📍 を表示）。
  *   設置した中継点は最近傍順に経由する経路として `PathPreviewLayer` へ反映する
- *   （`findHexPathViaWaypoints`、issue #226）。「実行」で経路に沿って自動移動する（`HexStageHandle.followPath`）。EN 不足で進入できなくなったら
+ *   （`findHexPathViaWaypoints`、issue #226）。「実行」で経路に沿って自動移動する（移動の企図の並び、issue #435）。EN 不足で進入できなくなったら
  *   その場で停止し、トーストで警告する
 
  * - 霧の適用範囲（初期表示）はデバッグ要素の「初期表示」select でプレイ中に切替可能。初期値は
@@ -36,7 +36,7 @@ import { ExpeditionProps } from './index.types'
 
  * - EN（エネルギー、issue #181）: 1 マス移動するごとに 1 消費、アイテムの補給量ぶん
  *   補給する。予定経路・tick 駆動の「実行」は proto-01 と異なり導入しない（1 マス
- *   ごとの隣接クリック移動のまま）ため、`canEnterCell` へ残量判定を加え、移動成立時
+ *   ごとの隣接クリック移動のまま）ため、`canEnterByMove` で残量を判定し、移動成立時
  *   に `Energy-consume`/`Energy-charge` イベントを dispatch する（実消費・実補給・
  *   0 以下/より大きくなった判定・`Energy-depleted`/`Energy-recovered` 発行は energy
  *   store 側の consume/charge-listener が担う。proto-01 の `use-find-path-tick`

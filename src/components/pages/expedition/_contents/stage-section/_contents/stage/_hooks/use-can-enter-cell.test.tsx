@@ -1,7 +1,6 @@
 import { act, renderHook } from '@testing-library/react'
 import { PropsWithChildren } from 'react'
 
-import { EnergyStoreProvider } from '@/components/pages/expedition/_stores/energy'
 import { PLAYER_ACTOR_ID } from '@/components/pages/expedition/_stage-components/hex-stage/constants'
 import { HEX_DIRECTIONS } from '@/components/pages/expedition/_stage-components/hex-stage/_lib/hex'
 import { ActorsStoreProvider } from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actors'
@@ -19,13 +18,11 @@ vi.unmock('zustand')
 
 const Wrapper = (props: PropsWithChildren) => (
   <StageLayoutProvider stageLayout={DEFAULT_STAGE_LAYOUT}>
-    <EnergyStoreProvider>
-      <ActorsStoreProvider
-        initialActors={{ [PLAYER_ACTOR_ID]: DEFAULT_STAGE_LAYOUT.start }}
-      >
-        <GamePhaseStoreProvider>{props.children}</GamePhaseStoreProvider>
-      </ActorsStoreProvider>
-    </EnergyStoreProvider>
+    <ActorsStoreProvider
+      initialActors={{ [PLAYER_ACTOR_ID]: DEFAULT_STAGE_LAYOUT.start }}
+    >
+      <GamePhaseStoreProvider>{props.children}</GamePhaseStoreProvider>
+    </ActorsStoreProvider>
   </StageLayoutProvider>
 )
 
@@ -42,14 +39,12 @@ describe('useCanEnterCell', () => {
       { wrapper: Wrapper },
     )
 
-    expect(NEIGHBORS.some(result.current.canEnterCell)).toBe(true)
     expect(NEIGHBORS.some(result.current.canEnterCellPerceived)).toBe(true)
 
     act(() => {
       result.current.gamePhase.getState().reachGoal()
     })
 
-    expect(NEIGHBORS.some(result.current.canEnterCell)).toBe(false)
     expect(NEIGHBORS.some(result.current.canEnterCellPerceived)).toBe(false)
   })
 })

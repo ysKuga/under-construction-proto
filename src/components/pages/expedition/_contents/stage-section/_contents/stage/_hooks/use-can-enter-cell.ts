@@ -1,6 +1,5 @@
 import { useCallback, useMemo } from 'react'
 
-import { useEnergyStore } from '@/components/pages/expedition/_stores/energy'
 import { PLAYER_ACTOR_ID } from '@/components/pages/expedition/_stage-components/hex-stage/constants'
 import { HexCell } from '@/components/pages/expedition/_stage-components/hex-stage/_lib/hex'
 import { useActorsStore } from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actors'
@@ -12,25 +11,20 @@ import { useGamePhaseStore } from '../../../../../_stores/game-phase'
 import { EnterGuard, UseStageReturn } from '../index.types'
 
 /**
- * 進入可否判定（EN 残量込み/抜きの2種）を返す
+ * 移動可能マスの表示に使う進入可否判定（EN 残量抜き）を返す
  *
+ * - 実際の移動の判定は `_actions/move` の `canEnterByMove` が行う
  * - 進入拒否条件一覧（`EnterGuard`）は EN 残量チェックを含まない。EN 残量チェックは
  *   `MoveTargetLayer` 自身が EN store を直接購読して適用する（issue-181-en backlog:
  *   `EnergyDebugPanel` 操作で `HexStage` 配下ツリー全体が再レンダリングされる問題の解消）
- * - EN は残量の有無（boolean）のみ購読する。残量の増減だけでは再レンダリングしない
- * - ゴール到達後は全セル進入不可（終了状態）。自動移動も次のマスで打ち切られ、\
- *   移動可能マスも表示しない
+ * - ゴール到達後は全セル進入不可（終了状態）。移動可能マスを表示しない
  */
 export const useCanEnterCell = (): Pick<
   UseStageReturn,
-  'canEnterCell' | 'canEnterCellPerceived'
+  'canEnterCellPerceived'
 > => {
   const currentCell = useActorsStore((state) => state.actors[PLAYER_ACTOR_ID])
   const stageLayout = useStageLayout()
-  /** EN 残量があるか */
-  const hasEnergy = useEnergyStore(
-    (state) => state.getEnergyInfo(PLAYER_ACTOR_ID).current > 0,
-  )
 
   /** セルへの進入を許可するフェーズか（ゴール後の終了状態では移動させない） */
   const enterCellAllowed = useGamePhaseStore((state) =>
@@ -63,10 +57,5 @@ export const useCanEnterCell = (): Pick<
     [enterGuards],
   )
 
-  const canEnterCell = useCallback(
-    (cell: HexCell) => canEnterCellPerceived(cell) && hasEnergy,
-    [canEnterCellPerceived, hasEnergy],
-  )
-
-  return { canEnterCell, canEnterCellPerceived }
+  return { canEnterCellPerceived }
 }
