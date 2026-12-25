@@ -43,8 +43,8 @@ export const Stage = () => {
     displayMode,
     enableWalking,
     handleCellChange,
-    handleFollowPathEnd,
     handleWaypointCellClick,
+    hasNextMove,
     interactive,
     legSwingAngle,
     maxWalkCycleSec,
@@ -77,6 +77,7 @@ export const Stage = () => {
         canEnterCell={canEnterCell}
         cols={GRID.cols}
         enableWalking={enableWalking}
+        hasNextMove={hasNextMove}
         hexSize={HEX_SIZE}
         initialTiltDeg={INITIAL_TILT_DEG}
         interactive={interactive}
@@ -84,7 +85,6 @@ export const Stage = () => {
         maxWalkCycleSec={maxWalkCycleSec}
         moveDurationMs={moveDurationMs}
         onCellChange={handleCellChange}
-        onFollowPathEnd={handleFollowPathEnd}
         ref={hexStageHandleRef}
         registerCellVisibilityNode={registerFloorVisibilityNode}
         rows={GRID.rows}
