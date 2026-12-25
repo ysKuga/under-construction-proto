@@ -1,8 +1,8 @@
-import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 
 import { useEventListener } from '@/hooks/event'
 
+import { useScaledFrame } from '../../_hooks/use-scaled-frame'
 import { approach } from '../../_lib/approach'
 import type { BoxBotActionContext } from '../types'
 import { ACTION_WALKING_RESET } from '../walking-reset/config'
@@ -23,6 +23,7 @@ type WalkingHost = Pick<
   | 'eventTarget'
   | 'interactive'
   | 'readPosture'
+  | 'timeScale'
 >
 
 /**
@@ -56,6 +57,7 @@ export const useWalking = (host: WalkingHost): void => {
     eventTarget,
     interactive,
     readPosture,
+    timeScale,
   } = host
 
   /** 歩行中か */
@@ -96,7 +98,7 @@ export const useWalking = (host: WalkingHost): void => {
     target: eventTarget,
   })
 
-  useFrame((_, dt) => {
+  useScaledFrame(timeScale, (dt) => {
     if (resettingRef.current) return
 
     // 停止していて両脚・両腕も戻りきっているなら書かない

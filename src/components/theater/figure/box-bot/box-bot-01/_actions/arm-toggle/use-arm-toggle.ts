@@ -1,8 +1,8 @@
-import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 
 import { useEventListener } from '@/hooks/event'
 
+import { useScaledFrame } from '../../_hooks/use-scaled-frame'
 import { approach } from '../../_lib/approach'
 import type { BoxBotActionContext } from '../types'
 
@@ -18,7 +18,7 @@ const SETTLED_EPS = 1e-3
 /** arm-toggle が host から必要とする操作面 */
 type ArmToggleHost = Pick<
   BoxBotActionContext<ArmToggleConfig>,
-  'applyArmLift' | 'config' | 'eventTarget' | 'interactive'
+  'applyArmLift' | 'config' | 'eventTarget' | 'interactive' | 'timeScale'
 >
 
 /**
@@ -38,7 +38,7 @@ type ArmToggleHost = Pick<
  * @param host アクション実行に必要な操作面(adapter が実装)
  */
 export const useArmToggle = (host: ArmToggleHost): void => {
-  const { applyArmLift, config, eventTarget, interactive } = host
+  const { applyArmLift, config, eventTarget, interactive, timeScale } = host
 
   /** 左腕が上がっているか */
   const leftUpRef = useRef(false)
@@ -65,7 +65,7 @@ export const useArmToggle = (host: ArmToggleHost): void => {
 
   useEventListener(ACTION_ARM_TOGGLE, onArmToggle, { target: eventTarget })
 
-  useFrame((_, dt) => {
+  useScaledFrame(timeScale, (dt) => {
     // 両腕が下げきって静止しているなら書かない
     if (
       !leftUpRef.current &&

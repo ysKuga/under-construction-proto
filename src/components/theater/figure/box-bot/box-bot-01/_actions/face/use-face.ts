@@ -1,8 +1,8 @@
-import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 
 import { useEventListener } from '@/hooks/event'
 
+import { useScaledFrame } from '../../_hooks/use-scaled-frame'
 import type { BoxBotActionContext } from '../types'
 
 import { ACTION_FACE, type FaceOverride } from './config'
@@ -10,7 +10,7 @@ import { ACTION_FACE, type FaceOverride } from './config'
 /** face が host から必要とする操作面 */
 type FaceHost = Pick<
   BoxBotActionContext<never>,
-  'applyYawDelta' | 'eventTarget' | 'interactive' | 'readFacing'
+  'applyYawDelta' | 'eventTarget' | 'interactive' | 'readFacing' | 'timeScale'
 >
 
 /** 時間をかけた向き変更の進行状態 */
@@ -50,7 +50,8 @@ const ease = (p: number): number =>
  * @param host アクション実行に必要な操作面(adapter が実装)
  */
 export const useFace = (host: FaceHost): void => {
-  const { applyYawDelta, eventTarget, interactive, readFacing } = host
+  const { applyYawDelta, eventTarget, interactive, readFacing, timeScale } =
+    host
 
   /** 時間をかけた向き変更の進行状態。null: 回転中でない */
   const tweenRef = useRef<FaceTween | null>(null)
@@ -79,7 +80,7 @@ export const useFace = (host: FaceHost): void => {
   useEventListener(ACTION_FACE, onFace, { target: eventTarget })
 
   // 回転中: 進行度に応じた回転量との差分をこのフレーム分として適用する
-  useFrame((_, dt) => {
+  useScaledFrame(timeScale, (dt) => {
     const tween = tweenRef.current
 
     if (!tween) return
