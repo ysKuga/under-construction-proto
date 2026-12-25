@@ -1,7 +1,8 @@
 import { Meta, StoryObj } from '@storybook/nextjs-vite'
 import { useCallback, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
-import { PLAYER_ACTOR_ID } from './constants'
+import { CAMERA_SCALE, PLAYER_ACTOR_ID } from './constants'
 
 import { MoveOnAdjacentCellClick } from './_components/move-on-adjacent-cell-click'
 import {
@@ -182,6 +183,83 @@ export const Warp: Story = {
     ),
   ],
   render: (args) => <WarpRender {...args} />,
+}
+
+/** 吹き出しの追従の確認用に、player の頭上へ目印を注入する */
+const OverlayMark = () => {
+  /** player の頭上の注入先 */
+  const container = useActorsStore(
+    (state) => state.overlayContainers[PLAYER_ACTOR_ID],
+  )
+
+  return (
+    container &&
+    createPortal(
+      <div
+        aria-label="頭上の目印"
+        style={{
+          background: 'orange',
+          height: 12,
+          left: DEFAULT_ARGS.botSize / 2 - 6,
+          position: 'absolute',
+          top: -12,
+          width: 12,
+        }}
+      />,
+      container,
+    )
+  )
+}
+
+/** カメラの縮尺・盤面全体の表示を変えられる story 用 render */
+const CameraRender = (args: Story['args']) => {
+  /** `HexStage` の imperative API */
+  const hexStageHandleRef = useHexStageHandleRef()
+
+  return (
+    <>
+      <label>
+        縮尺
+        <input
+          defaultValue={CAMERA_SCALE.default}
+          max={CAMERA_SCALE.max}
+          min={CAMERA_SCALE.min}
+          onChange={(e) =>
+            hexStageHandleRef.current?.setCameraScale(Number(e.target.value))
+          }
+          step={0.1}
+          type="range"
+        />
+      </label>
+      <label>
+        <input
+          onChange={(e) =>
+            hexStageHandleRef.current?.setFitsFloor(e.target.checked)
+          }
+          type="checkbox"
+        />
+        盤面全体
+      </label>
+      <MoveOnAdjacentCellClick />
+      <StoryComponent {...DEFAULT_ARGS} {...args} ref={hexStageHandleRef} />
+      <OverlayMark />
+    </>
+  )
+}
+
+// 盤面全体の表示で縮小が要る広さ（10×10）にし、奥のマスの bot の頭が切れないことも確かめる
+export const Camera: Story = {
+  args: { ...DEFAULT_ARGS, cols: 10, initialTiltDeg: 55, rows: 10 },
+  decorators: [
+    (Story) => (
+      <ActorsStoreProvider
+        initialActors={{ [PLAYER_ACTOR_ID]: { q: 0, r: 0 } }}
+      >
+        <Story />
+      </ActorsStoreProvider>
+    ),
+  ],
+  render: (args) => <CameraRender {...args} />,
 }
 
 /** 時間の進む速さと、今のアクションを変えられる story 用 render */
