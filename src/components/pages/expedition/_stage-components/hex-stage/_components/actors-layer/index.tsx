@@ -28,6 +28,8 @@ type ActorsLayerProps = {
   rows: number
   /** actor (box-bot-01) の一辺 px。マスサイズとは独立 */
   size: number
+  /** 時間の進む速さ（1: 等倍、0: 停止） */
+  timeScale: number
 }
 
 /**

@@ -183,6 +183,64 @@ export const Warp: Story = {
   render: (args) => <WarpRender {...args} />,
 }
 
+/** 移動・歩行の時間の進む速さを変えられる story 用 render */
+const TimeScaleRender = (args: Story['args']) => {
+  /** 時間の進む速さ */
+  const [timeScale, setTimeScale] = useState(1)
+  /** 歩行中か（今のアクションが移動か） */
+  const isWalking = useActorsStore(
+    (state) => state.currentActions[PLAYER_ACTOR_ID] === 'move',
+  )
+  /** 今のアクションを変える */
+  const setCurrentAction = useActorsStore((state) => state.setCurrentAction)
+
+  return (
+    <>
+      <label>
+        速さ {timeScale.toFixed(2)} 倍
+        <input
+          max={4}
+          min={0}
+          onChange={(e) => setTimeScale(Number(e.target.value))}
+          step={0.25}
+          type="range"
+          value={timeScale}
+        />
+      </label>
+      <label>
+        <input
+          checked={isWalking}
+          onChange={(e) =>
+            setCurrentAction(
+              PLAYER_ACTOR_ID,
+              e.target.checked ? 'move' : undefined,
+            )
+          }
+          type="checkbox"
+        />
+        歩行
+      </label>
+      <HexStageWithAdjacentMove {...args} timeScale={timeScale} />
+      <ReachLog />
+    </>
+  )
+}
+
+// 停止(0)では移動・足踏みともその位置で止まり、戻すと続きから動く。途中で確かめやすいよう移動を遅くする
+export const TimeScale: Story = {
+  args: { ...DEFAULT_ARGS, enableWalking: true, moveDurationMs: 1200 },
+  decorators: [
+    (Story) => (
+      <ActorsStoreProvider
+        initialActors={{ [PLAYER_ACTOR_ID]: { q: 0, r: 0 } }}
+      >
+        <Story />
+      </ActorsStoreProvider>
+    ),
+  ],
+  render: (args) => <TimeScaleRender {...args} />,
+}
+
 /** hover 中セルの表示文言 */
 const formatHoveredCell = (cell: HexCell | undefined) =>
   cell ? `q=${cell.q}, r=${cell.r}` : 'なし'

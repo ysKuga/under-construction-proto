@@ -103,6 +103,13 @@ type HexStageProps = PropsWithChildren<{
   >['registerVisibilityNode']
   /** 行数 */
   rows: number
+  /**
+   * 画面の移動・歩行の時間の進む速さ（1: 等倍、0: 停止。省略時は 1）
+   *
+   * - 移動の途中で変えても、その位置・姿勢から新しい速さで続く
+   * - 床の傾きの変化には効かない
+   */
+  timeScale?: number
 }>
 
 /**
@@ -170,6 +177,7 @@ export const HexStage = (props: HexStageProps) => {
     ref,
     registerCellVisibilityNode,
     rows,
+    timeScale = 1,
   } = props
 
   const moveActorTo = useActorsStore((state) => state.moveActor)
@@ -259,6 +267,7 @@ export const HexStage = (props: HexStageProps) => {
                 moveDurationMs={moveDurationMs}
                 rows={rows}
                 size={botSize}
+                timeScale={timeScale}
               />
               {children}
             </div>

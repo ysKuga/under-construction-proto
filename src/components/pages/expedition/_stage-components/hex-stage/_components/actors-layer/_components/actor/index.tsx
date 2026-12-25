@@ -20,6 +20,7 @@ import { computeWalkCycleSec } from '../../../../_lib/walk-cycle'
 import { useActorsStore } from '../../../../_stores/actors'
 
 import { useEffectMotionOnMove } from './_hooks/use-effect-motion-on-move'
+import { useEffectPositionTimeScale } from './_hooks/use-effect-position-time-scale'
 
 type ActorProps = {
   /** 描画する actor */
@@ -42,6 +43,8 @@ type ActorProps = {
   rows: number
   /** bot の一辺 px。マスサイズとは独立 */
   size: number
+  /** 時間の進む速さ（1: 等倍、0: 停止） */
+  timeScale: number
 }
 
 /**
@@ -101,6 +104,7 @@ const BASE_SPEED_APPROACH_RATE = 10
  *   描画する（issue #289）
  * - `walking` action の脚振り周期(`cycleSec`)を `moveDurationMs` と連動させる。
  *   上限(`maxWalkCycleSec`)と指数(`WALK_CADENCE_EXPONENT`)の意図は `computeWalkCycleSec` 参照
+ * - 画面の移動（`useEffectPositionTimeScale`）・bot の動きとも `timeScale` に合わせる
  * - 描画位置がセル中心に到達したら `HexStage-cell-reach` を発行する（`useEffectCellReach`）
  * - 位置決め div 内にオーバーレイ追従先(アンカー) DOM を用意し、`registerOverlayAnchor`
  *   で登録する（issue #137）。注入用コンテナは floor の 3D 空間外の `ActorOverlayLayer` が持つ
@@ -118,6 +122,7 @@ export const Actor = memo((props: ActorProps) => {
     moveDurationMs,
     rows,
     size,
+    timeScale,
   } = props
 
   /** bot と共有する EventTarget（呼び出し元は同じ actorId で store から引き、action を dispatch する） */
@@ -163,7 +168,10 @@ export const Actor = memo((props: ActorProps) => {
     rows,
     hexSize,
     moveDurationMs,
+    timeScale,
   )
+
+  useEffectPositionTimeScale(positionRef, timeScale)
 
   /**
    * `left`/`top` の transition 所要時間(ms)
@@ -223,6 +231,7 @@ export const Actor = memo((props: ActorProps) => {
         eventTarget={eventTarget}
         orbit={false}
         style={{ height: size, width: size }}
+        timeScale={timeScale}
       />
       <div
         ref={registerAnchor}
