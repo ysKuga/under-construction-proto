@@ -24,6 +24,9 @@ actor の企図を時間軸上へ並べ、ゲームマスター（GM）が時間
 - 規則: 決断の段階で、選べる行動を制限する（下記「規則」）
 - 時計: time-control の game-clock に従う
   - `timeScale` による加速・減速・ポーズ（`src/prototypes/time-control/time-control-03`）
+  - 演出の再生の速さも `timeScale` に従う。演出の途中で変えても、その場で効く
+    - 画面の移動（CSS transition）: `playbackRate` を変える
+    - bot の動き: 毎フレームの経過時間へ掛ける
 
 ### 決断・企図・結果
 
@@ -176,11 +179,6 @@ A（攻撃 20pt）・B（攻撃 30pt）が敵対している。
 ## 未決
 
 - 同時刻の出来事の順・拮抗時の結果の決め方（戦闘の実装時）
-- 移動を企図へ移す手順
-  - 現状の移動は `HexStage-move-stop`（演出の完了）で終わる
 - 規則の実装（決断の段階での介入・付け外しの仕組み）
 - 戦術の種類と、モブの決断の仕組み
 - 決める機会の通知の範囲（何を見えたとするか）
-- expedition への game-clock の導入範囲
-  - 現状 expedition は未導入（EN スポットの補給は rxjs の `interval` で暫定）
-- `timeScale` の変更を演出の再生速度へ反映する方法
