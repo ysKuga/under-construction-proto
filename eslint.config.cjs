@@ -121,8 +121,21 @@ module.exports = defineConfig([
               from: './src/app',
               target: './src/features',
             },
+            // ページは複数ページで使う機能（src/features）を参照してよい
             {
-              from: ['./src/features', './src/app'],
+              from: './src/features',
+
+              target: [
+                './src/components/*.{ts,tsx}',
+                './src/components/!(pages)/**/*',
+                './src/hooks',
+                './src/lib',
+                './src/types',
+                './src/utils',
+              ],
+            },
+            {
+              from: './src/app',
 
               target: [
                 './src/components',

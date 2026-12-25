@@ -5,6 +5,8 @@
 - 特定のページでのみ使う → `src/components/pages/<ページ>/` 配下
 - 汎用の hook・utility（機能の単位を持たない） → `src/hooks/`・`src/utils/`
 - 前例: `term-registry`
+- `src/components/` 配下で `src/features/` を import してよいのは `pages/` のみ
+  - 他の配下と `src/hooks/`・`src/lib/`・`src/types/`・`src/utils/` からは禁止（ESLint の `import/no-restricted-paths`）
 
 ## 構成
 
