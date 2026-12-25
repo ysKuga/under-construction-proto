@@ -3,6 +3,11 @@
 - [ ] PR を積んで導入する
   1. EN 切れ・復帰を企図にする（停止待ち・偶奇管理・300ms のタイマーを除く）
      - 0.25 倍で、演出の始まりに腕の角度が飛ぶのも直す（待ちの 300ms が実時間のため）
+     1. EN 切れ・復帰の企図と結果の処理を作る
+        - [_pr/pr-474-action-timeline-energy-out-intent/design.md](_pr/pr-474-action-timeline-energy-out-intent/design.md)
+     2. Actor が今のアクション `energy-out` を予防姿勢へ反映する
+     3. expedition へ適用する（停止・EN の増減で企図を足す）
+     4. 使わなくなった停止待ち・登録・タイマーを削除する
   2. #434 の救助パネルを GM の段階の購読へ替える（#434 のブランチを 1 の後へ付け替える）
   - (decision-records.md 2026-12-24・2026-12-25)
 - [ ] 決断の段階で作用する規則の仕組みを作る

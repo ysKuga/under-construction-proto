@@ -100,3 +100,7 @@
   - [_closed/pr-472-action-timeline-hex-stage-time-scale/design.md](_closed/pr-472-action-timeline-hex-stage-time-scale/design.md)
   - [_closed/pr-473-action-timeline-stage-time-scale/design.md](_closed/pr-473-action-timeline-stage-time-scale/design.md)
   - 状態表示の bot の歩行の周期（1 秒固定）は、ステージの bot と揃えない
+- 2026-12-25（EN 切れ・復帰の企図の挙動）: 演出の時間も企図として確保する
+  - 復帰の演出中（500ms）は、移動のクリックを受け付けない
+  - 経路の途中で EN が尽きて次のマスへ進めずに止まった時、演出までの待ちが 300ms から約 600ms に延びるのを許容する
+    - 進めなかった移動の企図が 1 マス分続き、その後にタメが始まるため
