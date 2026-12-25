@@ -169,3 +169,13 @@
   - [_closed/pr-481-expedition-debug-camera-controls/design.md](_closed/pr-481-expedition-debug-camera-controls/design.md)
 - 2026-12-25（救助パネルの時機）: EN 切れの救助の選択肢を、EN 切れ演出の開始と同時に出す形にした（PR #434）
   - [_closed/pr-434-expedition-rescue-timing/design.md](_closed/pr-434-expedition-rescue-timing/design.md)
+- 2026-12-26（bot のマスのクリック）: bot のいるマスのクリックで選択肢パネルを開閉する
+  - event: 通知型の `Expedition-current-cell-click` を足す
+    - 発行: `useCellClickEventListener` の `current` の分岐
+    - 購読: パネル側。`ChoicePanelHandle.toggle` を呼ぶ
+    - 不採用: 命令型の名前（2026-10-23 選択肢パネルの event 設計 と同じ理由）
+  - 対象: bot のいるマスのみ。bot の上半身に重なる奥のマスは、そのマスのクリックのまま
+  - ピン留め中: 閉じて、ピン留めも外す（× と同じ）
+  - 中継点の選択中: 対象外（中継点のクリックとして扱う）
+  - 経路の提示中: パネルのみ開閉し、経路は残す
+  - カーソル: 現在マスも `pointer` にし、`isCellSelectable` を削除する
