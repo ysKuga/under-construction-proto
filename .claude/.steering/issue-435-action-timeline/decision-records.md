@@ -111,3 +111,8 @@
   - [_closed/pr-477-action-timeline-remove-energy-out-wait/design.md](_closed/pr-477-action-timeline-remove-energy-out-wait/design.md)
 - 2026-12-25（復帰の演出中の「実行」）: 復帰の演出中は、離れたマスへの経路の「実行」も受け付けない
   - 隣のマスのクリックは無視されるのに、「実行」は復帰の直後に歩き出し、扱いが揃っていなかったため
+- 2026-12-25（EN 切れ・復帰の残り）: 購読元が無くなった `Energy-recovered` を削除し、player の企図の進行中は経路の「実行」を開始しない形にした（PR #478・#479）
+  - [_closed/pr-478-action-timeline-remove-energy-recovered/design.md](_closed/pr-478-action-timeline-remove-energy-recovered/design.md)
+  - [_closed/pr-479-action-timeline-reject-path-on-busy/design.md](_closed/pr-479-action-timeline-reject-path-on-busy/design.md)
+- 2026-12-25（#434 の救助パネル）: 救助の選択肢を、EN の残量でなく今のアクションが `energy-out` の間だけ登録する
+  - #434 のブランチへ #479 のブランチを merge で取り込み、ベースを替える（force push を避けるため）
