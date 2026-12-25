@@ -7,9 +7,10 @@ import { HexCell } from '../../_lib/hex'
 /**
  * actor が今行っているアクションの種類
  *
+ * - `energy-out`: EN 切れの予防姿勢。EN が戻って復帰するまで続く
  * - `move`: セル間の移動。経路に沿った移動では、途中のマスでも途切れない
  */
-export type ActorActionKind = 'move'
+export type ActorActionKind = 'energy-out' | 'move'
 
 /**
  * actor の直近の移動種別
