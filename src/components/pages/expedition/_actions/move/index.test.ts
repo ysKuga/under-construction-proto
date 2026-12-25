@@ -10,7 +10,7 @@ import {
 import { createEnergyStore } from '../../_stores/energy/store'
 import { createGamePhaseStore } from '../../_stores/game-phase/store'
 
-import { MoveSituation, OnEntered, OnPathEnded } from './types'
+import { MoveSituation, OnEntered, OnPathEnded, OnStopped } from './types'
 
 import { createMoveIntent, createMoveResolver, createPathMoveIntents } from '.'
 
@@ -35,13 +35,14 @@ const setup = () => {
   const timeline = createTimelineStore()
   const onEntered = vi.fn<OnEntered>()
   const onPathEnded = vi.fn<OnPathEnded>()
+  const onStopped = vi.fn<OnStopped>()
 
   clock.subscribe(({ now }) => timeline.getState().advance(now))
   timeline
     .getState()
     .registerResolver(
       'move',
-      createMoveResolver(situation, onEntered, onPathEnded),
+      createMoveResolver(situation, onEntered, onPathEnded, onStopped),
     )
 
   /** (q, r) への移動の企図を現在時刻から足す */
@@ -79,6 +80,7 @@ const setup = () => {
     move,
     onEntered,
     onPathEnded,
+    onStopped,
     situation,
     timeline,
   }
@@ -204,20 +206,22 @@ describe('経路に沿った移動', () => {
   })
 })
 
-describe('今のアクション', () => {
-  it('1 マスの移動の間だけ move になる', () => {
-    const { clock, getAction, move } = setup()
+describe('今のアクションと停止', () => {
+  it('1 マスの移動の間だけ move になり、終わりに停止を伝える', () => {
+    const { clock, getAction, move, onStopped } = setup()
 
     move(1, 0)
     clock.getState().advance(MOVE_MS - 1)
     expect(getAction()).toBe('move')
+    expect(onStopped).not.toHaveBeenCalled()
 
     clock.getState().advance(1)
     expect(getAction()).toBeUndefined()
+    expect(onStopped).toHaveBeenCalledExactlyOnceWith(ACTOR_ID)
   })
 
-  it('経路の途中のマスで途切れず、最後のマスで消える', () => {
-    const { clock, followPath, getAction, situation } = setup()
+  it('経路の途中のマスで途切れず、最後のマスで消えて停止を伝える', () => {
+    const { clock, followPath, getAction, onStopped, situation } = setup()
     /** 変化した順の今のアクション */
     const changes: (string | undefined)[] = []
 
@@ -235,13 +239,15 @@ describe('今のアクション', () => {
 
     clock.getState().advance(MOVE_MS)
     expect(getAction()).toBe('move')
+    expect(onStopped).not.toHaveBeenCalled()
 
     clock.getState().advance(MOVE_MS)
     expect(changes).toEqual(['move', undefined])
+    expect(onStopped).toHaveBeenCalledTimes(1)
   })
 
-  it('経路の途中で止まったら、その時点で消える', () => {
-    const { clock, followPath, getAction } = setup()
+  it('経路の途中で止まったら、その時点で消え、経路の終了より先に停止を伝える', () => {
+    const { clock, followPath, getAction, onPathEnded, onStopped } = setup()
 
     followPath([
       { q: 1, r: 0 },
@@ -250,5 +256,7 @@ describe('今のアクション', () => {
     clock.getState().advance(MOVE_MS)
 
     expect(getAction()).toBeUndefined()
+    expect(onStopped).toHaveBeenCalledTimes(1)
+    expect(onStopped).toHaveBeenCalledBefore(onPathEnded)
   })
 })
