@@ -2,61 +2,107 @@ import { RefObject, useEffect } from 'react'
 
 import { PLAYER_ACTOR_ID } from '../constants'
 
+import { CameraSettings, computeFitScale } from '../_lib/camera-fit'
 import { useActorsStoreApi } from '../_stores/actors'
 
 /**
- * 表示領域の中心へ player bot を合わせるよう、scene を毎フレーム平行移動する（カメラの追従）
+ * 表示領域の中心へ player bot（または盤面全体）を合わせるよう、scene を毎フレーム平行移動・拡縮する（カメラの追従）
  *
- * - player のアンカー(bot の位置決め div)の `getBoundingClientRect` を実測し、表示領域の中心との差を
+ * - 映す対象の `getBoundingClientRect` を実測し、表示領域の中心との差を
  *   scene の `transform` へ直書きする。セル間移動(CSS transition)・床の tilt 変更のどちらにも実測で追従する
- * - 盤面の端でも止めず、常に bot を中心へ置く（吹き出しを表示領域の外へ出さないため）
- * - 差が 0.5px 未満なら書込みをスキップする
+ * - bot を映す時は盤面の端でも止めず、常に bot を中心へ置く（吹き出しを表示領域の外へ出さないため）
+ * - 盤面全体を映す時は、収まる縮尺を床の実測から求める。奥のマスの bot の頭が切れないよう、床の上へ bot の半分の余白を足す
+ * - 拡縮は perspective を持つ scene ごと掛けるため、遠近の見え方は変わらない
+ * - 差が 0.5px 未満・縮尺の差が 0.001 未満なら書込みをスキップする
  *
  * @param viewportRef 表示領域の要素の ref
- * @param sceneRef 平行移動させる scene の要素の ref
+ * @param sceneRef 平行移動・拡縮させる scene の要素の ref
+ * @param floorRef 床の要素の ref
+ * @param cameraSettingsRef カメラの設定の ref
+ * @param botSize bot の一辺 px（等倍）
  */
 export const useEffectFollowCamera = (
   viewportRef: RefObject<HTMLDivElement | null>,
   sceneRef: RefObject<HTMLDivElement | null>,
+  floorRef: RefObject<HTMLDivElement | null>,
+  cameraSettingsRef: RefObject<CameraSettings>,
+  botSize: number,
 ) => {
   const actorsStoreApi = useActorsStoreApi()
 
   useEffect(() => {
-    // rAF ループで player の位置を実測し、scene の transform へ反映する
+    // rAF ループで映す対象の位置を実測し、scene の transform へ反映する
     /** scene へ適用中の平行移動量 X (px) */
     let offsetX = 0
     /** scene へ適用中の平行移動量 Y (px) */
     let offsetY = 0
+    /** scene へ適用中の縮尺 */
+    let appliedScale = 1
     /** rAF の ID */
     let handle = 0
 
     const tick = () => {
       const viewport = viewportRef.current
       const scene = sceneRef.current
+      const floor = floorRef.current
       const anchor = actorsStoreApi.getState().overlayAnchors[PLAYER_ACTOR_ID]
 
-      if (viewport && scene && anchor) {
+      if (viewport && scene && floor && anchor) {
+        const { fitsFloor, scale } = cameraSettingsRef.current
         const viewportRect = viewport.getBoundingClientRect()
-        const anchorRect = anchor.getBoundingClientRect()
-        /** bot の中心から表示領域の中心までの差 X (px) */
+        /** 床の上に足す、bot の頭の余白（等倍、px） */
+        const headroom = botSize / 2
+
+        /** 適用中の平行移動量・縮尺を scene の transform へ書き込む */
+        const writeTransform = () => {
+          scene.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${appliedScale})`
+        }
+
+        /** 盤面全体が収まる縮尺を、床の実測から求める */
+        const measureFitScale = () => {
+          const floorRect = floor.getBoundingClientRect()
+
+          return computeFitScale(viewportRect, {
+            height: floorRect.height / appliedScale + headroom,
+            width: floorRect.width / appliedScale,
+          })
+        }
+
+        /** 適用する縮尺 */
+        const nextScale = fitsFloor ? measureFitScale() : scale
+
+        /** 縮尺の差が、書込みのしきい値以上か */
+        const isScaleChanged = Math.abs(nextScale - appliedScale) >= 0.001
+
+        // 縮尺が変わった: 中心を測る前に反映する（後から反映すると 1 フレームずれて見えるため）
+        if (isScaleChanged) {
+          appliedScale = nextScale
+          writeTransform()
+        }
+
+        /** 映す対象（盤面全体なら床、それ以外は bot）の画面上の矩形 */
+        const targetRect = (fitsFloor ? floor : anchor).getBoundingClientRect()
+        /** 映す対象の上へ足す余白 (px) */
+        const topSpace = fitsFloor ? headroom * appliedScale : 0
+        /** 映す対象の中心から表示領域の中心までの差 X (px) */
         const dx =
           viewportRect.left +
           viewportRect.width / 2 -
-          (anchorRect.left + anchorRect.width / 2)
-        /** bot の中心から表示領域の中心までの差 Y (px) */
+          (targetRect.left + targetRect.width / 2)
+        /** 映す対象の中心から表示領域の中心までの差 Y (px) */
         const dy =
           viewportRect.top +
           viewportRect.height / 2 -
-          (anchorRect.top + anchorRect.height / 2)
+          (targetRect.top + (targetRect.height - topSpace) / 2)
 
-        /** 表示領域の中心と bot の中心の差が、書込みのしきい値以上か */
+        /** 表示領域の中心と映す対象の中心の差が、書込みのしきい値以上か */
         const isOffCenter = Math.abs(dx) >= 0.5 || Math.abs(dy) >= 0.5
 
         // 中心からずれている: scene の transform を更新する
         if (isOffCenter) {
           offsetX += dx
           offsetY += dy
-          scene.style.transform = `translate(${offsetX}px, ${offsetY}px)`
+          writeTransform()
         }
       }
 
@@ -66,5 +112,12 @@ export const useEffectFollowCamera = (
     handle = requestAnimationFrame(tick)
 
     return () => cancelAnimationFrame(handle)
-  }, [actorsStoreApi, sceneRef, viewportRef])
+  }, [
+    actorsStoreApi,
+    botSize,
+    cameraSettingsRef,
+    floorRef,
+    sceneRef,
+    viewportRef,
+  ])
 }

@@ -19,5 +19,15 @@ export const MOTION_DEFAULTS = {
   moveDurationMs: 300,
 } as const
 
+/** カメラの縮尺（1: 等倍）の既定値と範囲 */
+export const CAMERA_SCALE = {
+  /** 既定値 */
+  default: 1,
+  /** 上限 */
+  max: 2,
+  /** 下限 */
+  min: 0.5,
+} as const
+
 /** 操作対象 actor の id (単一 actor) */
 export const PLAYER_ACTOR_ID = 'player'
