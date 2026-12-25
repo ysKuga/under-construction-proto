@@ -10,6 +10,8 @@
      3. expedition へ適用する（停止・EN の増減で企図を足す）
         - [_pr/pr-476-action-timeline-run-energy-actions/design.md](_pr/pr-476-action-timeline-run-energy-actions/design.md)
      4. 使わなくなった停止待ち・登録・タイマーを削除する
+        - [_pr/pr-477-action-timeline-remove-energy-out-wait/design.md](_pr/pr-477-action-timeline-remove-energy-out-wait/design.md)
+     5. 購読元が無くなった `Energy-recovered` を削除し、構想文書の EN 切れの例を実装に合わせる
   2. #434 の救助パネルを GM の段階の購読へ替える（#434 のブランチを 1 の後へ付け替える）
   - (decision-records.md 2026-12-24・2026-12-25)
 - [ ] 決断の段階で作用する規則の仕組みを作る
