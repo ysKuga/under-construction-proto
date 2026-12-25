@@ -67,3 +67,8 @@
 - 2026-12-25（隣のマスのクリック）: クリックで移動の企図を足し、GM が確定させた結果で位置を更新する形にした（PR #456）
   - 画面の到着の直前（GM の企図の終了後）のクリックは受け付ける
   - [_closed/pr-456-action-timeline-expedition-move-outcome/design.md](_closed/pr-456-action-timeline-expedition-move-outcome/design.md)
+- 2026-12-25（経路の実行の挙動）: 自動移動は GM の企図の並びで進める
+  - 自動移動の終了（目標の表示を消す・操作を戻す）は、GM の最後の企図の終了とする（画面の到着より約 100ms 早い）
+  - `HexStage-move-stop` は画面の到着のまま
+  - 時計（`timeScale`）に従う。画面の移動の速さは変えない
+  - 自動移動中に移動時間の調整を変えても、実行中の経路へは反映しない
