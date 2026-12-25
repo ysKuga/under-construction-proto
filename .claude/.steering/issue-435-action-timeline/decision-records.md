@@ -52,3 +52,5 @@
   - 2026-12-24 の「規則」（進入の判定・store の更新）は「結果の処理」へ改める
 - 2026-12-25（規則の付け外し）: 規則は付け外しを容易にする
   - 特殊な状況・actor の属性や性質によって変わるため
+- 2026-12-25（GM）: 企図の実行に対する結果を、発生する時点で確定させる GM を作った（PR #454）
+  - [_closed/pr-454-action-timeline-game-master/design.md](_closed/pr-454-action-timeline-game-master/design.md)
