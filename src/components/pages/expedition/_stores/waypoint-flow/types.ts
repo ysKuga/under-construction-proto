@@ -5,7 +5,7 @@ import { HexCell } from '@/components/pages/expedition/_stage-components/hex-sta
 /**
  * 中継点フローの状態（issue #137 backlog「中継点の設定」）
  *
- * - `idle`: 通常状態。セルクリックは `useHexMove` 経由の隣接移動/経路探索
+ * - `idle`: 通常状態。セルクリックは隣接移動の企図/経路探索
  * - `proposing`: 直接移動できないセルのクリックで経路が求まった直後。選択肢パネルに
  *   実行・中継点・キャンセルを並べる
  * - `selecting`: 選択肢パネルの「中継点」で移行。`HexStage` を非対話化し
