@@ -163,3 +163,5 @@
   - [_closed/pr-429-expedition-debug-escape/design.md](_closed/pr-429-expedition-debug-escape/design.md)
 - 2026-12-19（デバッグ要素のピン留め）: デバッグ要素のピン留めを足した（PR #431）。「デバッグ要素を 375px で画面に収める」を完了にした
   - [_closed/pr-431-expedition-debug-pin/design.md](_closed/pr-431-expedition-debug-pin/design.md)
+- 2026-12-25（盤面全体の表示・縮尺）: `HexStage` のカメラに縮尺と盤面全体の表示を足した（PR #480）
+  - [_closed/pr-480-expedition-stage-camera-scale/design.md](_closed/pr-480-expedition-stage-camera-scale/design.md)
