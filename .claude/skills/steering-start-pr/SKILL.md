@@ -71,10 +71,12 @@ gh pr create --draft --base <main or 依存先ブランチ> --assignee @me --tit
       - issue #435 で末尾へ足し、昇順になった
 
 ```bash
-gh issue view <issue番号> --json body -q .body > <scratchpad>/<issue番号>.md
-# PR の一覧の先頭へ `- #<PR番号>` を足す（一覧が無ければ `## PR` の見出しごと末尾へ追記）
-gh issue edit <issue番号> --body-file <scratchpad>/<issue番号>.md
+python3 -I -B .claude/scripts/add-pr-to-issue.py <issue番号> <PR番号>
 ```
+
+- 既に載っている PR は足さない
+- 手で本文を書き換えない
+  - 理由: PR #456 の追記で、既に載っていた #455 の行を重複させた
 
 ### 4. steering を作成する
 
