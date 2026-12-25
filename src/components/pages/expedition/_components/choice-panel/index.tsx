@@ -19,6 +19,7 @@ import { ChoicePanelHandle, ChoicePanelProps } from './index.types'
  * - 右上の × でパネルのみ閉じる（ピン留めも外す）
  * - 右上のピン留めボタンで、外側のクリック・Esc で閉じないようにする（設定ポップオーバーと同じ）
  * - 操作の拒否を知らせるために揺らす（`ChoicePanelHandle.shake`）
+ * - パネルの外の要素のクリックで開閉する（`ChoicePanelHandle.toggle`）
  */
 export const ChoicePanel = forwardRef(
   (props: ChoicePanelProps, ref: ForwardedRef<ChoicePanelHandle>) => {

@@ -20,6 +20,12 @@ export type Choice = {
 export type ChoicePanelHandle = {
   /** パネルを左右に小刻みに揺らす（操作の拒否を知らせる） */
   shake: () => void
+  /**
+   * パネルの開閉を切り替える。閉じるとピン留めも外す
+   *
+   * - パネルの外のクリック・キー操作の処理中に呼ぶ（操作を始めた時点の開閉で切り替えるため）
+   */
+  toggle: () => void
 }
 
 export type ChoicePanelProps = {
@@ -44,6 +50,6 @@ export type UseChoicePanelReturn = {
   pinned: boolean
   /** パネル（ポップオーバー）の要素 */
   popoverRef: RefObject<HTMLDivElement | null>
-  /** 呼び出しボタンのクリック時。開閉を切り替える */
+  /** 開閉を切り替える（呼び出した時点の開閉を反転する） */
   toggle: () => void
 }

@@ -80,6 +80,26 @@ export const Shake: Story = {
   },
 }
 
+/** パネルの外のボタンで開閉（`ChoicePanelHandle.toggle`）する。開いている時に押すと閉じたままになる */
+export const Toggle: Story = {
+  render: () => {
+    /** パネルの imperative API */
+    const choicePanelRef = useRef<ChoicePanelHandle>(null)
+
+    return (
+      <div className="flex flex-col items-start gap-4">
+        <button onClick={() => choicePanelRef.current?.toggle()} type="button">
+          開閉
+        </button>
+        <StoryComponent
+          choices={[{ id: 'execute', label: '実行', onSelect: noop }]}
+          ref={choicePanelRef}
+        />
+      </div>
+    )
+  },
+}
+
 /** ボタンで選択肢の有無を切り替え、現れたら開き・無くなったら閉じることを確認する */
 export const Interactive: Story = {
   render: () => {
