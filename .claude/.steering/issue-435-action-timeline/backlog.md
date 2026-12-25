@@ -8,6 +8,7 @@
      2. Actor が今のアクション `energy-out` を予防姿勢へ反映する
         - [_pr/pr-475-action-timeline-energy-out-posture/design.md](_pr/pr-475-action-timeline-energy-out-posture/design.md)
      3. expedition へ適用する（停止・EN の増減で企図を足す）
+        - [_pr/pr-476-action-timeline-run-energy-actions/design.md](_pr/pr-476-action-timeline-run-energy-actions/design.md)
      4. 使わなくなった停止待ち・登録・タイマーを削除する
   2. #434 の救助パネルを GM の段階の購読へ替える（#434 のブランチを 1 の後へ付け替える）
   - (decision-records.md 2026-12-24・2026-12-25)
