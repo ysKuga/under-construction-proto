@@ -70,8 +70,8 @@ export const useHandleCellChange = (): HandleCellChange => {
       const { consumePerMove } = energySettingsStoreApi.getState()
 
       // 消費は energy store 側の consume-listener が実処理・閾値判定・Energy-depleted
-      // 発行を担う（proto-01 の `use-find-path-tick` と同じ経路）。EN 切れ演出の発火は
-      // `useOutOfEnergyEventListener` 側が担うため、ここでは dispatch するだけでよい
+      // 発行を担う（proto-01 の `use-find-path-tick` と同じ経路）。EN 切れ演出は
+      // `runEnergyActions` が EN の変化を見て始めるため、ここでは dispatch するだけでよい
       if (consumePerMove > 0) {
         void energyDispatch['Energy-consume']({
           actorId: PLAYER_ACTOR_ID,

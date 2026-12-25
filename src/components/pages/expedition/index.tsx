@@ -41,13 +41,8 @@ import { ExpeditionProps } from './index.types'
  *   0 以下/より大きくなった判定・`Energy-depleted`/`Energy-recovered` 発行は energy
  *   store 側の consume/charge-listener が担う。proto-01 の `use-find-path-tick`
  *   と同じ経路）
- * - EN 切れ演出（予防姿勢、issue #181、proto-01 の `energyOutAction` 相当）:
- *   actors store が actor ごとに持つ bot と共有する EventTarget（`eventTargets`）を
- *   player の actorId で引き、stage content で `useBoxBotActionDispatcher`
- *   から `energyOut` dispatcher を得る。`useRegisterEnergyOut`（`_stores/energy`、
- *   proto-01 と共通化）へ登録するだけでよく、トグル発火・復帰は
- *   `useOutOfEnergyEventListener`（scope 全体で 1 回だけ）が
- *   `Energy-depleted`/`Energy-recovered` 購読で一元的に担う
+ * - EN 切れ演出（予防姿勢、issue #181）: EN・bot の今のアクションの変化を見て、EN 切れ・復帰の企図を
+ *   GM へ足す（`_actions/energy-out`、issue #435）。`Actor` は今のアクションを予防姿勢へ反映するのみ
  * - マスの情報表示（issue #137、PR #313）: `GeoLayer` が発行する `HexStage-cell-hover`
  *   を `CellInfoPanel`（ステージ・bot の状態表示の下）が購読し、hover 中マスの内包要素を一覧表示する。
  *   `ObstacleLayer` 等は `pointerEvents: none` の非対話オーバーレイのため、hover は

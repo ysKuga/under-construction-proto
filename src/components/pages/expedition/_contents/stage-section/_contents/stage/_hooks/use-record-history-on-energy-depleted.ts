@@ -7,7 +7,7 @@ import { useMoveHistoryStoreApi } from '../../../../../_stores/move-history'
  * player の EN 切れを手数の履歴へ記録する
  *
  * - 移動による消費・デバッグ操作のどちらの EN 切れも `Energy-depleted` を購読して拾う。\
- *   EN 切れ演出等と同じイベントのため、`allowMultiple` で購読する
+ *   目標設定のキャンセルと同じイベントのため、`allowMultiple` で購読する
  */
 export const useRecordHistoryOnEnergyDepleted = (): void => {
   const moveHistoryStoreApi = useMoveHistoryStoreApi()
