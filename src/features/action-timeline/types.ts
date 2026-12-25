@@ -65,7 +65,7 @@ export type Intent = {
   /**
    * アクションの中身（省略可）
    *
-   * - `kind` で種類を表す。中身は種類ごとに決め、規則が `kind` で見分けて読む
+   * - `kind` で種類を表す。中身は種類ごとに決め、結果の処理（`OutcomeResolver`）が `kind` で見分けて読む
    */
   action?: IntentAction
   /** 企図する actor */
@@ -90,6 +90,63 @@ export type IntentAction = {
 }
 
 /**
+ * 企図の実行に対する結果
+ *
+ * - 進入の拒否・衝突等も、企図を拒まずに結果で表す
+ */
+export type IntentOutcome = {
+  /** 結果の中身 */
+  [key: string]: unknown
+  /** actor の望んだ結果か */
+  isSuccess: boolean
+  /** 種類（`entered`・`blocked` 等） */
+  kind: string
+}
+
+/** 企図の実行に対する結果の処理（アクションの種類ごとに登録する） */
+export type OutcomeResolver = {
+  /**
+   * 結果を store（actor の位置等）へ反映する（省略可）
+   *
+   * - 結果の記録の直後、次の出来事へ進む前に呼ぶ
+   *
+   * @param intent 結果の出た企図
+   * @param outcome 結果
+   */
+  apply?: (intent: Intent, outcome: IntentOutcome) => void
+  /**
+   * 実行の開始から結果が発生するまでの時間を返す（省略可）
+   *
+   * - 実行の開始時に呼ぶ。壁に接していれば短く、離れていれば接触までの時間になる
+   * - 省略時は企図の実行の段階の所要時間
+   *
+   * @param intent 実行を始める企図
+   */
+  getDelay?: (intent: Intent) => number
+  /**
+   * 結果を決める
+   *
+   * - 結果の発生する時点で呼ぶ。実行中に変わった状況も反映される
+   *
+   * @param intent 実行した企図
+   */
+  resolve: (intent: Intent) => IntentOutcome
+}
+
+/** 結果の処理の一覧（キーはアクションの種類） */
+export type OutcomeResolvers = Partial<Record<string, OutcomeResolver>>
+
+/** `stepTimeline` の戻り値 */
+export type StepTimelineResult = {
+  /** 始めた・終えた段階の記録 */
+  entry: TimelineLogEntry
+  /** 出来事の起きた企図 */
+  intent: Intent
+  /** 進めた後の状態 */
+  state: TimelineState
+}
+
+/**
  * 段階の開始・終了の記録 1 件
  *
  * - 最初の段階の開始は企図の開始、最後の段階の終了は企図の完了を表す
@@ -101,6 +158,8 @@ export type TimelineLogEntry = {
   edge: 'end' | 'start'
   /** 企図の識別子 */
   intentId: Intent['id']
+  /** 実行に対する結果（結果の処理がある企図の、実行の段階の終了のみ） */
+  outcome?: IntentOutcome
   /** 段階 */
   phase: ActionPhase
 }
@@ -144,6 +203,19 @@ export type TimelineStoreState = {
   advance: (until: number) => void
   /** 始めた・終えた段階の記録（時刻順、追記のみ） */
   log: TimelineLogEntry[]
+  /**
+   * アクションの種類に対する結果の処理を登録する
+   *
+   * - 同じ種類へ登録すると差し替わる
+   *
+   * @param kind アクションの種類
+   * @param resolver 結果の処理
+   * @returns 登録を外す関数
+   */
+  registerResolver: (
+    kind: IntentAction['kind'],
+    resolver: OutcomeResolver,
+  ) => () => void
   /** タイムライン */
   timeline: TimelineState
 }
