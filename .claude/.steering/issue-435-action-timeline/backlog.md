@@ -6,6 +6,7 @@
      1. EN 切れ・復帰の企図と結果の処理を作る
         - [_pr/pr-474-action-timeline-energy-out-intent/design.md](_pr/pr-474-action-timeline-energy-out-intent/design.md)
      2. Actor が今のアクション `energy-out` を予防姿勢へ反映する
+        - [_pr/pr-475-action-timeline-energy-out-posture/design.md](_pr/pr-475-action-timeline-energy-out-posture/design.md)
      3. expedition へ適用する（停止・EN の増減で企図を足す）
      4. 使わなくなった停止待ち・登録・タイマーを削除する
   2. #434 の救助パネルを GM の段階の購読へ替える（#434 のブランチを 1 の後へ付け替える）
