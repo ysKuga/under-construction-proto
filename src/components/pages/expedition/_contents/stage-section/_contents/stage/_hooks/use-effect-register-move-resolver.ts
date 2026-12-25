@@ -10,7 +10,7 @@ import { HandleCellChange, HandleFollowPathEnd } from '../index.types'
 /**
  * 移動の企図に対する結果の処理を GM へ登録する
  *
- * - 進入した後は、`HexStage` の移動と同じ順で `HexStage-move-start` の発行・`handleCellChange` を行う
+ * - 進入した後は、`HexStage-move-start` の発行 → `handleCellChange` の順に行う
  * - 経路に沿った自動移動が終わったら `handleFollowPathEnd` を行う
  *   - 途中で止まった場合は `HexStage-move-stop` も発行する\
  *     （画面の到着が先なら、次の移動が控えているとみなされ `HexStage` が発行しないため）
