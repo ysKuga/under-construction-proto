@@ -72,7 +72,7 @@ store・context の購読有無、実装かどうかでは分けない。
 - `_stores`/`_lib`/`_hooks`/`_events`/`_contexts` はいずれの層からも参照可
 - `_choices` は `index.providers.tsx` からのみ参照する（`ExpeditionEventListeners` と同じ扱い）
   - 選択肢パネル（`_contents` 配下）は `_choices` を参照しない。store の購読と選択の event の発行のみ
-  - `_choices` は `_stores`・`_lib`・`_hooks`・`_events`・`_contexts`・`_stage-components` の context を参照する
+  - `_choices` は `_actions`・`_stores`・`_lib`・`_hooks`・`_events`・`_contexts`・`_stage-components` の context を参照する
 - `_actions` は React に依存しない。`_stores`・`_lib`・`_contexts` の型と、`_stage-components` の `_lib`・store の型のみ参照する
 - store が layer の型を参照しないよう、store が扱う型は store の `types.ts` へ置く（`MoveTargetDisplayMode` の例）
 

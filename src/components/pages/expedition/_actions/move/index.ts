@@ -7,7 +7,7 @@ import { Actor } from '@/types/theater/actor'
 
 import { canEnterForPath } from '../../_lib/can-enter-for-path'
 
-import { MoveAction, MoveSituation, OnEntered } from './types'
+import { MoveAction, MoveSituation, OnEntered, OnPathEnded } from './types'
 
 /**
  * 1 マスの移動の企図を作る
@@ -34,6 +34,31 @@ export const createMoveIntent = (
     { duration: moveDurationMs, phase: 'outcome' },
   ],
 })
+
+/**
+ * 経路に沿った移動の企図の並びを作る
+ *
+ * - 順に足すと、前のマスの企図の終了で次のマスの企図が始まる
+ *
+ * @param id 経路の識別子（各マスの企図の識別子の接頭辞にする）
+ * @param actorId 移動する actor
+ * @param path 通るセル（今の位置を含まない、隣接セルの連なり）
+ * @param moveDurationMs 1 マスの移動時間（ms）
+ */
+export const createPathMoveIntents = (
+  id: string,
+  actorId: Actor['id'],
+  path: HexCell[],
+  moveDurationMs: number,
+): Intent[] =>
+  path.map((cell, index) => ({
+    ...createMoveIntent(`${id}-${index + 1}`, actorId, cell, moveDurationMs),
+    action: {
+      cell,
+      isPathEnd: index === path.length - 1,
+      kind: 'move',
+    } satisfies MoveAction,
+  }))
 
 /**
  * actor が今の位置から cell へ進入できるか
@@ -66,22 +91,38 @@ export const canEnterByMove = (
  *
  * - 結果: 進入できれば `entered`、できなければ `blocked`（元のセルに留まる）
  * - 進入できた場合、位置を更新してから `onEntered` を呼ぶ
+ * - 経路の途中で進入できなかった時と、経路の最後の移動が完了した時に `onPathEnded` を呼ぶ
  *
  * @param situation 判定で読み、位置を更新する状況
  * @param onEntered 進入した後の処理
+ * @param onPathEnded 経路に沿った移動が終わった時の処理（省略可）
  */
 export const createMoveResolver = (
   situation: MoveSituation,
   onEntered: OnEntered,
+  onPathEnded?: OnPathEnded,
 ): OutcomeResolver => ({
   apply: ({ action, actorId }, { isSuccess }) => {
+    const { cell, isPathEnd } = action as MoveAction
+    /** 経路の途中で止まったか */
+    const isPathBlocked = !isSuccess && isPathEnd !== undefined
+
+    // 経路の途中で止まった: 経路の終了を伝える
+    if (isPathBlocked) onPathEnded?.(actorId, cell)
+
     // 進入を拒否された: 元のセルに留まる
     if (!isSuccess) return
 
-    const { cell } = action as MoveAction
-
     situation.actorsStore.getState().moveActor(actorId, cell)
     onEntered(actorId, cell)
+  },
+  complete: ({ action, actorId }, outcome) => {
+    /** 経路の最後のマスへの移動を終えたか */
+    const isPathCompleted =
+      outcome?.isSuccess === true && (action as MoveAction).isPathEnd === true
+
+    // 経路の最後のマスへの移動を終えた: 経路の終了を伝える
+    if (isPathCompleted) onPathEnded?.(actorId)
   },
   resolve: ({ action, actorId }) =>
     canEnterByMove(situation, actorId, (action as MoveAction).cell)
