@@ -5,6 +5,7 @@
      1. box-bot の動きの進む速さを `timeScale` で変えられるようにする
         - [_pr/pr-471-action-timeline-box-bot-time-scale/design.md](_pr/pr-471-action-timeline-box-bot-time-scale/design.md)
      2. HexStage の画面の移動・到達の判定・bot の動きを `timeScale` に合わせる
+        - [_pr/pr-472-action-timeline-hex-stage-time-scale/design.md](_pr/pr-472-action-timeline-hex-stage-time-scale/design.md)
      3. expedition の時計の `timeScale` を HexStage へ渡す
      - 停止: 移動・足踏みともその位置で止まる
      - 減速・加速: 移動・歩行とも同じ割合で変わる
