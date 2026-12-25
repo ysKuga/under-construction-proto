@@ -10,6 +10,8 @@ import { GamePhaseStore } from '../../_stores/game-phase/types'
 export type MoveAction = {
   /** 移動先のセル */
   cell: HexCell
+  /** 経路の最後のマスか（経路の一部でない移動では省略） */
+  isPathEnd?: boolean
   /** アクションの種類 */
   kind: 'move'
 }
@@ -28,3 +30,10 @@ export type MoveSituation = {
 
 /** 進入した後の処理（EN の消費・アイテムの携行等） */
 export type OnEntered = (actorId: Actor['id'], cell: HexCell) => void
+
+/**
+ * 経路に沿った移動が終わった時の処理
+ *
+ * - 途中で止まった場合、進入できなかったセルを渡す
+ */
+export type OnPathEnded = (actorId: Actor['id'], blockedCell?: HexCell) => void

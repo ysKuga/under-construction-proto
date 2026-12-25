@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
+import { HexCell } from '@/components/pages/expedition/_stage-components/hex-stage/_lib/hex'
 import { createActorsStore } from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actors/store'
 import {
   createGameClockStore,
@@ -9,9 +10,9 @@ import {
 import { createEnergyStore } from '../../_stores/energy/store'
 import { createGamePhaseStore } from '../../_stores/game-phase/store'
 
-import { MoveSituation, OnEntered } from './types'
+import { MoveSituation, OnEntered, OnPathEnded } from './types'
 
-import { createMoveIntent, createMoveResolver } from '.'
+import { createMoveIntent, createMoveResolver, createPathMoveIntents } from '.'
 
 /** 1 マスの移動時間 */
 const MOVE_MS = 100
@@ -33,11 +34,15 @@ const setup = () => {
   const clock = createGameClockStore()
   const timeline = createTimelineStore()
   const onEntered = vi.fn<OnEntered>()
+  const onPathEnded = vi.fn<OnPathEnded>()
 
   clock.subscribe(({ now }) => timeline.getState().advance(now))
   timeline
     .getState()
-    .registerResolver('move', createMoveResolver(situation, onEntered))
+    .registerResolver(
+      'move',
+      createMoveResolver(situation, onEntered, onPathEnded),
+    )
 
   /** (q, r) への移動の企図を現在時刻から足す */
   const move = (q: number, r: number) =>
@@ -47,6 +52,11 @@ const setup = () => {
         createMoveIntent(`${q},${r}`, ACTOR_ID, { q, r }, MOVE_MS),
         clock.getState().now,
       )
+  /** 経路に沿った移動の企図の並びを現在時刻から足す */
+  const followPath = (path: HexCell[]) =>
+    createPathMoveIntents('path', ACTOR_ID, path, MOVE_MS).forEach((intent) =>
+      timeline.getState().add(intent, clock.getState().now),
+    )
   /** 今の位置 */
   const getCell = () => situation.actorsStore.getState().actors[ACTOR_ID]
   /** 記録された結果（時刻順） */
@@ -57,7 +67,17 @@ const setup = () => {
         outcome ? [{ at, kind: outcome.kind }] : [],
       )
 
-  return { clock, getCell, getOutcomes, move, onEntered, situation, timeline }
+  return {
+    clock,
+    followPath,
+    getCell,
+    getOutcomes,
+    move,
+    onEntered,
+    onPathEnded,
+    situation,
+    timeline,
+  }
 }
 
 describe('移動の結果の処理', () => {
@@ -124,5 +144,58 @@ describe('移動の結果の処理', () => {
     expect(getOutcomes()).toEqual([{ at: 0, kind: 'blocked' }])
     expect(getCell()).toEqual({ q: 0, r: 0 })
     expect(onEntered).not.toHaveBeenCalled()
+  })
+})
+
+describe('経路に沿った移動', () => {
+  it('1 マスずつ進み、最後の移動を終えた時に終了を伝える', () => {
+    const { clock, followPath, getCell, onEntered, onPathEnded } = setup()
+    /** 最後と同じマスを途中でも通る経路 */
+    const path = [
+      { q: 1, r: 0 },
+      { q: 1, r: 1 },
+      { q: 1, r: 0 },
+    ]
+
+    followPath(path)
+    expect(getCell()).toEqual({ q: 1, r: 0 })
+
+    clock.getState().advance(MOVE_MS)
+    expect(getCell()).toEqual({ q: 1, r: 1 })
+
+    clock.getState().advance(MOVE_MS * 2 - 1)
+    expect(onEntered.mock.calls.map(([, cell]) => cell)).toEqual(path)
+    expect(onPathEnded).not.toHaveBeenCalled()
+
+    clock.getState().advance(1)
+    expect(onPathEnded).toHaveBeenCalledExactlyOnceWith(ACTOR_ID)
+  })
+
+  it('途中で進入できなければ、進入できなかったセルを 1 回だけ伝える', () => {
+    const { clock, followPath, getCell, onPathEnded } = setup()
+
+    followPath([
+      { q: 1, r: 0 },
+      { q: 2, r: 0 },
+      { q: 3, r: 0 },
+    ])
+    clock.getState().advance(MOVE_MS * 5)
+
+    expect(getCell()).toEqual({ q: 1, r: 0 })
+    expect(onPathEnded).toHaveBeenCalledExactlyOnceWith(ACTOR_ID, {
+      q: 2,
+      r: 0,
+    })
+  })
+
+  it('経路でない移動では終了を伝えない', () => {
+    const { clock, move, onPathEnded } = setup()
+
+    move(1, 0)
+    clock.getState().advance(MOVE_MS)
+    move(2, 0)
+    clock.getState().advance(MOVE_MS)
+
+    expect(onPathEnded).not.toHaveBeenCalled()
   })
 })
