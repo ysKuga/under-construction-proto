@@ -17,8 +17,8 @@ import {
  *   EN store 単体のリセットは想定しない
  * - `DebugPanel` の `EnergySliders` から使う
  * - EN 残量はここでのみ購読する。EN 変化で再レンダリングされるのは本パネルのみ
- * - スライダー値と現在の残量の差分を `Energy-consume`/`Energy-charge` イベントで発行（実処理・\
- *   `Energy-depleted`/`Energy-recovered` 発行は consume/charge-listener が担う。\
+ * - スライダー値と現在の残量の差分を `Energy-consume`/`Energy-charge` イベントで発行（実処理は\
+ *   consume/charge-listener、`Energy-depleted` 発行は consume-listener が担う。\
  *   proto-01 の `use-find-path-tick` と同じ経路のため、デバッグパネル操作でも\
  *   EN 切れ演出（予防姿勢）の発火・復帰を検証できる）
  */

@@ -4,8 +4,6 @@ import { PropsWithChildren, useState } from 'react'
 
 import { EnergyEventContext } from './_contexts/event-context'
 
-export { useEnergyEventTarget } from './_contexts/event-context'
-
 /**
  * energy 専用の EventTarget を配布する
  *
