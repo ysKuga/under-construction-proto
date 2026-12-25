@@ -8,6 +8,8 @@ component はデータを映すのみ。
   - 確かめ方: React なしのテスト（シナリオを時計を手で進めて流す）
 - 結果の処理: 実行に対する結果（進入の成否・衝突等）の決定・store の更新
   - 企図・実行そのものを拒まない。進入できないマスへの移動も、結果で返す
+  - 置き場: `_actions/<アクションの種類>/`（例: expedition の `_actions/move/`）
+    - 同じアクションの企図の作成・判定も、ここへまとめる
   - 機能ごとに GM へ登録する（[feature-addition-scope.md](feature-addition-scope.md)）
 - component: store・タイムラインを読んで描くのみ
   - 持たない
@@ -19,12 +21,6 @@ component はデータを映すのみ。
     - 企図した後に規則を介入させない
     - 拒否は既存の cancelable event（[event-ui-jurisdiction.md](event-ui-jurisdiction.md)）でよい
 - 構想: [action-timeline](../../docs/concept/implementation/action-timeline/README.md)
-
-## 未決
-
-既存の rule との関係、GM の実装（issue #435）で決め、本 rule と各 rule へ反映する。
-
-- 結果の処理の置き場: 機能追加で変えてよいもの（[feature-addition-scope.md](feature-addition-scope.md)）の例は、React の listener のまま
 
 ## 例
 
