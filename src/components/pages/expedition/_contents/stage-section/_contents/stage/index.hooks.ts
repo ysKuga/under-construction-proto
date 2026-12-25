@@ -10,16 +10,19 @@ import { useGamePhaseStore } from '../../../../_stores/game-phase'
 import { usePlayerActivityStore } from '../../../../_stores/player-activity'
 import { useWaypointFlowStore } from '../../../../_stores/waypoint-flow'
 
+import { useAddMoveIntent } from './_hooks/use-add-move-intent'
 import { useAddMoveIntentOnMove } from './_hooks/use-add-move-intent-on-move'
 import { useArriveAtGoalOnCellReach } from './_hooks/use-arrive-at-goal-on-cell-reach'
 import { useCanEnterCell } from './_hooks/use-can-enter-cell'
 import { useCancelWaypointFlowOnEscape } from './_hooks/use-cancel-waypoint-flow-on-escape'
 import { useCellClickEventListener } from './_hooks/use-cell-click-event-listener'
 import { useClearWaypointFlowOnEnergyDepleted } from './_hooks/use-clear-waypoint-flow-on-energy-depleted'
+import { useEffectRegisterMoveResolver } from './_hooks/use-effect-register-move-resolver'
 import { useEnergySpotUseEventListener } from './_hooks/use-energy-spot-use-event-listener'
 import { useHandleCellChange } from './_hooks/use-handle-cell-change'
 import { useHandleFollowPathEnd } from './_hooks/use-handle-follow-path-end'
 import { useHandleWaypointCellClick } from './_hooks/use-handle-waypoint-cell-click'
+import { useMoveSituation } from './_hooks/use-move-situation'
 import { useRecordHistoryOnEnergyDepleted } from './_hooks/use-record-history-on-energy-depleted'
 import { useRegisterPlayerEnergyOut } from './_hooks/use-register-player-energy-out'
 import { useResetToCheckpointEventListener } from './_hooks/use-reset-to-checkpoint-event-listener'
@@ -73,6 +76,8 @@ export const useStage = (): UseStageReturn => {
   const { canEnterCell, canEnterCellPerceived } = useCanEnterCell()
   const handleCellChange = useHandleCellChange()
   const handleFollowPathEnd = useHandleFollowPathEnd()
+  const moveSituation = useMoveSituation()
+  const addMoveIntent = useAddMoveIntent(moveSituation)
   const handleWaypointCellClick = useHandleWaypointCellClick()
   const {
     registerFloorVisibilityNode,
@@ -81,7 +86,8 @@ export const useStage = (): UseStageReturn => {
   } = useVisibilityNodeRegistrars()
 
   useRegisterPlayerEnergyOut()
-  useCellClickEventListener()
+  useEffectRegisterMoveResolver(moveSituation, handleCellChange)
+  useCellClickEventListener(addMoveIntent)
   useCancelWaypointFlowOnEscape()
   useClearWaypointFlowOnEnergyDepleted()
   useRecordHistoryOnEnergyDepleted()
