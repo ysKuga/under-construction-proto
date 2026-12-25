@@ -17,7 +17,7 @@ import { MoveTiming, UseMoveTimingReadoutReturn } from './index.types'
 /**
  * player の到達したマスへの移動の企図の終了時刻。無ければ `undefined`
  *
- * - 時計の加速中は、画面の移動より企図が先に進むため、後のマスの終了時刻になりうる\
+ * - 到達が次のマスの企図の終了より遅れると、後のマスの終了時刻になりうる\
  *   （記録がマスを持たず、最後に終えた移動とみなすため）
  */
 const findMoveEnd = ({ log, timeline }: TimelineStoreState, cell: HexCell) => {
