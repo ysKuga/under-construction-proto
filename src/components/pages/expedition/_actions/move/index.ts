@@ -91,9 +91,11 @@ export const canEnterByMove = (
  *
  * - 結果: 進入できれば `entered`、できなければ `blocked`（元のセルに留まる）
  * - 進入できた場合、位置を更新してから `onEntered` を呼ぶ
+ * - 移動している間、actor の今のアクションを `move` にする。移動の終了・進入の拒否で消す
+ *   （経路の途中のマスでは消さない）
  * - 経路の途中で進入できなかった時と、経路の最後の移動が完了した時に `onPathEnded` を呼ぶ
  *
- * @param situation 判定で読み、位置を更新する状況
+ * @param situation 判定で読み、位置・今のアクションを更新する状況
  * @param onEntered 進入した後の処理
  * @param onPathEnded 経路に沿った移動が終わった時の処理（省略可）
  */
@@ -104,25 +106,36 @@ export const createMoveResolver = (
 ): OutcomeResolver => ({
   apply: ({ action, actorId }, { isSuccess }) => {
     const { cell, isPathEnd } = action as MoveAction
-    /** 経路の途中で止まったか */
-    const isPathBlocked = !isSuccess && isPathEnd !== undefined
+    /** 経路に沿った移動か */
+    const isPathMove = isPathEnd !== undefined
+    const { moveActor, setCurrentAction } = situation.actorsStore.getState()
 
-    // 経路の途中で止まった: 経路の終了を伝える
-    if (isPathBlocked) onPathEnded?.(actorId, cell)
+    // 進入を拒否された: 元のセルに留まり、今のアクションを消す
+    if (!isSuccess) {
+      setCurrentAction(actorId, undefined)
 
-    // 進入を拒否された: 元のセルに留まる
-    if (!isSuccess) return
+      // 経路に沿った移動だった: 経路の終了を伝える
+      if (isPathMove) onPathEnded?.(actorId, cell)
 
-    situation.actorsStore.getState().moveActor(actorId, cell)
+      return
+    }
+
+    setCurrentAction(actorId, 'move')
+    moveActor(actorId, cell)
     onEntered(actorId, cell)
   },
   complete: ({ action, actorId }, outcome) => {
-    /** 経路の最後のマスへの移動を終えたか */
-    const isPathCompleted =
-      outcome?.isSuccess === true && (action as MoveAction).isPathEnd === true
+    const { isPathEnd } = action as MoveAction
+    /** 進入して移動を終えたか（経路の途中のマスは、次のマスへ続くため含まない） */
+    const isMoveFinished = outcome?.isSuccess === true && isPathEnd !== false
+
+    // 移動が続く・進入を拒否された（今のアクションは消し済み）: 何もしない
+    if (!isMoveFinished) return
+
+    situation.actorsStore.getState().setCurrentAction(actorId, undefined)
 
     // 経路の最後のマスへの移動を終えた: 経路の終了を伝える
-    if (isPathCompleted) onPathEnded?.(actorId)
+    if (isPathEnd) onPathEnded?.(actorId)
   },
   resolve: ({ action, actorId }) =>
     canEnterByMove(situation, actorId, (action as MoveAction).cell)
