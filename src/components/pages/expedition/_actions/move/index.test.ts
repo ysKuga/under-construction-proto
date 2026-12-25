@@ -59,6 +59,9 @@ const setup = () => {
     )
   /** 今の位置 */
   const getCell = () => situation.actorsStore.getState().actors[ACTOR_ID]
+  /** 今のアクション */
+  const getAction = () =>
+    situation.actorsStore.getState().currentActions[ACTOR_ID]
   /** 記録された結果（時刻順） */
   const getOutcomes = () =>
     timeline
@@ -70,6 +73,7 @@ const setup = () => {
   return {
     clock,
     followPath,
+    getAction,
     getCell,
     getOutcomes,
     move,
@@ -197,5 +201,54 @@ describe('経路に沿った移動', () => {
     clock.getState().advance(MOVE_MS)
 
     expect(onPathEnded).not.toHaveBeenCalled()
+  })
+})
+
+describe('今のアクション', () => {
+  it('1 マスの移動の間だけ move になる', () => {
+    const { clock, getAction, move } = setup()
+
+    move(1, 0)
+    clock.getState().advance(MOVE_MS - 1)
+    expect(getAction()).toBe('move')
+
+    clock.getState().advance(1)
+    expect(getAction()).toBeUndefined()
+  })
+
+  it('経路の途中のマスで途切れず、最後のマスで消える', () => {
+    const { clock, followPath, getAction, situation } = setup()
+    /** 変化した順の今のアクション */
+    const changes: (string | undefined)[] = []
+
+    situation.actorsStore.subscribe(({ currentActions }, prev) => {
+      /** 今のアクションが変わったか */
+      const isChanged =
+        currentActions[ACTOR_ID] !== prev.currentActions[ACTOR_ID]
+
+      if (isChanged) changes.push(currentActions[ACTOR_ID])
+    })
+    followPath([
+      { q: 1, r: 0 },
+      { q: 1, r: 1 },
+    ])
+
+    clock.getState().advance(MOVE_MS)
+    expect(getAction()).toBe('move')
+
+    clock.getState().advance(MOVE_MS)
+    expect(changes).toEqual(['move', undefined])
+  })
+
+  it('経路の途中で止まったら、その時点で消える', () => {
+    const { clock, followPath, getAction } = setup()
+
+    followPath([
+      { q: 1, r: 0 },
+      { q: 2, r: 0 },
+    ])
+    clock.getState().advance(MOVE_MS)
+
+    expect(getAction()).toBeUndefined()
   })
 })
