@@ -62,3 +62,5 @@
 - 2026-12-25（PR の分割）: 親 backlog の 1 は、結果の処理の作成とクリックへの適用の 2 つの PR に分ける
 - 2026-12-25（移動の結果の処理）: 進入の成否を決めて位置を更新する結果の処理を作った（PR #455）
   - [_closed/pr-455-action-timeline-move-outcome/design.md](_closed/pr-455-action-timeline-move-outcome/design.md)
+- 2026-12-25（アクションの置き場）: 上記「結果の処理の置き場」の `_outcomes/` を `expedition/_actions/<アクションの種類>/` へ改める
+  - 企図の作成・進入の判定も持ち、結果だけの置き場ではないため
