@@ -1,5 +1,11 @@
 import { EnergyActionKind } from './types'
 
+/** EN 切れに関わるアクションの種類の一覧 */
+export const ENERGY_ACTION_KINDS: EnergyActionKind[] = [
+  'energy-out',
+  'energy-recover',
+]
+
 /** EN 切れの演出（予防姿勢）を始めるまでの間（ms、停止箇所でのタメ） */
 export const ENERGY_OUT_PRE_ACTION_MS = 300
 
