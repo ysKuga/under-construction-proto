@@ -3,7 +3,7 @@
 - [ ] PR を積んで導入する
   1. expedition の移動の結果: クリックで move 企図を足し、進入の成否を結果で返して位置を更新する
      1. `12-move-outcome`: 移動の結果の処理と、React なしのテスト
-        - [design.md](_pr/pr-455-action-timeline-move-outcome/design.md)
+        - [design.md](_closed/pr-455-action-timeline-move-outcome/design.md)
      2. `13-...`: クリックで企図を足す形への適用（12 の上に積む）
   2. 経路の実行を move 企図の並びにし、HexStage の `followPath`・`useFollowPath`・`moveTo` を除く
   3. Actor の歩行を、GM の側が actors store へ書く今のアクションの反映にする
