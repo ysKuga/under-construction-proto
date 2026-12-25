@@ -114,3 +114,25 @@ test('spawnActor で EventTarget が追加され、despawnActor で取り除か�
 
   expect(Object.keys(store.getState().eventTargets)).toEqual(['player'])
 })
+
+test('setCurrentAction で今のアクションを設定し、undefined で消す', () => {
+  const store = createActorsStore({
+    'mob-1': { q: 2, r: 1 },
+    player: { q: 0, r: 0 },
+  })
+
+  store.getState().setCurrentAction('player', 'move')
+  store.getState().setCurrentAction('mob-1', 'move')
+  store.getState().setCurrentAction('player', undefined)
+
+  expect(store.getState().currentActions).toEqual({ 'mob-1': 'move' })
+})
+
+test('despawnActor で今のアクションも取り除かれる', () => {
+  const store = createActorsStore({ 'mob-1': { q: 2, r: 1 } })
+
+  store.getState().setCurrentAction('mob-1', 'move')
+  store.getState().despawnActor('mob-1')
+
+  expect(store.getState().currentActions).toEqual({})
+})

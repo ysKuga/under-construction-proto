@@ -5,6 +5,13 @@ import { Actor } from '@/types/theater/actor'
 import { HexCell } from '../../_lib/hex'
 
 /**
+ * actor が今行っているアクションの種類
+ *
+ * - `move`: セル間の移動。経路に沿った移動では、途中のマスでも途切れない
+ */
+export type ActorActionKind = 'move'
+
+/**
  * actor の直近の移動種別
  *
  * - `move`: 移動アニメーションあり
@@ -14,7 +21,7 @@ import { HexCell } from '../../_lib/hex'
 export type ActorMoveKind = 'move' | 'warp'
 
 /**
- * hex グリッド上の actor(player・mob 共通)位置を保持する store
+ * hex グリッド上の actor(player・mob 共通)位置・今のアクションを保持する store
  *
  * - player・mob を区別せず `actorId` で一元管理する。移動の判定(隣接・進入可否)は
  *   位置を更新する側の責務、ここでは state 更新のみ行う
@@ -22,6 +29,12 @@ export type ActorMoveKind = 'move' | 'warp'
 export type ActorsState = {
   /** actorId ごとの現在セル */
   actors: Record<Actor['id'], HexCell>
+  /**
+   * actorId ごとの今のアクション。何もしていなければ項目が無い
+   *
+   * - actor の行動を決める側が書き、描画の側は読むのみ
+   */
+  currentActions: Partial<Record<Actor['id'], ActorActionKind>>
   /** actor を取り除く */
   despawnActor: (actorId: Actor['id']) => void
   /**
@@ -85,6 +98,11 @@ export type ActorsState = {
   registerOverlayContainer: (
     actorId: Actor['id'],
     el: HTMLDivElement | null,
+  ) => void
+  /** actor の今のアクションを設定する。`undefined` で「何もしていない」に戻す */
+  setCurrentAction: (
+    actorId: Actor['id'],
+    action: ActorActionKind | undefined,
   ) => void
   /** actor を新規配置する(既存 actorId の場合は上書き) */
   spawnActor: (actorId: Actor['id'], cell: HexCell) => void

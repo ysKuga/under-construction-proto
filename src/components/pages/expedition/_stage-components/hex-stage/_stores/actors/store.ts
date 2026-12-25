@@ -20,11 +20,11 @@ const registerElement = (
 }
 
 /** actorId を除いた map を返す */
-const omitActor = <T>(
-  map: Record<Actor['id'], T>,
+const omitActor = <T extends Partial<Record<Actor['id'], unknown>>>(
+  map: T,
   actorId: Actor['id'],
-): Record<Actor['id'], T> =>
-  Object.fromEntries(Object.entries(map).filter(([id]) => id !== actorId))
+): T =>
+  Object.fromEntries(Object.entries(map).filter(([id]) => id !== actorId)) as T
 
 /**
  * actor 位置 store を生成する
@@ -36,9 +36,11 @@ export const createActorsStore = (
 ): ActorsStore =>
   createStore<ActorsState>((set) => ({
     actors: initialActors,
+    currentActions: {},
     despawnActor: (actorId) => {
       set((state) => ({
         actors: omitActor(state.actors, actorId),
+        currentActions: omitActor(state.currentActions, actorId),
         eventTargets: omitActor(state.eventTargets, actorId),
       }))
     },
@@ -66,6 +68,13 @@ export const createActorsStore = (
           actorId,
           el,
         ),
+      }))
+    },
+    setCurrentAction: (actorId, action) => {
+      set((state) => ({
+        currentActions: action
+          ? { ...state.currentActions, [actorId]: action }
+          : omitActor(state.currentActions, actorId),
       }))
     },
     spawnActor: (actorId, cell) => {
