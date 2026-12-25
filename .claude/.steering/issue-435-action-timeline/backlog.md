@@ -2,12 +2,12 @@
 
 - [ ] PR を積んで導入する
   1. Actor の歩行を、GM の側が actors store へ書く今のアクションの反映にする
-     1. `MoveTimingReadout` の画面の到着を `HexStage-cell-reach` で受ける: [design.md](_pr/pr-465-action-timeline-readout-cell-reach/design.md)
-     2. actors store へ actor ごとの今のアクションを足す: [design.md](_pr/pr-466-action-timeline-current-action/design.md)
-     3. 移動の結果の処理で、今のアクションを書く・消す: [design.md](_pr/pr-467-action-timeline-move-current-action/design.md)
-     4. `Actor` を、今のアクションが移動の間だけ歩く形へ替える: [design.md](_pr/pr-468-action-timeline-walk-on-action/design.md)
-     5. `HexStage-move-stop` を移動の結果の処理が発行する: [design.md](_pr/pr-469-action-timeline-move-stop-by-outcome/design.md)
-     6. HexStage の到着の見張り（`hasNextMove`・`onArrived`）を除く: [design.md](_pr/pr-470-action-timeline-remove-arrival/design.md)
+     1. `MoveTimingReadout` の画面の到着を `HexStage-cell-reach` で受ける: [design.md](_closed/pr-465-action-timeline-readout-cell-reach/design.md)
+     2. actors store へ actor ごとの今のアクションを足す: [design.md](_closed/pr-466-action-timeline-current-action/design.md)
+     3. 移動の結果の処理で、今のアクションを書く・消す: [design.md](_closed/pr-467-action-timeline-move-current-action/design.md)
+     4. `Actor` を、今のアクションが移動の間だけ歩く形へ替える: [design.md](_closed/pr-468-action-timeline-walk-on-action/design.md)
+     5. `HexStage-move-stop` を移動の結果の処理が発行する: [design.md](_closed/pr-469-action-timeline-move-stop-by-outcome/design.md)
+     6. HexStage の到着の見張り（`hasNextMove`・`onArrived`）を除く: [design.md](_closed/pr-470-action-timeline-remove-arrival/design.md)
   2. 画面の移動・歩行を時計（`timeScale`）に従わせる
      - 停止: 移動・足踏みともその位置で止まる
      - 減速・加速: 移動・歩行とも同じ割合で変わる
