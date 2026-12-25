@@ -2,28 +2,46 @@
 
 import { useCallback } from 'react'
 
-import { useHexStageHandleRef } from '../../_contexts/hex-stage-handle'
-import { useHexStageEventListener } from '../../_events'
+import {
+  useHexStageEventDispatcher,
+  useHexStageEventListener,
+} from '../../_events'
+import { isHexAdjacent } from '../../_lib/hex'
+import { useActorsStoreApi } from '../../_stores/actors'
+import { PLAYER_ACTOR_ID } from '../../constants'
 
 /**
  * セルのクリックで、隣接セルなら player を移動させる
  *
- * - `HexStage-cell-click` を購読し、context の handle（`HexStageHandleProvider`）の `moveTo` を呼ぶ
- * - 現在セル・非隣接・進入不可は `moveTo` が `false` を返すのみで、何もしない
- * - クリックの分類を持たない `HexStage` を単体（story 等）で動かすための既定の挙動。\
- *   expedition のように独自の分類を持つ呼出し側では置かない
- * - `HexStageHandleProvider`・`HexStageEventProvider` の内側へ置く。描画はしない
+ * - `HexStage-cell-click` を購読し、actors store の位置を更新して `HexStage-move-start` を発行する
+ * - 現在セル・非隣接では何もしない
+ * - 移動の判定を持たない `HexStage` を単体（story 等）で動かすための既定の挙動。\
+ *   expedition のように独自の判定を持つ呼出し側では置かない
+ * - `ActorsStoreProvider`・`HexStageEventProvider` の内側へ置く。描画はしない
  */
 export const MoveOnAdjacentCellClick = () => {
-  const hexStageHandleRef = useHexStageHandleRef()
+  const actorsStoreApi = useActorsStoreApi()
+  const hexStageEventDispatcher = useHexStageEventDispatcher()
 
   useHexStageEventListener(
     'HexStage-cell-click',
     useCallback(
       (event) => {
-        hexStageHandleRef.current?.moveTo(event.detail.cell)
+        const { actors, moveActor } = actorsStoreApi.getState()
+        const { cell } = event.detail
+
+        /** player の隣接セルか（現在セルは含まない） */
+        const isAdjacent = isHexAdjacent(actors[PLAYER_ACTOR_ID], cell)
+
+        // 隣接しない: 移動しない
+        if (!isAdjacent) return
+
+        moveActor(PLAYER_ACTOR_ID, cell)
+        void hexStageEventDispatcher['HexStage-move-start']({
+          actorId: PLAYER_ACTOR_ID,
+        })
       },
-      [hexStageHandleRef],
+      [actorsStoreApi, hexStageEventDispatcher],
     ),
   )
 

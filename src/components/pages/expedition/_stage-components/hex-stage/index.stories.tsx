@@ -14,28 +14,28 @@ import { ActorsStoreProvider, useActorsStore } from './_stores/actors'
 
 import { HexStage as StoryComponent } from '.'
 
-/** context の handle を `ref` へ渡して `HexStage` を描画する（`MoveOnAdjacentCellClick` が参照する） */
-const HexStageWithHandle = (args: Story['args']) => {
-  const hexStageHandleRef = useHexStageHandleRef()
-
-  return <StoryComponent {...DEFAULT_ARGS} {...args} ref={hexStageHandleRef} />
-}
+/** 隣接クリック移動（`MoveOnAdjacentCellClick`）を付けて `HexStage` を描画する */
+const HexStageWithAdjacentMove = (args: Story['args']) => (
+  <>
+    <MoveOnAdjacentCellClick />
+    <StoryComponent {...DEFAULT_ARGS} {...args} />
+  </>
+)
 
 const meta: Meta<typeof StoryComponent> = {
   component: StoryComponent,
   // HexStage はクリックを `HexStage-cell-click` で発行するのみのため、隣接クリック移動を
-  // `MoveOnAdjacentCellClick` で補う。各 story の decorator（ActorsStoreProvider 等）はこの内側になる
+  // render 内の `MoveOnAdjacentCellClick` で補う（各 story の ActorsStoreProvider の内側に置くため）
   decorators: [
     (Story) => (
       <HexStageHandleProvider>
         <HexStageEventProvider>
-          <MoveOnAdjacentCellClick />
           <Story />
         </HexStageEventProvider>
       </HexStageHandleProvider>
     ),
   ],
-  render: (args) => <HexStageWithHandle {...args} />,
+  render: (args) => <HexStageWithAdjacentMove {...args} />,
 }
 
 export default meta
@@ -160,6 +160,7 @@ const WarpRender = (args: Story['args']) => {
       >
         ワープ
       </button>
+      <MoveOnAdjacentCellClick />
       <StoryComponent {...DEFAULT_ARGS} {...args} ref={hexStageHandleRef} />
       <ReachLog />
     </>
