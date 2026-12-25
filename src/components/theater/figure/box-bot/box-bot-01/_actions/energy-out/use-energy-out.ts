@@ -31,7 +31,8 @@ type EnergyOutHost = Pick<
 /**
  * EN 切れ → 予防姿勢 → (EN 補給で)復帰 action
  *
- * - 1 回の dispatch で状態をトグルする。通常時なら予防姿勢へ、予防姿勢で静止中なら復帰を起動する
+ * - 1 回の dispatch で状態をトグルする。通常時なら予防姿勢へ、予防姿勢なら復帰を起動する
+ *   - 移行・復帰の途中で受けた場合は、終えてから反映する
  * - `phaseRef`: 0 通常 / 1 予防姿勢へ移行中 / 2 予防姿勢で静止 / 3 復帰中
  * - EN 切れは経路実行中に検知できる(想定内の停止)ため、fall(不意の転倒 ― シルエット中心軸で
  *   脚を含む全身を 90° 前傾・腕を頭側へ大きく引き寄せ・表示領域ずらしで崩れ落ちる)とは別の
@@ -62,24 +63,30 @@ export const useEnergyOut = (host: EnergyOutHost): void => {
 
   /** 状態フェーズ。0 通常 / 1 予防姿勢へ移行中 / 2 予防姿勢で静止 / 3 復帰中 */
   const phaseRef = useRef(0)
+  /** 予防姿勢をとる状態か（dispatch のたび切り替える） */
+  const isOutRef = useRef(false)
   /** 現フェーズの経過秒。-1: アニメーションしていない */
   const tRef = useRef(-1)
 
   const onEnergyOut = (): void => {
     if (!interactive) return
 
-    if (phaseRef.current === 0) {
-      phaseRef.current = 1
-      tRef.current = 0
-    } else if (phaseRef.current === 2) {
-      phaseRef.current = 3
-      tRef.current = 0
-    }
+    isOutRef.current = !isOutRef.current
   }
 
   useEventListener(ACTION_ENERGY_OUT, onEnergyOut, { target: eventTarget })
 
   useScaledFrame(timeScale, (dt) => {
+    /** 移行・復帰の途中でなく、今の姿勢が切り替えた先と違うか */
+    const shouldStart =
+      tRef.current < 0 && isOutRef.current !== (phaseRef.current === 2)
+
+    // 姿勢を切り替える: 移行・復帰を始める
+    if (shouldStart) {
+      phaseRef.current = isOutRef.current ? 1 : 3
+      tRef.current = 0
+    }
+
     if (tRef.current >= 0) {
       const dur =
         phaseRef.current === 1 ? ENERGY_OUT_DUR : ENERGY_OUT_RECOVER_DUR
