@@ -35,5 +35,6 @@
   - (decision-records.md 2026-12-19 パネルの表示領域)
 - [ ] 盤面全体の表示への切替と縮尺の変更を足す
   - `HexStage` のカメラは対応済み（残りはデバッグパネルの操作）
+  - [_pr/pr-481-expedition-debug-camera-controls/design.md](_pr/pr-481-expedition-debug-camera-controls/design.md)
   - 盤面全体の表示中は縮尺のスライダーを無効にする
   - 「生成」での盤面の再マウント後、表示と設定がずれないか確かめる
