@@ -6,7 +6,7 @@ import {
 } from '../../../../../../_components/choice-panel/index.types'
 
 export type UseChoicePanelContentReturn = {
-  /** `ChoicePanel` の imperative API。操作の拒否で揺らす */
+  /** `ChoicePanel` の imperative API。操作の拒否で揺らし、現在マスのクリックで開閉する */
   choicePanelRef: RefObject<ChoicePanelHandle | null>
   /**
    * パネルへ並べる選択肢

@@ -152,8 +152,8 @@ type HexStageProps = PropsWithChildren<{
  *   （visibility registry）に委ねられる（expedition で使用）
  * - セルのクリックは分類（現在セル・移動可・不可）せず `HexStage-cell-click` で発行するのみ。
  *   移動は呼び出し側が分類・判定する。単体で隣接クリック移動
- *   させる場合は `MoveOnAdjacentCellClick` を置く。選択可能表示（`cursor: pointer`）は
- *   `GeoLayer` が `_lib/cell-selectable` の `isCellSelectable` で判定する。分類する呼び出し側も同じ関数を使い揃える
+ *   させる場合は `MoveOnAdjacentCellClick` を置く。`cursor: pointer` は
+ *   現在セルを含む全セルへ `GeoLayer` が付ける
  * - `ref`（`HexStageHandle.warp`）で移動アニメーションなしに任意セルへ移せる
  *   （store の `moveActor` に移動種別 `warp` を指定、issue #289）。現状は `HexStage` の story のみで使う
  * - actor の移動の開始・停止（`HexStage-move-start`/`HexStage-move-stop`）は、位置を更新する側が
