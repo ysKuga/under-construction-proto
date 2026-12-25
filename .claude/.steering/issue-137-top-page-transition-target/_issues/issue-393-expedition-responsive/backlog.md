@@ -3,7 +3,8 @@
 - [ ] bot のいるマスのクリックで選択肢パネルを開閉する
   1. 選択肢パネルへ開閉の命令を足す（PR #482）
      - [_pr/pr-482-expedition-choice-panel-toggle/design.md](_pr/pr-482-expedition-choice-panel-toggle/design.md)
-  2. 現在マスのクリックの event を足してつなぎ、カーソルを変える
+  2. 現在マスのクリックの event を足してつなぎ、カーソルを変える（PR #483）
+     - [_pr/pr-483-expedition-current-cell-click/design.md](_pr/pr-483-expedition-current-cell-click/design.md)
   - (decision-records.md 2026-12-26 bot のマスのクリック)
 - [ ] 補給中・補給完了のみ残る `bot-bubbles` の名前を見直す
   - EN スポットの使用・EN 切れの救助は選択肢パネルへ移した（PR #411）
