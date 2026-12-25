@@ -60,3 +60,5 @@
   - 移動は進入の判定と位置の更新を持つ。EN の消費・アイテム・履歴等は、今の `handleCellChange` を渡して呼ぶ
 - 2026-12-25（移動中のクリック）: 移動中の隣のマスのクリックは何もしない（2026-12-23 の決定のとおり）
 - 2026-12-25（PR の分割）: 親 backlog の 1 は、結果の処理の作成とクリックへの適用の 2 つの PR に分ける
+- 2026-12-25（移動の結果の処理）: 進入の成否を決めて位置を更新する結果の処理を作った（PR #455）
+  - [_closed/pr-455-action-timeline-move-outcome/design.md](_closed/pr-455-action-timeline-move-outcome/design.md)
