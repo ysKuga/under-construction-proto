@@ -5,7 +5,7 @@
 
 ## 機能追加 PR で変えてよいもの
 
-- 機能の置き場（例: `_choices/<機能>/`、`_events/_event-listeners/use-xxx-event-listener/`、`_outcomes/<アクションの種類>/`）
+- 機能の置き場（例: `_choices/<機能>/`、`_events/_event-listeners/use-xxx-event-listener/`、`_actions/<アクションの種類>/`）
 - 有効化する場所の 1 行（例: `ExpeditionChoices`、`ExpeditionEventListeners`）
 - event の型（`_events/index.types.ts`）への追記
   - 並行作業で衝突しやすい。既存の event で足りるなら追記しない

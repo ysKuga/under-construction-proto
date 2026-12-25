@@ -2,8 +2,8 @@ import { useEffect } from 'react'
 
 import { useHexStageEventDispatcher } from '@/components/pages/expedition/_stage-components/hex-stage/_events'
 
-import { createMoveResolver } from '../../../../../_outcomes/move'
-import { MoveSituation } from '../../../../../_outcomes/move/types'
+import { createMoveResolver } from '../../../../../_actions/move'
+import { MoveSituation } from '../../../../../_actions/move/types'
 import { useTimelineStoreApi } from '../../../../../_stores/timeline'
 import { UseStageReturn } from '../index.types'
 
