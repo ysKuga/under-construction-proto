@@ -165,3 +165,5 @@
   - [_closed/pr-431-expedition-debug-pin/design.md](_closed/pr-431-expedition-debug-pin/design.md)
 - 2026-12-25（盤面全体の表示・縮尺）: `HexStage` のカメラに縮尺と盤面全体の表示を足した（PR #480）
   - [_closed/pr-480-expedition-stage-camera-scale/design.md](_closed/pr-480-expedition-stage-camera-scale/design.md)
+- 2026-12-25（デバッグパネルのカメラの操作）: デバッグパネルへ全マップ表示の切替・縮尺の変更を足した（PR #481）。「盤面全体の表示への切替と縮尺の変更を足す」を完了にした
+  - [_closed/pr-481-expedition-debug-camera-controls/design.md](_closed/pr-481-expedition-debug-camera-controls/design.md)
