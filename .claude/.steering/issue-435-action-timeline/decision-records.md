@@ -64,3 +64,6 @@
   - [_closed/pr-455-action-timeline-move-outcome/design.md](_closed/pr-455-action-timeline-move-outcome/design.md)
 - 2026-12-25（アクションの置き場）: 上記「結果の処理の置き場」の `_outcomes/` を `expedition/_actions/<アクションの種類>/` へ改める
   - 企図の作成・進入の判定も持ち、結果だけの置き場ではないため
+- 2026-12-25（隣のマスのクリック）: クリックで移動の企図を足し、GM が確定させた結果で位置を更新する形にした（PR #456）
+  - 画面の到着の直前（GM の企図の終了後）のクリックは受け付ける
+  - [_closed/pr-456-action-timeline-expedition-move-outcome/design.md](_closed/pr-456-action-timeline-expedition-move-outcome/design.md)

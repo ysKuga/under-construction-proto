@@ -1,15 +1,11 @@
 import { act, renderHook } from '@testing-library/react'
-import { PropsWithChildren, useEffect } from 'react'
+import { PropsWithChildren } from 'react'
 
 import {
   EnergyStoreProvider,
   useEnergyStoreApi,
 } from '@/components/pages/expedition/_stores/energy'
 import { PLAYER_ACTOR_ID } from '@/components/pages/expedition/_stage-components/hex-stage/constants'
-import {
-  HexStageHandleProvider,
-  useHexStageHandleRef,
-} from '@/components/pages/expedition/_stage-components/hex-stage/_contexts/hex-stage-handle'
 import {
   HexStageEventProvider,
   useHexStageEventDispatcher,
@@ -30,6 +26,7 @@ import {
   useWaypointFlowStoreApi,
   WaypointFlowStoreProvider,
 } from '../../../../../_stores/waypoint-flow'
+import { AddMoveIntent } from '../index.types'
 
 import { useCellClickEventListener } from './use-cell-click-event-listener'
 
@@ -47,9 +44,7 @@ const Wrapper = (props: PropsWithChildren) => (
               >
                 <HexStageEventProvider>
                   <WaypointFlowStoreProvider>
-                    <HexStageHandleProvider>
-                      {props.children}
-                    </HexStageHandleProvider>
+                    {props.children}
                   </WaypointFlowStoreProvider>
                 </HexStageEventProvider>
               </ActorsStoreProvider>
@@ -64,28 +59,18 @@ const Wrapper = (props: PropsWithChildren) => (
 /**
  * listener を有効化し、`HexStage-cell-click` を発行できるようにする
  *
- * @param moveTo handle の `moveTo`（既定は常に移動できない）
+ * @param addMoveIntent 移動の企図を足す関数（既定は常に進入できない）
  * @param onActionRejected `Expedition-action-rejected` の購読
  */
 const renderListener = (
-  moveTo = vi.fn<(cell: HexCell) => boolean>(() => false),
+  addMoveIntent = vi.fn<AddMoveIntent>(() => 'blocked'),
   onActionRejected = vi.fn<() => void>(),
 ) => {
   const { result } = renderHook(
     () => {
-      const hexStageHandleRef = useHexStageHandleRef()
       const dispatcher = useHexStageEventDispatcher()
 
-      useEffect(() => {
-        // handle を moveTo のみ差し替える
-        hexStageHandleRef.current = {
-          followPath: () => {},
-          moveTo,
-          setTilt: () => {},
-          warp: () => {},
-        }
-      }, [hexStageHandleRef])
-      useCellClickEventListener()
+      useCellClickEventListener(addMoveIntent)
       useExpeditionEventListener('Expedition-action-rejected', onActionRejected)
 
       return {
@@ -101,42 +86,45 @@ const renderListener = (
   const click = (cell: HexCell) =>
     act(() => result.current.dispatcher['HexStage-cell-click']({ cell }))
 
-  return { click, moveTo, onActionRejected, result }
+  return { addMoveIntent, click, onActionRejected, result }
 }
 
 test('現在マスのクリックでは移動も目標設定もしない', async () => {
-  const { click, moveTo, result } = renderListener()
+  const { addMoveIntent, click, result } = renderListener()
 
   await click({ q: 0, r: 0 })
 
-  expect(moveTo).not.toHaveBeenCalled()
+  expect(addMoveIntent).not.toHaveBeenCalled()
   expect(result.current.waypointFlow.getState().flowState).toBe('idle')
 })
 
-test('移動できたら目標設定しない', async () => {
-  const { click, moveTo, result } = renderListener(vi.fn(() => true))
+test.each([
+  { kind: 'added', name: '移動の企図を足した' },
+  { kind: 'busy', name: '企図の進行中' },
+] as const)('$nameなら目標設定しない', async ({ kind }) => {
+  const { addMoveIntent, click, result } = renderListener(vi.fn(() => kind))
 
   await click({ q: 0, r: 1 })
 
-  expect(moveTo).toHaveBeenCalledWith({ q: 0, r: 1 })
+  expect(addMoveIntent).toHaveBeenCalledWith({ q: 0, r: 1 })
   expect(result.current.waypointFlow.getState().flowState).toBe('idle')
 })
 
-test('隣接マスでも moveTo に拒否されたら目標として経路を提示する', async () => {
-  const { click, moveTo, result } = renderListener()
+test('隣接マスでも進入できなければ目標として経路を提示する', async () => {
+  const { addMoveIntent, click, result } = renderListener()
 
   await click({ q: 0, r: 1 })
 
-  expect(moveTo).toHaveBeenCalledWith({ q: 0, r: 1 })
+  expect(addMoveIntent).toHaveBeenCalledWith({ q: 0, r: 1 })
   expect(result.current.waypointFlow.getState().flowState).toBe('proposing')
 })
 
-test('非隣接マスでは moveTo を呼ばない', async () => {
-  const { click, moveTo } = renderListener()
+test('非隣接マスでは移動の企図を足さない', async () => {
+  const { addMoveIntent, click } = renderListener()
 
   await click({ q: 2, r: 0 })
 
-  expect(moveTo).not.toHaveBeenCalled()
+  expect(addMoveIntent).not.toHaveBeenCalled()
 })
 
 test('経路提示中に目標セルを再クリックすると目標設定をキャンセルする', async () => {

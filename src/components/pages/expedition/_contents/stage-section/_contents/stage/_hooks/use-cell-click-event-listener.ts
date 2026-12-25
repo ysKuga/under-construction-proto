@@ -3,7 +3,6 @@ import { match } from 'ts-pattern'
 
 import { useNotifications } from '@/components/ui/notifications'
 import { PLAYER_ACTOR_ID } from '@/components/pages/expedition/_stage-components/hex-stage/constants'
-import { useHexStageHandleRef } from '@/components/pages/expedition/_stage-components/hex-stage/_contexts/hex-stage-handle'
 import { useHexStageEventListener } from '@/components/pages/expedition/_stage-components/hex-stage/_events'
 import { useActorsStoreApi } from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actors'
 
@@ -14,6 +13,7 @@ import { classifyCellClick } from '../../../../../_lib/classify-cell-click'
 import { findHexPathViaWaypoints } from '../../../../../_lib/find-hex-path-via-waypoints'
 import { useWaypointFlowStoreApi } from '../../../../../_stores/waypoint-flow'
 import { GRID } from '../../../../../constants'
+import { AddMoveIntent } from '../index.types'
 
 /**
  * セルのクリック（`HexStage-cell-click`）を、移動・目標設定へ振り分ける
@@ -21,8 +21,9 @@ import { GRID } from '../../../../../constants'
  * - クリックの分類はここに集約する。`HexStage` はクリックしたセルを発行するのみ
  * - 分類は `classifyCellClick` で行う（選択可能表示の判定と同じ元）
  * - 現在マスは何もしない
- * - 隣接マスは `HexStageHandle.moveTo` で移動を試みる。進入不可（障害物・EN 切れ等）で
- *   拒否された場合は、目標として扱う
+ * - 隣接マスは移動の企図を足す（`addMoveIntent`）
+ *   - 進入不可（障害物・EN 切れ等）で足せない場合は、目標として扱う
+ *   - 企図の進行中（移動中）は何もしない
  * - 直接移動できないマスは、そのマスを目標として BFS で経路を求め `PathPreviewLayer` へ表示する
  *   （自動移動は吹き出しの「実行」で開始する、issue #226）。到達不能なら通知する
  *   - 新しい目標は中継点なしで経路を求める（前の目標の中継点は引き継がない）
@@ -31,10 +32,13 @@ import { GRID } from '../../../../../constants'
  *     ここでは扱わない（ui-jurisdiction）
  * - 経路提示中に目標セルを再クリックした場合は目標設定をキャンセルする（タッチ操作向け、
  *   ESC の代替）。キャンセルは提示ではないため `Expedition-propose-path` を発行しない
+ *
+ * @param addMoveIntent 隣のマスへの移動の企図を足す
  */
-export const useCellClickEventListener = (): void => {
+export const useCellClickEventListener = (
+  addMoveIntent: AddMoveIntent,
+): void => {
   const actorsStoreApi = useActorsStoreApi()
-  const hexStageHandleRef = useHexStageHandleRef()
   const waypointFlowStoreApi = useWaypointFlowStoreApi()
   const addNotification = useNotifications((state) => state.addNotification)
   const expeditionEventDispatcher = useExpeditionEventDispatcher()
@@ -98,13 +102,14 @@ export const useCellClickEventListener = (): void => {
         await match(kind)
           // 現在マス: 移動でも目標でもないため何もしない
           .with('current', () => {})
-          .with('move', async () => {
-            /** 移動できたか（進入不可なら拒否される） */
-            const moved = hexStageHandleRef.current?.moveTo(cell) ?? false
-
-            // 移動を拒否された: 目標として扱う
-            if (!moved) await proposeObjective()
-          })
+          .with('move', () =>
+            match(addMoveIntent(cell))
+              // 進入できず企図を足せない: 目標として扱う
+              .with('blocked', proposeObjective)
+              // 企図を足した・企図の進行中: 何もしない
+              .with('added', 'busy', () => {})
+              .exhaustive(),
+          )
           // 目標セルの再クリック: 目標設定をキャンセルする
           .with('cancel-objective', () =>
             waypointFlowStoreApi.getState().clear(),
@@ -114,9 +119,9 @@ export const useCellClickEventListener = (): void => {
       },
       [
         actorsStoreApi,
+        addMoveIntent,
         addNotification,
         expeditionEventDispatcher,
-        hexStageHandleRef,
         stageLayout,
         waypointFlowStoreApi,
       ],

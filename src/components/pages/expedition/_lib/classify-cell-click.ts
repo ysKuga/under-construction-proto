@@ -12,7 +12,7 @@ import { WaypointFlowState } from '../_stores/waypoint-flow/types'
  *
  * - `current`: 現在マス。何もしない
  * - `cancel-objective`: 経路提示中の目標セルの再クリック。目標設定をキャンセルする
- * - `move`: 隣接マス。移動を試みる（進入可否は `HexStageHandle.moveTo` が判定し、拒否されたら目標として扱う）
+ * - `move`: 隣接マス。移動を試みる（進入可否は移動の企図を足す側が判定し、進入できなければ目標として扱う）
  * - `objective`: 上記以外。目標として経路を提示する（EN 切れによる拒否・到達不能もここに含む）
  */
 export type CellClickKind =
@@ -37,7 +37,7 @@ export type CellClickContext = {
  * - 現在マス判定は `HexStage` の選択可能表示と同じ `isCellSelectable` を使う
  * - 目標セルの再クリックは隣接判定より先に見る。目標になる隣接マスは進入不可のマス
  *   （障害物・一方通行の壁）のみのため、移動を試みる前にキャンセルとして扱う
- * - 進入可否は扱わない。`moveTo` の判定と二重にしないため
+ * - 進入可否は扱わない。移動の企図を足す側の判定と二重にしないため
  * - 同期で判定できる範囲のみ扱う。EN 切れによる拒否（`Expedition-propose-path`）・
  *   到達不能（BFS）は `objective` の処理側で判定する
  *

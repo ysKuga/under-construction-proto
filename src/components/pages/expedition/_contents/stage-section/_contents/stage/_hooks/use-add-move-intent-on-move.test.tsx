@@ -9,6 +9,10 @@ import { PLAYER_ACTOR_ID } from '@/components/pages/expedition/_stage-components
 
 import { DisplaySettingsStoreProvider } from '../../../../../_stores/display-settings'
 import {
+  FollowPathStoreProvider,
+  useFollowPathStoreApi,
+} from '../../../../../_stores/follow-path'
+import {
   GameClockStoreProvider,
   useGameClockStoreApi,
 } from '../../../../../_stores/game-clock'
@@ -25,7 +29,9 @@ const Wrapper = (props: PropsWithChildren) => (
   <HexStageEventProvider>
     <DisplaySettingsStoreProvider>
       <GameClockStoreProvider>
-        <TimelineStoreProvider>{props.children}</TimelineStoreProvider>
+        <TimelineStoreProvider>
+          <FollowPathStoreProvider>{props.children}</FollowPathStoreProvider>
+        </TimelineStoreProvider>
       </GameClockStoreProvider>
     </DisplaySettingsStoreProvider>
   </HexStageEventProvider>
@@ -37,6 +43,7 @@ const setup = () => {
       useAddMoveIntentOnMove()
 
       return {
+        followPathStoreApi: useFollowPathStoreApi(),
         gameClockStoreApi: useGameClockStoreApi(),
         hexStageEventDispatcher: useHexStageEventDispatcher(),
         timelineStoreApi: useTimelineStoreApi(),
@@ -53,6 +60,11 @@ const setup = () => {
       })
     })
 
+  // 自動移動中にする
+  act(() =>
+    result.current.followPathStoreApi.getState().start([{ q: 0, r: 1 }]),
+  )
+
   return { ...result.current, moveStart }
 }
 
@@ -66,7 +78,7 @@ afterEach(() => {
 })
 
 describe('useAddMoveIntentOnMove', () => {
-  it('player の移動の開始ごとに、現在時刻から move 企図を始める', async () => {
+  it('player の自動移動の開始ごとに、現在時刻から move 企図を始める', async () => {
     const { gameClockStoreApi, moveStart, timelineStoreApi } = setup()
 
     act(() => gameClockStoreApi.getState().advance(100))
@@ -97,6 +109,15 @@ describe('useAddMoveIntentOnMove', () => {
       { at: 0, edge: 'start', intentId: 'move-1', phase: 'execution' },
       { at: duration, edge: 'end', intentId: 'move-1', phase: 'execution' },
     ])
+  })
+
+  it('自動移動中でない移動（クリックの移動）は載せない', async () => {
+    const { followPathStoreApi, moveStart, timelineStoreApi } = setup()
+
+    act(() => followPathStoreApi.getState().end())
+    await moveStart()
+
+    expect(timelineStoreApi.getState().timeline.active).toEqual([])
   })
 
   it('他の actor の移動は載せない', async () => {
