@@ -19,8 +19,8 @@ import { AddMoveIntent } from '../index.types'
  * セルのクリック（`HexStage-cell-click`）を、移動・目標設定へ振り分ける
  *
  * - クリックの分類はここに集約する。`HexStage` はクリックしたセルを発行するのみ
- * - 分類は `classifyCellClick` で行う（選択可能表示の判定と同じ元）
- * - 現在マスは何もしない
+ * - 分類は `classifyCellClick` で行う
+ * - 現在マスは `Expedition-current-cell-click` で通知する（選択肢パネルの開閉）
  * - 隣接マスは移動の企図を足す（`addMoveIntent`）
  *   - 進入不可（障害物・EN 切れ等）で足せない場合は、目標として扱う
  *   - 企図の進行中（移動中）は何もしない
@@ -100,8 +100,14 @@ export const useCellClickEventListener = (
         }
 
         await match(kind)
-          // 現在マス: 移動でも目標でもないため何もしない
-          .with('current', () => {})
+          // 現在マス: 移動でも目標でもないため、クリックを通知するのみ
+          .with(
+            'current',
+            () =>
+              void expeditionEventDispatcher['Expedition-current-cell-click'](
+                undefined,
+              ),
+          )
           .with('move', () =>
             match(addMoveIntent(cell))
               // 進入できず企図を足せない: 目標として扱う

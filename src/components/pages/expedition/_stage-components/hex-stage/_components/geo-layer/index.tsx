@@ -8,8 +8,6 @@ import {
   hexPolygonPoints,
 } from '../../_lib/hex-layout'
 
-import { useIsCellSelectable } from './_hooks/use-is-cell-selectable'
-
 /**
  * セル間の隙間を作るための縮小率
  *
@@ -53,7 +51,8 @@ type GeoLayerProps = {
  *   辺の角度によって線の実効太さが変わりセル間の隙間が不均一に見えたため、
  *   幾何学的に正確な頂点座標を計算する SVG 方式へ変更（issue #162）
  * - 選択可能マスの点線枠表示は `MoveTargetLayer`（expedition）へ委譲する。
- *   ここでは選択可能セル（`useIsCellSelectable`、現在セル以外）の `cursor: pointer` のみ付与する（issue #137）
+ *   ここでは全セルのクリックを発行するため、全セルへ `cursor: pointer` を付ける。
+ *   クリックで何が起きるかは購読側が決める
  * - `interactive=false` のセルは非対話の `<div>` で描画する（stage-06 の
  *   `GeoLayer` と同じ方針）
  * - hover 中セルの変化は `HexStage-cell-hover` で発行する（PR #308）。購読側だけが
@@ -62,14 +61,12 @@ type GeoLayerProps = {
  *   - タッチでは解除を発行しない。\
  *     指を離すたび leave が起き、タップしたセルの情報がすぐ消えるため（PR #404）
  * - クリックは `HexStage-cell-click` で発行するのみ。分類（移動・目標設定等）は購読側が行う
- * - `React.memo` 化済み（issue-181-en backlog）。選択可能表示のため現在セル（actors store）を
- *   購読しており、移動のたび再レンダリングされる
+ * - `React.memo` 化済み（issue-181-en backlog）。actors store を購読せず、移動では再レンダリングされない
  */
 export const GeoLayer = memo((props: GeoLayerProps) => {
   const { cols, hexSize, interactive, registerVisibilityNode, rows } = props
 
   const hexStageEventDispatcher = useHexStageEventDispatcher()
-  const isCellSelectable = useIsCellSelectable()
   const bounds = computeHexGridBounds(cols, rows, hexSize)
 
   const cells = Array.from({ length: rows }).flatMap((_, row) =>
@@ -93,7 +90,6 @@ export const GeoLayer = memo((props: GeoLayerProps) => {
       style={containerStyle}
     >
       {cells.map((axial) => {
-        const selectable = isCellSelectable(axial)
         const center = hexCellCenter(axial, hexSize, bounds)
 
         const cellStyle: CSSProperties = {
@@ -132,7 +128,7 @@ export const GeoLayer = memo((props: GeoLayerProps) => {
               })
             }
             ref={(el) => registerVisibilityNode?.(axial, el)}
-            style={{ ...cellStyle, cursor: selectable ? 'pointer' : 'default' }}
+            style={{ ...cellStyle, cursor: 'pointer' }}
             type="button"
           >
             {hexagon}

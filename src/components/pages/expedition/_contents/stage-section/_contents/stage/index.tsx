@@ -26,7 +26,7 @@ import { useStage } from './index.hooks'
  *
  * - 移動の判定・位置の更新は GM の結果の処理が行う（`useEffectRegisterMoveResolver`）。
  *   `HexStage` は actors store の位置を描く。画面の移動・歩行は時計の `timeScale` に従う
- * - セルのクリック（`HexStage-cell-click`）は `useCellClickEventListener` が移動・目標設定へ振り分ける。
+ * - セルのクリック（`HexStage-cell-click`）は `useCellClickEventListener` が移動・目標設定・選択肢パネルの開閉へ振り分ける。
  *   直接移動できないセルのクリックで経路を求め `PathPreviewLayer` へ表示する（issue #137/#226）
  * - 中継点選択モード中は `HexStage` を非対話化し、`WaypointSelectLayer` がセルクリックを
  *   拾って中継点を設置/除去する（通常モードのクリックとは完全に別イベント）

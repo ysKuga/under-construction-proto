@@ -26,6 +26,12 @@ export type ExpeditionEventMap = {
     /** 選ばれた選択肢の識別子 */
     id: string
   }
+  /**
+   * player の現在セルがクリックされた
+   *
+   * - 選択肢パネルが購読して開閉する。購読がなければ何も起きない
+   */
+  'Expedition-current-cell-click': undefined
   /** 提示中の経路に沿って自動移動を開始する */
   'Expedition-execute-path': {
     /** 自動移動する経路 */

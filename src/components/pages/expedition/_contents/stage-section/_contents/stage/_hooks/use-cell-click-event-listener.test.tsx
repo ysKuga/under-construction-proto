@@ -61,10 +61,12 @@ const Wrapper = (props: PropsWithChildren) => (
  *
  * @param addMoveIntent 移動の企図を足す関数（既定は常に進入できない）
  * @param onActionRejected `Expedition-action-rejected` の購読
+ * @param onCurrentCellClick `Expedition-current-cell-click` の購読
  */
 const renderListener = (
   addMoveIntent = vi.fn<AddMoveIntent>(() => 'blocked'),
   onActionRejected = vi.fn<() => void>(),
+  onCurrentCellClick = vi.fn<() => void>(),
 ) => {
   const { result } = renderHook(
     () => {
@@ -72,6 +74,10 @@ const renderListener = (
 
       useCellClickEventListener(addMoveIntent)
       useExpeditionEventListener('Expedition-action-rejected', onActionRejected)
+      useExpeditionEventListener(
+        'Expedition-current-cell-click',
+        onCurrentCellClick,
+      )
 
       return {
         dispatcher,
@@ -86,14 +92,15 @@ const renderListener = (
   const click = (cell: HexCell) =>
     act(() => result.current.dispatcher['HexStage-cell-click']({ cell }))
 
-  return { addMoveIntent, click, onActionRejected, result }
+  return { addMoveIntent, click, onActionRejected, onCurrentCellClick, result }
 }
 
-test('現在マスのクリックでは移動も目標設定もしない', async () => {
-  const { addMoveIntent, click, result } = renderListener()
+test('現在マスのクリックでは通知のみ行い、移動も目標設定もしない', async () => {
+  const { addMoveIntent, click, onCurrentCellClick, result } = renderListener()
 
   await click({ q: 0, r: 0 })
 
+  expect(onCurrentCellClick).toHaveBeenCalledTimes(1)
   expect(addMoveIntent).not.toHaveBeenCalled()
   expect(result.current.waypointFlow.getState().flowState).toBe('idle')
 })
@@ -120,11 +127,12 @@ test('隣接マスでも進入できなければ目標として経路を提示�
 })
 
 test('非隣接マスでは移動の企図を足さない', async () => {
-  const { addMoveIntent, click } = renderListener()
+  const { addMoveIntent, click, onCurrentCellClick } = renderListener()
 
   await click({ q: 2, r: 0 })
 
   expect(addMoveIntent).not.toHaveBeenCalled()
+  expect(onCurrentCellClick).not.toHaveBeenCalled()
 })
 
 test('経路提示中に目標セルを再クリックすると目標設定をキャンセルする', async () => {
