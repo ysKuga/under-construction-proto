@@ -25,7 +25,7 @@ import {
   TimelineStoreProvider,
   useTimelineStoreApi,
 } from '../../../../../_stores/timeline'
-import { AddMoveIntent } from '../index.types'
+import { AddMoveIntent, HandleFollowPathEnd } from '../index.types'
 
 import { useAddMoveIntent } from './use-add-move-intent'
 import { useEffectRegisterMoveResolver } from './use-effect-register-move-resolver'
@@ -60,11 +60,16 @@ const setup = () => {
   const handleCellChange = vi.fn<(cell: HexCell) => void>(() => {
     calls.push('cell-change')
   })
+  const handleFollowPathEnd = vi.fn<HandleFollowPathEnd>()
   const { result } = renderHook(
     () => {
       const moveSituation = useMoveSituation()
 
-      useEffectRegisterMoveResolver(moveSituation, handleCellChange)
+      useEffectRegisterMoveResolver(
+        moveSituation,
+        handleCellChange,
+        handleFollowPathEnd,
+      )
       useHexStageEventListener('HexStage-move-start', () => {
         calls.push('move-start')
       })

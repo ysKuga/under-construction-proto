@@ -11,7 +11,6 @@ import { usePlayerActivityStore } from '../../../../_stores/player-activity'
 import { useWaypointFlowStore } from '../../../../_stores/waypoint-flow'
 
 import { useAddMoveIntent } from './_hooks/use-add-move-intent'
-import { useAddMoveIntentOnMove } from './_hooks/use-add-move-intent-on-move'
 import { useArriveAtGoalOnCellReach } from './_hooks/use-arrive-at-goal-on-cell-reach'
 import { useCanEnterCell } from './_hooks/use-can-enter-cell'
 import { useCancelWaypointFlowOnEscape } from './_hooks/use-cancel-waypoint-flow-on-escape'
@@ -22,6 +21,7 @@ import { useEnergySpotUseEventListener } from './_hooks/use-energy-spot-use-even
 import { useHandleCellChange } from './_hooks/use-handle-cell-change'
 import { useHandleFollowPathEnd } from './_hooks/use-handle-follow-path-end'
 import { useHandleWaypointCellClick } from './_hooks/use-handle-waypoint-cell-click'
+import { useHasNextMove } from './_hooks/use-has-next-move'
 import { useMoveSituation } from './_hooks/use-move-situation'
 import { useRecordHistoryOnEnergyDepleted } from './_hooks/use-record-history-on-energy-depleted'
 import { useRegisterPlayerEnergyOut } from './_hooks/use-register-player-energy-out'
@@ -76,6 +76,7 @@ export const useStage = (): UseStageReturn => {
   const { canEnterCell, canEnterCellPerceived } = useCanEnterCell()
   const handleCellChange = useHandleCellChange()
   const handleFollowPathEnd = useHandleFollowPathEnd()
+  const hasNextMove = useHasNextMove()
   const moveSituation = useMoveSituation()
   const addMoveIntent = useAddMoveIntent(moveSituation)
   const handleWaypointCellClick = useHandleWaypointCellClick()
@@ -86,14 +87,17 @@ export const useStage = (): UseStageReturn => {
   } = useVisibilityNodeRegistrars()
 
   useRegisterPlayerEnergyOut()
-  useEffectRegisterMoveResolver(moveSituation, handleCellChange)
+  useEffectRegisterMoveResolver(
+    moveSituation,
+    handleCellChange,
+    handleFollowPathEnd,
+  )
   useCellClickEventListener(addMoveIntent)
   useCancelWaypointFlowOnEscape()
   useClearWaypointFlowOnEnergyDepleted()
   useRecordHistoryOnEnergyDepleted()
   useResetToCheckpointEventListener()
   useSetPlayerActivityOnMove()
-  useAddMoveIntentOnMove()
   useEnergySpotUseEventListener()
 
   // 経路プレビューの点は、bot がマスの中心に着いた時点で消す（進行の記録を到達時に行う）
@@ -108,8 +112,8 @@ export const useStage = (): UseStageReturn => {
     displayMode,
     enableWalking,
     handleCellChange,
-    handleFollowPathEnd,
     handleWaypointCellClick,
+    hasNextMove,
     interactive:
       operateStageAllowed && !waypointSelecting && !isAutoMoving && !isCharging,
     legSwingAngle,

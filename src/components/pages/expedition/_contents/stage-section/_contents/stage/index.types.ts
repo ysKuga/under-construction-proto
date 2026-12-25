@@ -29,6 +29,13 @@ export type EnterGuard = {
   kind: 'perceived' | 'resultOnly'
 }
 
+/**
+ * 自動移動の終了時の処理
+ *
+ * - 途中で止まった場合、進入できなかったセルを受け取る
+ */
+export type HandleFollowPathEnd = (blockedCell?: HexCell) => void
+
 export type UseStageReturn = {
   /** 歩行中の体の上下の最大持ち上げ量(world) */
   bodyBobHeight: number
@@ -49,10 +56,10 @@ export type UseStageReturn = {
   enableWalking: boolean
   /** 現在地セル変更時（移動成立時） */
   handleCellChange: (cell: HexCell) => void
-  /** 自動移動の終了時 */
-  handleFollowPathEnd: (blockedCell?: HexCell) => void
   /** 中継点選択モード中のセルクリック時 */
   handleWaypointCellClick: (cell: HexCell) => void
+  /** player の次の移動が控えているか（自動移動の途中の到着では、停止を知らせない） */
+  hasNextMove: () => boolean
   /** `HexStage` を操作可能にするか（中継点選択中・自動移動中・補給中・ゴール到達後は不可） */
   interactive: boolean
   /** walking の脚振り角の振幅(rad) */

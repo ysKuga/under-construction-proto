@@ -90,6 +90,12 @@ type HexStageProps = PropsWithChildren<{
    *   方式（find-path proto-01 の `useFindPathTick` 等）の方が相性がよい
    */
   enableWalking?: boolean
+  /**
+   * player の次の移動が控えているか（省略時は控えていない）
+   *
+   * - `true` の間の到着は移動の途中とみなし、`HexStage-move-stop` を発行しない
+   */
+  hasNextMove?: () => boolean
   /** 六角形の外接円半径 (px) */
   hexSize: number
   /**
@@ -205,6 +211,7 @@ export const HexStage = (props: HexStageProps) => {
     children,
     cols,
     enableWalking = false,
+    hasNextMove,
     hexSize,
     initialTiltDeg = 0,
     interactive = true,
@@ -291,11 +298,14 @@ export const HexStage = (props: HexStageProps) => {
       // 自動移動の途中の到着: 停止は useFollowPath の終了通知側で行う
       if (notifyArrived()) return
 
+      // 次の移動が控えている: 移動の途中のため停止を通知しない
+      if (hasNextMove?.()) return
+
       void hexStageEventDispatcher['HexStage-move-stop']({
         actorId: PLAYER_ACTOR_ID,
       })
     },
-    [notifyArrived, hexStageEventDispatcher],
+    [hasNextMove, notifyArrived, hexStageEventDispatcher],
   )
 
   /**
