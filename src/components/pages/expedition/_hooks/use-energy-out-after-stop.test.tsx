@@ -91,6 +91,40 @@ describe('useEnergyOutAfterStop', () => {
     expect(energyOut).not.toHaveBeenCalled()
   })
 
+  it('停止の直後に初めて呼ばれても、停止の ENERGY_OUT_DELAY_MS 後に呼ぶ', async () => {
+    const { callEnergyOut, energyOut, moveStart, moveStop } = renderAfterStop()
+
+    await moveStart()
+    await moveStop()
+    act(() => vi.advanceTimersByTime(1))
+    await callEnergyOut()
+    act(() => vi.advanceTimersByTime(ENERGY_OUT_DELAY_MS - 2))
+
+    expect(energyOut).not.toHaveBeenCalled()
+
+    act(() => vi.advanceTimersByTime(1))
+
+    expect(energyOut).toHaveBeenCalledTimes(1)
+  })
+
+  it('待ち時間中に再び動いて止まったら、最後の停止から数える', async () => {
+    const { callEnergyOut, energyOut, moveStart, moveStop } = renderAfterStop()
+
+    await moveStart()
+    await moveStop()
+    act(() => vi.advanceTimersByTime(ENERGY_OUT_DELAY_MS - 1))
+    await moveStart()
+    await moveStop()
+    await callEnergyOut()
+    act(() => vi.advanceTimersByTime(ENERGY_OUT_DELAY_MS - 1))
+
+    expect(energyOut).not.toHaveBeenCalled()
+
+    act(() => vi.advanceTimersByTime(1))
+
+    expect(energyOut).toHaveBeenCalledTimes(1)
+  })
+
   it('停止の二重通知でも 1 回だけ呼ぶ', async () => {
     const { callEnergyOut, energyOut, moveStart, moveStop } = renderAfterStop()
 
