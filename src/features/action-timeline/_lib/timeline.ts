@@ -2,6 +2,9 @@ import {
   ActiveIntent,
   AdvanceTimelineResult,
   Intent,
+  IntentOutcome,
+  OutcomeResolvers,
+  StepTimelineResult,
   TimelineLogEntry,
   TimelineState,
 } from '../types'
@@ -18,7 +21,7 @@ const startIntent = (intent: Intent, at: number): ActiveIntent => ({
  * 企図を現在時刻から始める
  *
  * - actor に進行中・順番待ちの企図があれば、順番待ちの末尾へ足す
- * - 開始の記録は `advanceTimeline` が行う
+ * - 開始の記録は `stepTimeline` が行う
  *
  * @param state タイムラインの状態
  * @param intent 追加する企図
@@ -75,10 +78,126 @@ const advancePhase = (item: ActiveIntent): ActiveIntent | undefined => {
 }
 
 /**
+ * 結果を受けた actor の決断。順番待ちの企図のうち、続けるものを返す
+ *
+ * - 望まない結果なら、その actor の順番待ちを全て取り下げて止まる
+ */
+const decideQueued = (
+  queued: Intent[],
+  actorId: Intent['actorId'],
+  outcome: IntentOutcome | undefined,
+) =>
+  outcome?.isSuccess === false
+    ? queued.filter((intent) => intent.actorId !== actorId)
+    : queued
+
+/**
+ * 時刻 until までの次の出来事（段階の開始・終了）を 1 つだけ進める
+ *
+ * - 実行の段階は、結果の処理の `getDelay` の時間で終え、その時点で結果を決める
+ * - 最後の段階を終えた企図は進行中から除き、同じ actor の順番待ちの先頭をその時刻から始める
+ *
+ * @param state タイムラインの状態
+ * @param until 進める先の時刻
+ * @param resolvers 結果の処理の一覧
+ * @returns until までに出来事がなければ `undefined`
+ */
+export const stepTimeline = (
+  state: TimelineState,
+  until: number,
+  resolvers: OutcomeResolvers = {},
+): StepTimelineResult | undefined => {
+  /** 次に出来事が起きる企図 */
+  const current = findNext(state.active)
+
+  // until までに出来事がない: 進めない
+  if (!isDue(current, until)) return undefined
+
+  const { intent } = current
+  /** 出来事の時刻 */
+  const at = getEventAt(current)
+  /** 今の段階 */
+  const { phase } = intent.phases[current.phaseIndex]
+  /** 結果の処理（実行の段階のみ） */
+  const resolver =
+    phase === 'execution' && intent.action
+      ? resolvers[intent.action.kind]
+      : undefined
+
+  // 段階の開始: 開始を記録し、実行なら結果の発生する時刻を段階の終わりにする
+  if (!current.phaseStarted) {
+    /** 開始を記録した企図 */
+    const started: ActiveIntent = {
+      ...current,
+      phaseEndsAt: resolver?.getDelay
+        ? at + resolver.getDelay(intent)
+        : current.phaseEndsAt,
+      phaseStarted: true,
+    }
+
+    return {
+      entry: { at, edge: 'start', intentId: intent.id, phase },
+      intent,
+      state: {
+        ...state,
+        active: state.active.map((item) => (item === current ? started : item)),
+        now: at,
+      },
+    }
+  }
+
+  /** 実行に対する結果 */
+  const outcome = resolver?.resolve(intent)
+  /** 続ける順番待ちの企図 */
+  const queued = decideQueued(state.queued, intent.actorId, outcome)
+  /** 段階の終了の記録 */
+  const entry: TimelineLogEntry = {
+    at,
+    edge: 'end',
+    intentId: intent.id,
+    phase,
+    ...(outcome && { outcome }),
+  }
+  /** 次の段階へ進めた企図。最後の段階を終えた場合は `undefined` */
+  const advanced = advancePhase(current)
+
+  // 段階が残る: 進めた企図へ差し替える
+  if (advanced) {
+    return {
+      entry,
+      intent,
+      state: {
+        active: state.active.map((item) =>
+          item === current ? advanced : item,
+        ),
+        now: at,
+        queued,
+      },
+    }
+  }
+
+  // 最後の段階を終えた: 進行中から除き、同じ actor の順番待ちの先頭を終えた時刻から始める
+  /** 同じ actor の順番待ちの先頭 */
+  const following = queued.find(({ actorId }) => actorId === intent.actorId)
+  /** 他の進行中の企図 */
+  const others = state.active.filter((item) => item !== current)
+
+  return {
+    entry,
+    intent,
+    state: {
+      active: following ? [...others, startIntent(following, at)] : others,
+      now: at,
+      queued: queued.filter((item) => item !== following),
+    },
+  }
+}
+
+/**
  * 時刻を進め、段階を始め・所要時間の経過した段階を順に終える
  *
  * - 始めた・終えた段階を時刻順に記録として返す
- * - 最後の段階を終えた企図は進行中から除き、同じ actor の順番待ちの先頭をその時刻から始める
+ * - 結果の処理は扱わない（store の `advance` が扱う）
  *
  * @param state タイムラインの状態
  * @param until 進める先の時刻
@@ -89,54 +208,16 @@ export const advanceTimeline = (
 ): AdvanceTimelineResult => {
   /** 始めた・終えた段階の記録 */
   const emitted: TimelineLogEntry[] = []
-  /** 進行中の企図 */
-  let active = state.active
-  /** 順番待ちの企図 */
-  let queued = state.queued
-  /** 次に出来事が起きる企図 */
-  let next = findNext(active)
+  /** 進めた後の状態 */
+  let current = state
+  /** 次の出来事 */
+  let step = stepTimeline(current, until)
 
-  while (isDue(next, until)) {
-    /** 出来事が起きる企図 */
-    const current = next
-    /** 今の段階 */
-    const { phase } = current.intent.phases[current.phaseIndex]
-
-    emitted.push({
-      at: getEventAt(current),
-      edge: current.phaseStarted ? 'end' : 'start',
-      intentId: current.intent.id,
-      phase,
-    })
-
-    /** 出来事の後の企図。最後の段階を終えた場合は `undefined` */
-    const updated = current.phaseStarted
-      ? advancePhase(current)
-      : { ...current, phaseStarted: true }
-
-    // 段階が残る: 進めた企図へ差し替える
-    if (updated) {
-      active = active.map((item) => (item === current ? updated : item))
-      next = findNext(active)
-
-      continue
-    }
-
-    // 最後の段階を終えた: 進行中から除き、同じ actor の順番待ちの先頭を終えた時刻から始める
-    /** 同じ actor の順番待ちの先頭 */
-    const following = queued.find(
-      ({ actorId }) => actorId === current.intent.actorId,
-    )
-
-    active = active.filter((item) => item !== current)
-
-    if (following) {
-      queued = queued.filter((intent) => intent !== following)
-      active = [...active, startIntent(following, current.phaseEndsAt)]
-    }
-
-    next = findNext(active)
+  while (step) {
+    emitted.push(step.entry)
+    current = step.state
+    step = stepTimeline(current, until)
   }
 
-  return { emitted, state: { active, now: until, queued } }
+  return { emitted, state: { ...current, now: until } }
 }
