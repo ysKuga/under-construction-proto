@@ -3,7 +3,7 @@
 - [ ] PR を積んで導入する
   1. Actor の歩行を、GM の側が actors store へ書く今のアクションの反映にする
      1. `MoveTimingReadout` の画面の到着を `HexStage-cell-reach` で受ける: [design.md](_pr/pr-465-action-timeline-readout-cell-reach/design.md)
-     2. actors store へ actor ごとの今のアクションを足す
+     2. actors store へ actor ごとの今のアクションを足す: [design.md](_pr/pr-466-action-timeline-current-action/design.md)
      3. 移動の結果の処理で、今のアクションを書く・消す
      4. `Actor` を、今のアクションが移動の間だけ歩く形へ替える
      5. `HexStage-move-stop` を移動の結果の処理が発行し、HexStage の `hasNextMove`・`onArrived` を除く
