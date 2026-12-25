@@ -86,3 +86,12 @@
 - 2026-12-25（画面の移動と時計）: 画面の移動・歩行は時計（`timeScale`）に従う
   - 停止では足踏みもその位置で止まり、減速では移動・歩行とも遅くなる
   - 上記「経路の実行の挙動」の「画面の移動の速さは変えない」を改める
+- 2026-12-25（Actor の歩行）: 歩行を actors store の今のアクションの反映にし、停止の通知を移動の結果の処理から出す形にした（PR #465〜#470）
+  - [_closed/pr-465-action-timeline-readout-cell-reach/design.md](_closed/pr-465-action-timeline-readout-cell-reach/design.md)
+  - [_closed/pr-466-action-timeline-current-action/design.md](_closed/pr-466-action-timeline-current-action/design.md)
+  - [_closed/pr-467-action-timeline-move-current-action/design.md](_closed/pr-467-action-timeline-move-current-action/design.md)
+  - [_closed/pr-468-action-timeline-walk-on-action/design.md](_closed/pr-468-action-timeline-walk-on-action/design.md)
+  - [_closed/pr-469-action-timeline-move-stop-by-outcome/design.md](_closed/pr-469-action-timeline-move-stop-by-outcome/design.md)
+  - [_closed/pr-470-action-timeline-remove-arrival/design.md](_closed/pr-470-action-timeline-remove-arrival/design.md)
+- 2026-12-25（timeScale の変更の時点）: アクションの途中で変えても、画面の移動・歩行へその場で効かせる
+  - 停止から EN 切れの演出までの 300ms は実時間のまま。EN 切れを企図にする時に従わせる
