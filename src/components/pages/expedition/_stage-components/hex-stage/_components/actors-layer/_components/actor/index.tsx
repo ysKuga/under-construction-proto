@@ -19,6 +19,7 @@ import {
 import { computeWalkCycleSec } from '../../../../_lib/walk-cycle'
 import { useActorsStore } from '../../../../_stores/actors'
 
+import { useEffectEnergyOutOnAction } from './_hooks/use-effect-energy-out-on-action'
 import { useEffectMotionOnMove } from './_hooks/use-effect-motion-on-move'
 import { useEffectPositionTimeScale } from './_hooks/use-effect-position-time-scale'
 
@@ -100,6 +101,7 @@ const BASE_SPEED_APPROACH_RATE = 10
  *   `ActorsLayer` と同一手法）
  * - 移動の指示（store の位置の更新）を受けて自身で向きを変え、今のアクションが移動の間だけ
  *   歩く（`useEffectMotionOnMove`）
+ * - 今のアクションが EN 切れの間だけ予防姿勢をとる（`useEffectEnergyOutOnAction`）
  * - 移動種別が `warp` のときは `left`/`top` の transition を 0ms にし、移動先へ即座に
  *   描画する（issue #289）
  * - `walking` action の脚振り周期(`cycleSec`)を `moveDurationMs` と連動させる。
@@ -159,6 +161,8 @@ export const Actor = memo((props: ActorProps) => {
     rows,
     enableWalking,
   )
+
+  useEffectEnergyOutOnAction(eventTarget, currentAction)
 
   useEffectCellReach(
     actorId,

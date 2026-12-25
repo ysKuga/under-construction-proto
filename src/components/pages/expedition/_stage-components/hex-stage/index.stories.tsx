@@ -11,6 +11,7 @@ import {
 import { HexStageEventProvider, useHexStageEventListener } from './_events'
 import { colRowToAxial, HexCell } from './_lib/hex'
 import { ActorsStoreProvider, useActorsStore } from './_stores/actors'
+import { ActorActionKind } from './_stores/actors/types'
 
 import { HexStage as StoryComponent } from '.'
 
@@ -183,13 +184,13 @@ export const Warp: Story = {
   render: (args) => <WarpRender {...args} />,
 }
 
-/** 移動・歩行の時間の進む速さを変えられる story 用 render */
+/** 時間の進む速さと、今のアクションを変えられる story 用 render */
 const TimeScaleRender = (args: Story['args']) => {
   /** 時間の進む速さ */
   const [timeScale, setTimeScale] = useState(1)
-  /** 歩行中か（今のアクションが移動か） */
-  const isWalking = useActorsStore(
-    (state) => state.currentActions[PLAYER_ACTOR_ID] === 'move',
+  /** 今のアクション */
+  const currentAction = useActorsStore(
+    (state) => state.currentActions[PLAYER_ACTOR_ID],
   )
   /** 今のアクションを変える */
   const setCurrentAction = useActorsStore((state) => state.setCurrentAction)
@@ -208,17 +209,20 @@ const TimeScaleRender = (args: Story['args']) => {
         />
       </label>
       <label>
-        <input
-          checked={isWalking}
+        今のアクション
+        <select
           onChange={(e) =>
             setCurrentAction(
               PLAYER_ACTOR_ID,
-              e.target.checked ? 'move' : undefined,
+              (e.target.value || undefined) as ActorActionKind | undefined,
             )
           }
-          type="checkbox"
-        />
-        歩行
+          value={currentAction ?? ''}
+        >
+          <option value="">なし</option>
+          <option value="move">移動（足踏み）</option>
+          <option value="energy-out">EN 切れ（予防姿勢）</option>
+        </select>
       </label>
       <HexStageWithAdjacentMove {...args} timeScale={timeScale} />
       <ReachLog />
@@ -226,7 +230,7 @@ const TimeScaleRender = (args: Story['args']) => {
   )
 }
 
-// 停止(0)では移動・足踏みともその位置で止まり、戻すと続きから動く。途中で確かめやすいよう移動を遅くする
+// 停止(0)では移動・足踏み・予防姿勢ともその位置で止まり、戻すと続きから動く。途中で確かめやすいよう移動を遅くする
 export const TimeScale: Story = {
   args: { ...DEFAULT_ARGS, enableWalking: true, moveDurationMs: 1200 },
   decorators: [
