@@ -1,7 +1,7 @@
 # docs/concept/implementation/action-timeline
 
 actor の企図を時間軸上へ並べ、ゲームマスター（GM）が時間順に裁定して結果を確定させる構想について。\
-未実装（issue #435）。
+一部実装（issue #435）。
 
 ## 背景
 
@@ -35,6 +35,11 @@ actor の企図を時間軸上へ並べ、ゲームマスター（GM）が時間
 - 企図: 決断した行動をタイムラインへ足す。意思決定は終わっている
 - 結果: 企図・実行に対して GM が返す
   - 企図・実行そのものは拒まない
+  - 結果は、結果の発生する時点で決まる
+    - 壁に接している: 即時（体を動かす数十 ms 等）
+    - 壁と距離がある: 壁に接触した時点
+  - 望まない結果の後は、actor が決断し直す
+    - 既定の決断: 順番待ちの企図を取り下げて止まる
 
 #### 例: 進入できないマスへの移動
 
@@ -56,6 +61,10 @@ actor の企図を時間軸上へ並べ、ゲームマスター（GM）が時間
   - 対象を読み取り、クリックによる企図の追加を行わない（既存の挙動）
 - 確認のダイアログを出す
 
+規則は付け外しを容易にする。
+
+- 特殊な状況・actor の属性や性質によって、作用する規則が変わるため
+
 規則は actor が認識している情報に基づき、結果は実体に基づく。\
 両者は食い違いうる（見た目は移動不可だが通行できるマス等）。
 
@@ -66,6 +75,7 @@ actor の企図を時間軸上へ並べ、ゲームマスター（GM）が時間
 - 各段階の所要時間は、企図の定義に持つ
 - 段階は所要時間の経過で終わる
   - 演出の完了通知では終わらせない
+  - 実行の段階は、結果の処理が結果の発生までの時間を返せば、その時間で終わる
 - `interruptibleUntil` までの段階は、他の企図からの割込みを受ける
 
 ### 演出
@@ -76,6 +86,7 @@ actor の企図を時間軸上へ並べ、ゲームマスター（GM）が時間
 ### 役割
 
 - GM: 裁定のみ。行動を決めない
+  - 望まない結果の後の既定の決断（残りの企図の取り下げ）のみ、中核が代行する
 - actor（プレイヤー・AI）: 企図を出す・差し替える
   - GM は actor へ決める機会を通知する（相手の企図が見えた時・被弾した時 等）
 - 演出・UI: タイムライン・記録のみ購読する
@@ -102,15 +113,22 @@ type LogEntry = {
   cause?: string
 }
 
-/** 時刻 until まで進め、新しい状態と確定した出来事を返す */
-type Advance = (
+/** 時刻 until までの次の出来事を 1 つ進める */
+type Step = (
   state: TimelineState,
   until: number,
-  resolvers: Resolver[],
-) => { state: TimelineState; emitted: LogEntry[] }
+  resolvers: Record<ActionKind, OutcomeResolver>,
+) => { entry: LogEntry; state: TimelineState } | undefined
 
-/** 企図の実行に対する結果を決める（アクションの種類ごと） */
-type Resolver = (intent: Intent, state: TimelineState) => Outcome
+/** 企図の実行に対する結果の処理（アクションの種類ごと） */
+type OutcomeResolver = {
+  /** 実行の開始から結果が発生するまでの時間 */
+  getDelay?: (intent: Intent) => number
+  /** 結果の発生する時点で、結果を決める */
+  resolve: (intent: Intent) => Outcome
+  /** 結果を store へ反映する */
+  apply?: (intent: Intent, outcome: Outcome) => void
+}
 ```
 
 ## 例: 戦闘
@@ -143,14 +161,14 @@ A（攻撃 20pt）・B（攻撃 30pt）が敵対している。
 ## 実装方針
 
 - 置き場: `src/features/action-timeline/`（ページ横断）
-- 中核は React に依存しない純粋関数（`Advance`）
-  - 同じ入力で同じ結果になる
+- 中核は React に依存しない純粋関数（`Step`）
+  - 結果の処理が読む状況も含め、同じ入力で同じ結果になる
   - 例の戦闘をそのままテストにする
 - store の更新は段階の遷移時のみ。時刻の進行は ref で持つ（[docs/performance](../../../performance/README.md)）
 - 既存の event はタイムラインの入出力として残す
   - 入力: event → 企図の追加
   - 出力: 段階の遷移 → event の発行・store の更新
-- 結果を決める処理（`Resolver`）は、アクションの種類ごとに登録する
+- 結果を決める処理（`OutcomeResolver`）は、アクションの種類ごとに登録する
   - 共有の部品へ props を足さない（[feature-addition-scope](../../../../.claude/rules/feature-addition-scope.md)）
 
 ## 未決
@@ -158,7 +176,7 @@ A（攻撃 20pt）・B（攻撃 30pt）が敵対している。
 - 同時刻の出来事の順・拮抗時の結果の決め方（戦闘の実装時）
 - 移動を企図へ移す手順
   - 現状の移動は `HexStage-move-stop`（演出の完了）で終わる
-- 規則の実装（決断の段階での介入の仕組み）
+- 規則の実装（決断の段階での介入・付け外しの仕組み）
 - 戦術の種類と、モブの決断の仕組み
 - 決める機会の通知の範囲（何を見えたとするか）
 - expedition への game-clock の導入範囲
