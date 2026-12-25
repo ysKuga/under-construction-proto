@@ -65,7 +65,7 @@ _components/
 
 特定の 1 component からのみ使う hook、その component 配下の `_hooks/` へ置く。同列・上位の `_hooks/` へ置かない。
 
-- 例: `Actor` の向き・歩行の hook → `actor/_hooks/use-motion-on-move.ts`
+- 例: `Actor` の向き・歩行の hook → `actor/_hooks/use-effect-motion-on-move.ts`
 - 複数の component から使う → 共通の親の `_hooks/`
 - 理由: PR #447 で、`Actor` 専用の hook（`use-motion-on-move`）の置き場が本ルールから読み取れず、rules-reviewer の確認を経て決めた
 
