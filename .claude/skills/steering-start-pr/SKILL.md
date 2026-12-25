@@ -62,21 +62,8 @@ gh pr create --draft --base <main or 依存先ブランチ> --assignee @me --tit
 - PR タイトルの issue 番号は手で付ける([.claude/rules/pr.md](../../rules/pr.md))
 - 本文は概要だけでよい。変更内容は [pr-create](../pr-create/SKILL.md) で完成させる
 - 発行された PR 番号を控える
-- ブランチの issue（ブランチ名の先頭の番号）の本文の PR の一覧へ、`- #<PR番号>` を足す
-  - 理由: PR #436 の作成後に手で足していた
-  - 一覧は新しい順（降順）。先頭へ足す
-    - 理由
-      - 末尾へ足すと、PR が増えるほど新しい PR を見るのにスクロールが要る
-      - 既存の issue（#393・#137 等）も降順
-      - issue #435 で末尾へ足し、昇順になった
-
-```bash
-python3 -I -B .claude/scripts/add-pr-to-issue.py <issue番号> <PR番号>
-```
-
-- 既に載っている PR は足さない
-- 手で本文を書き換えない
-  - 理由: PR #456 の追記で、既に載っていた #455 の行を重複させた
+- issue の本文の PR の一覧への追記、GitHub Actions（`.github/workflows/link-pr-to-issue.yml`）が PR の作成時に行う。手で足さない
+  - 対象: ブランチ名の先頭が issue 番号の PR
 
 ### 4. steering を作成する
 
