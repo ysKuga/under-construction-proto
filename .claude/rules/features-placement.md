@@ -3,6 +3,7 @@
 複数のページから使う機能（純粋関数・型・確認用の component 等）、`src/features/<機能>/` へ置く。
 
 - 特定のページでのみ使う → `src/components/pages/<ページ>/` 配下
+- 汎用の UI 部品（パネル・ボタン等） → `src/components/ui/<部品>/`
 - 汎用の hook・utility（機能の単位を持たない） → `src/hooks/`・`src/utils/`
 - 前例: `term-registry`
 - `src/components/` 配下で `src/features/` を import してよいのは `pages/` のみ
