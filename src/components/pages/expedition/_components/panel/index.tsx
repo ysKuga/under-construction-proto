@@ -14,7 +14,9 @@ import { PanelProps } from './index.types'
  *
  * - どこに置いても、`PanelArea` のアイコンの列へ並び、パネルは列の真下へ重なる
  * - 閉じても中身の DOM は残す（スライダー等の値を保つため）
- * - 大きさは中身に合わせ、画面の右端・下端から 16px を超えたら中身をスクロールする
+ * - 大きさは中身に合わせ、上限を超えたら中身をスクロールする
+ *   - 右: ステージの段の右端。画面の右端から 16px 以内には広げない
+ *   - 下: 画面の下端から 16px
  * - 開閉・重なり順・ピン留めは DOM へ直接反映し、再レンダリングしない
  *   - `hidden`・`aria-expanded`・`aria-pressed` は初期値のみ JSX で指定する
  * - 重なり順が変わった時は滑らせる。OS の「動きを減らす」設定では即時に切り替える
@@ -64,10 +66,12 @@ export const Panel = (props: PanelProps) => {
         className={cn(
           // 共通（見た目）: 枠・影
           'rounded border border-gray-300 bg-white p-3 shadow',
-          // 共通（配置）: 見出しの行の下に中身
-          'flex flex-col gap-2',
-          // 共通（位置）: アイコンの列の真下・左端揃え
-          'fixed mt-1 [position-anchor:--expedition-panel-area] [position-area:bottom_span-right]',
+          // 共通（配置）: 見出しの行の下に中身。中身が幅・高さの上限を押し広げないよう、最小を 0 にする
+          'grid grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-2',
+          // 共通（位置）: 隙間・左端揃え
+          'fixed mt-1 justify-self-start',
+          // 共通（anchor）: アイコンの列の真下
+          '[position-anchor:--expedition-panel-area] [position-area:bottom_span-right]',
           // 共通（動き）: 重なり順の変化を滑らせる
           'transition-[translate] duration-200 ease-out motion-reduce:transition-none',
           // 閉じている間: 隠す（DOM は残す）
@@ -104,7 +108,7 @@ export const Panel = (props: PanelProps) => {
             </button>
           </div>
         </div>
-        <div className="min-h-0 overflow-y-auto">{children}</div>
+        <div className="overflow-auto">{children}</div>
       </section>
     </>,
     areaElement,
