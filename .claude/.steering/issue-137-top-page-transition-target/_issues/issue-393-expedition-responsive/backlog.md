@@ -29,7 +29,7 @@
     - 現状: パネルごとに固定の位置へ表示し、選択肢パネルがデバッグの呼び出しボタンを覆う
   - store・共通の部品は `src/components/ui/panel/` へ作成し、設定パネルへ適用済み
   - PR（積む）
-    1. 選択肢パネルへ適用: [design](_pr/pr-490-expedition-choice-panel-apply/design.md)
+    1. 選択肢パネルへ適用: [design](_closed/pr-490-expedition-choice-panel-apply/design.md)
     2. デバッグパネルへ適用
   - (decision-records.md 2026-12-19 パネルの表示領域)
   - (decision-records.md 2026-12-26 パネルの統一)
