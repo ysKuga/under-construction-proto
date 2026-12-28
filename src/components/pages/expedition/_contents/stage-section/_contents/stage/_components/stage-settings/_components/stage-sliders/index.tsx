@@ -7,7 +7,7 @@ import { useStageSliders } from './index.hooks'
 /**
  * ステージの調整スライダー（tilt・移動時間）
  *
- * - 見出しの下へ字下げしてスライダーを置き、ポップオーバーの幅を抑える
+ * - 見出しの下へ字下げしてスライダーを置き、パネルの幅を抑える
  * - tilt は `HexStageHandle.setTilt` で床へ直接反映する（再レンダリングなし）
  * - 移動時間は `display-settings` store へ書き込み、stage content が購読して `HexStage` へ渡す
  */
