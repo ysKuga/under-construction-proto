@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 
-import { usePanelsStore, usePanelsStoreApi } from '../../_stores/panels'
+import { usePanelsStore, usePanelsStoreApi } from '../../_stores'
 
 import { useEffectSyncPanel } from './_hooks/use-effect-sync-panel'
 import { PanelProps, UsePanelReturn } from './index.types'

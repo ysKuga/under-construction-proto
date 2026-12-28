@@ -1,8 +1,9 @@
 'use client'
 
 import { HexStage } from '@/components/pages/expedition/_stage-components/hex-stage'
+import { PanelArea } from '@/components/ui/panel'
+import { cn } from '@/utils/cn'
 
-import { PanelArea } from '../../../../_components/panel-area'
 import { GoalMarkerLayer } from '../../../../_layers/goal-marker-layer'
 import { ItemLayer } from '../../../../_layers/item-layer'
 import { MoveTargetLayer } from '../../../../_layers/move-target-layer'
@@ -65,7 +66,14 @@ export const Stage = () => {
         belowFloor={
           // パネルのアイコンの列・選択肢パネルの呼び出しボタンを床の左下へ重ねる（パネルを bot の状態表示の z-10 より手前に出す）
           <div className="relative">
-            <div className="absolute bottom-full left-0 z-20 flex gap-1">
+            <div
+              className={cn(
+                // 共通（配置）: 床の左下へ横並び
+                'absolute bottom-full left-0 z-20 flex gap-1',
+                // 共通（パネル）: 右の上限をステージの段の右端にする
+                '[--panel-right-limit:anchor(--expedition-stage-section_right,0px)]',
+              )}
+            >
               <PanelArea />
               <StageSettings />
               <ChoicePanelContent />

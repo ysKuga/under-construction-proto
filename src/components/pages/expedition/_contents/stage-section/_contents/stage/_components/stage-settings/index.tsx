@@ -2,7 +2,7 @@
 
 import { Settings } from 'lucide-react'
 
-import { Panel } from '../../../../../../_components/panel'
+import { Panel } from '@/components/ui/panel'
 
 import { StageSliders } from './_components/stage-sliders'
 

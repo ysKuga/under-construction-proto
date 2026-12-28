@@ -1,10 +1,7 @@
 import { Meta, StoryObj } from '@storybook/nextjs-vite'
 import { Bug, ListChecks, Settings } from 'lucide-react'
 
-import { PanelsStoreProvider } from '../../_stores/panels'
-import { PanelArea } from '../panel-area'
-
-import { Panel as StoryComponent } from '.'
+import { PanelArea, PanelsStoreProvider, Panel as StoryComponent } from '.'
 
 const meta: Meta<typeof StoryComponent> = {
   component: StoryComponent,
