@@ -29,7 +29,7 @@
     - 現状: パネルごとに固定の位置へ表示し、選択肢パネルがデバッグの呼び出しボタンを覆う
   - store・共通の部品は作成し、設定パネルへ適用済み
   - PR（積む）
-    1. store・共通の部品を expedition から独立させる
+    1. store・共通の部品を expedition から独立させる: [design](_pr/pr-488-panels-feature/design.md)
     2. 選択肢パネルへ適用
     3. デバッグパネルへ適用
   - (decision-records.md 2026-12-19 パネルの表示領域)
