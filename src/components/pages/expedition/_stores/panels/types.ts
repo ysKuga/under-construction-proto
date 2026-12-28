@@ -10,6 +10,8 @@ export type OpenPanel = {
 
 /** 開いているパネルの並びを保持する store */
 export type PanelsState = {
+  /** アイコンとパネルを入れる要素（`PanelArea`）。マウント前は null */
+  areaElement: HTMLElement | null
   /**
    * パネルを閉じる。ピン留めも外れる
    *
@@ -28,6 +30,12 @@ export type PanelsState = {
    * @param id 最前面へ出すパネルの識別子
    */
   raise: (id: OpenPanel['id']) => void
+  /**
+   * アイコンとパネルを入れる要素を登録する
+   *
+   * @param areaElement 登録する要素。外す時は null
+   */
+  setAreaElement: (areaElement: HTMLElement | null) => void
   /**
    * パネルを最前面へ表示する。閉じていれば開く
    *

@@ -207,3 +207,6 @@
     4. 選択肢パネルへ適用
     5. デバッグパネルへ適用
     - store と部品は 1 つの PR の予定だったが、変更ファイルが 10 を超えるため分けた
+- 2026-12-28（パネルの store・共通の部品）: 開いているパネルの store と、中身を子として受ける共通の部品を足した（PR #485・#486）
+  - [_closed/pr-485-expedition-panels-store/design.md](_closed/pr-485-expedition-panels-store/design.md)
+  - [_closed/pr-486-expedition-panel-component/design.md](_closed/pr-486-expedition-panel-component/design.md)

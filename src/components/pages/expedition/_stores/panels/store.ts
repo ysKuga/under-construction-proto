@@ -5,6 +5,7 @@ import { PanelsState, PanelsStore } from './types'
 /** 開いているパネルの並びの store を生成する */
 export const createPanelsStore = (): PanelsStore =>
   createStore<PanelsState>((set, get) => ({
+    areaElement: null,
     close: (id) => {
       set((state) => ({
         panels: state.panels.filter((panel) => panel.id !== id),
@@ -31,6 +32,7 @@ export const createPanelsStore = (): PanelsStore =>
 
       set({ panels: [...panels.filter((panel) => panel !== target), target] })
     },
+    setAreaElement: (areaElement) => set({ areaElement }),
     show: (id) => {
       const { panels, raise } = get()
       /** 開いているか */
