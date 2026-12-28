@@ -14,7 +14,7 @@ const popoverId = useId()
 - 理由: 同じ component が 1 ページに複数出ると id が重複する
   - 例: Storybook の Docs ページ（複数の story を 1 ページに並べる）
   - 重複すると `popoverTarget` 等は最初の要素を参照し、別の component のポップオーバーが開く
-- 前例: expedition の選択肢パネル（`choice-panel`）
+- 前例: 共通のパネル（`src/components/ui/panel` の `Panel`）
 - 構成分割（[hooks.md](hooks.md)）の component でも、`index.tsx` で直接呼んでよい
   - JSX の要素同士を結ぶ値で、ロジックを持たないため
 

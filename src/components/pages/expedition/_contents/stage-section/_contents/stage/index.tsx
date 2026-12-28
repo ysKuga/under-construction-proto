@@ -33,8 +33,8 @@ import { useStage } from './index.hooks'
  * - 中継点選択モード中は `HexStage` を非対話化し、`WaypointSelectLayer` がセルクリックを
  *   拾って中継点を設置/除去する（通常モードのクリックとは完全に別イベント）
  * - 各レイヤーの DOM は visibility registry へ登録し、未到達マスを非表示にする
- * - 床の左下（`belowFloor`）へパネルのアイコンの列（`PanelArea`）と選択肢パネルの呼び出しボタンを重ねる
- * - 外枠へ anchor 名 `--expedition-stage` を付け、選択肢パネルの右端（`md` 以上）を合わせる
+ * - 床の左下（`belowFloor`）へパネルのアイコンの列（`PanelArea`）を重ねる
+ *   - anchor 名 `--expedition-panel-icons`: デバッグの呼び出しボタンを列の右隣へ置く
  */
 export const Stage = () => {
   const {
@@ -61,15 +61,17 @@ export const Stage = () => {
 
   return (
     // 床(scene)の幅へ合わせる
-    <div className="w-min [anchor-name:--expedition-stage]">
+    <div className="w-min">
       <HexStage
         belowFloor={
-          // パネルのアイコンの列・選択肢パネルの呼び出しボタンを床の左下へ重ねる（パネルを bot の状態表示の z-10 より手前に出す）
+          // パネルのアイコンの列を床の左下へ重ねる（パネルを bot の状態表示の z-10 より手前に出す）
           <div className="relative">
             <div
               className={cn(
-                // 共通（配置）: 床の左下へ横並び
-                'absolute bottom-full left-0 z-20 flex gap-1',
+                // 共通（配置）: 床の左下
+                'absolute bottom-full left-0 z-20',
+                // 共通（anchor）: デバッグの呼び出しボタンの位置の基準
+                '[anchor-name:--expedition-panel-icons]',
                 // 共通（パネル）: 右の上限をステージの段の右端にする
                 '[--panel-right-limit:anchor(--expedition-stage-section_right,0px)]',
               )}
