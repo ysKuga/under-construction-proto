@@ -65,7 +65,8 @@ export const useEffectSyncPanel = (
         const y = order * PANEL_SHIFT_PX
 
         panel.style.maxHeight = `calc(100% - ${PANEL_GAP_PX + y + PANEL_VIEWPORT_MARGIN_PX}px)`
-        panel.style.maxWidth = `calc(100% - ${x + PANEL_VIEWPORT_MARGIN_PX}px)`
+        // 右の上限: ステージの段の右端と、画面の右端からの間隔の狭い方（段が無ければ後者）
+        panel.style.right = `calc(max(${PANEL_VIEWPORT_MARGIN_PX}px, anchor(--expedition-stage-section right, 0px)) + ${x}px)`
         panel.style.translate = `${x}px ${y}px`
         panel.style.zIndex = String(order)
       }

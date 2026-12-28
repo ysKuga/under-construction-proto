@@ -2,6 +2,7 @@
 
 import { HexStage } from '@/components/pages/expedition/_stage-components/hex-stage'
 
+import { PanelArea } from '../../../../_components/panel-area'
 import { GoalMarkerLayer } from '../../../../_layers/goal-marker-layer'
 import { ItemLayer } from '../../../../_layers/item-layer'
 import { MoveTargetLayer } from '../../../../_layers/move-target-layer'
@@ -31,7 +32,7 @@ import { useStage } from './index.hooks'
  * - 中継点選択モード中は `HexStage` を非対話化し、`WaypointSelectLayer` がセルクリックを
  *   拾って中継点を設置/除去する（通常モードのクリックとは完全に別イベント）
  * - 各レイヤーの DOM は visibility registry へ登録し、未到達マスを非表示にする
- * - 床の左下（`belowFloor`）へ設定アイコン（調整スライダーのポップオーバー）と選択肢パネルの呼び出しボタンを重ねる
+ * - 床の左下（`belowFloor`）へパネルのアイコンの列（`PanelArea`）と選択肢パネルの呼び出しボタンを重ねる
  * - 外枠へ anchor 名 `--expedition-stage` を付け、選択肢パネルの右端（`md` 以上）を合わせる
  */
 export const Stage = () => {
@@ -62,9 +63,10 @@ export const Stage = () => {
     <div className="w-min [anchor-name:--expedition-stage]">
       <HexStage
         belowFloor={
-          // 設定アイコン・選択肢パネルの呼び出しボタンを床の左下へ重ねる
+          // パネルのアイコンの列・選択肢パネルの呼び出しボタンを床の左下へ重ねる（パネルを bot の状態表示の z-10 より手前に出す）
           <div className="relative">
-            <div className="absolute bottom-full left-0 z-10 flex gap-1">
+            <div className="absolute bottom-full left-0 z-20 flex gap-1">
+              <PanelArea />
               <StageSettings />
               <ChoicePanelContent />
             </div>

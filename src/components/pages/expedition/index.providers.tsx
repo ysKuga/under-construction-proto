@@ -25,6 +25,7 @@ import { GameClockStoreProvider } from './_stores/game-clock'
 import { GamePhaseStoreProvider } from './_stores/game-phase'
 import { ItemStoreProvider } from './_stores/items'
 import { MoveHistoryStoreProvider } from './_stores/move-history'
+import { PanelsStoreProvider } from './_stores/panels'
 import { PlayerActivityStoreProvider } from './_stores/player-activity'
 import { TimelineStoreProvider } from './_stores/timeline'
 import { WaypointFlowStoreProvider } from './_stores/waypoint-flow'
@@ -117,8 +118,10 @@ const StageProviders = (props: ExpeditionProvidersProps) => {
                                   <ChoicesStoreProvider>
                                     <GameClockStoreProvider>
                                       <TimelineStoreProvider>
-                                        <ExpeditionChoices />
-                                        {children}
+                                        <PanelsStoreProvider>
+                                          <ExpeditionChoices />
+                                          {children}
+                                        </PanelsStoreProvider>
                                       </TimelineStoreProvider>
                                     </GameClockStoreProvider>
                                   </ChoicesStoreProvider>
