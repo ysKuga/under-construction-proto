@@ -115,6 +115,17 @@ describe('Panel', () => {
     expect(getOpenLabels()).toEqual(['設定'])
   })
 
+  it('外側のクリックの処理で開いたパネルは、そのまま開いている', () => {
+    renderOpened()
+    screen
+      .getByRole('button', { name: '外側' })
+      .addEventListener('click', () => click('設定'))
+
+    click('外側')
+
+    expect(getOpenLabels()).toEqual(['設定'])
+  })
+
   it('クリックで消えた要素は、外側のクリックとして扱わない', () => {
     renderOpened()
 

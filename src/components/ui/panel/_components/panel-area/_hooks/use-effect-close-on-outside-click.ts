@@ -6,6 +6,7 @@ import { usePanelsStoreApi } from '../../../_stores'
  * 外側のクリックで、ピン留めしていないパネルを全て閉じる
  *
  * - アイコン・パネル（他のパネルを含む）の中のクリックは外側として扱わない
+ * - クリックされた要素の処理より先に閉じる（capture）。その処理がパネルを開いた時、後から閉じないようにするため
  */
 export const useEffectCloseOnOutsideClick = (): void => {
   const panelsStoreApi = usePanelsStoreApi()
@@ -29,8 +30,9 @@ export const useEffectCloseOnOutsideClick = (): void => {
       closeUnpinned()
     }
 
-    document.addEventListener('click', handleClick)
+    document.addEventListener('click', handleClick, { capture: true })
 
-    return () => document.removeEventListener('click', handleClick)
+    return () =>
+      document.removeEventListener('click', handleClick, { capture: true })
   }, [panelsStoreApi])
 }
