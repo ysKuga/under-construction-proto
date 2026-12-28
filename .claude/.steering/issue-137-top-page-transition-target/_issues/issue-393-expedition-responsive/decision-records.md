@@ -222,3 +222,6 @@
   - 以下も解消したため、backlog から外した
     - 外側のクリックでパネルを閉じた後、Esc で経路がキャンセルされない（All Visible で再現しないことを確認）
     - 選択肢パネルが盤面の上部のマスに重なる（床の下へ開く）
+- 2026-12-29（デバッグパネルへの適用）: デバッグパネルを共通の部品へ置き換えた（PR #491）
+  - [_closed/pr-491-expedition-debug-panel-apply/design.md](_closed/pr-491-expedition-debug-panel-apply/design.md)
+  - 設定・選択肢・デバッグの 3 つのパネルの挙動と実装が揃ったため、backlog から外した
