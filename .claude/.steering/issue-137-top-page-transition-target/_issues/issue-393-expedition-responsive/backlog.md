@@ -22,6 +22,6 @@
     - 現状: EN を 0 にしたまま約 300ms 以上押し続けて離すと閉じる（PR #434 で再現）
   - 表示領域: 設定アイコンの真下へ、開いた順に重ねる
   - store・共通の部品は `src/components/ui/panel/` へ作成し、設定・選択肢パネルへ適用済み
-  - 残り: デバッグパネルへ適用
+  - 残り: デバッグパネルへ適用: [design](_pr/pr-491-expedition-debug-panel-apply/design.md)
   - (decision-records.md 2026-12-19 パネルの表示領域)
   - (decision-records.md 2026-12-26 パネルの統一)
