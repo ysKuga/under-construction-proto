@@ -15,6 +15,8 @@ import { PanelProps } from './index.types'
  * - どこに置いても、`PanelArea` のアイコンの列へ並び、パネルは列の真下へ重なる
  * - 閉じても中身の DOM は残す（スライダー等の値を保つため）
  * - 大きさは中身に合わせ、画面の右端・下端から 16px を超えたら中身をスクロールする
+ * - 開閉・重なり順・ピン留めは DOM へ直接反映し、再レンダリングしない
+ *   - `hidden`・`aria-expanded`・`aria-pressed` は初期値のみ JSX で指定する
  * - 重なり順が変わった時は滑らせる。OS の「動きを減らす」設定では即時に切り替える
  */
 export const Panel = (props: PanelProps) => {
@@ -25,12 +27,10 @@ export const Panel = (props: PanelProps) => {
     handleIconClick,
     handlePanelClick,
     handlePinClick,
-    open,
-    panelStyle,
-    pinned,
+    iconButtonRef,
+    panelRef,
+    pinButtonRef,
   } = usePanel(props)
-  /** ピン留めボタンのアイコン（クリックで変更される先） */
-  const PinIcon = pinned ? PinOff : Pin
   /** パネルの id（呼び出しボタンの `aria-controls` から参照） */
   const panelId = useId()
 
@@ -40,7 +40,7 @@ export const Panel = (props: PanelProps) => {
     <>
       <button
         aria-controls={panelId}
-        aria-expanded={open}
+        aria-expanded={false}
         aria-label={label}
         className={cn(
           // 共通: 丸いアイコンボタン
@@ -51,6 +51,7 @@ export const Panel = (props: PanelProps) => {
           'aria-expanded:bg-gray-200',
         )}
         onClick={handleIconClick}
+        ref={iconButtonRef}
         title={label}
         type="button"
       >
@@ -64,30 +65,33 @@ export const Panel = (props: PanelProps) => {
           // 共通（見た目）: 枠・影
           'rounded border border-gray-300 bg-white p-3 shadow',
           // 共通（配置）: 見出しの行の下に中身
-          'flex-col gap-2',
+          'flex flex-col gap-2',
           // 共通（位置）: アイコンの列の真下・左端揃え
-          'fixed [position-anchor:--expedition-panel-area] [position-area:bottom_span-right]',
+          'fixed mt-1 [position-anchor:--expedition-panel-area] [position-area:bottom_span-right]',
           // 共通（動き）: 重なり順の変化を滑らせる
           'transition-[translate] duration-200 ease-out motion-reduce:transition-none',
-          // 開閉: 閉じても DOM は残す
-          open ? 'flex' : 'hidden',
+          // 閉じている間: 隠す（DOM は残す）
+          '[&[hidden]]:hidden',
         )}
+        hidden
         id={panelId}
         onClick={handlePanelClick}
-        style={panelStyle}
+        ref={panelRef}
       >
         <div className="flex items-center justify-between gap-3">
           <p className="text-sm font-bold">{label}</p>
           <div className="flex">
             <button
               aria-label="ピン留め"
-              aria-pressed={pinned}
-              className="rounded p-1 text-gray-600 hover:bg-gray-100"
+              aria-pressed={false}
+              className="group rounded p-1 text-gray-600 hover:bg-gray-100"
               onClick={handlePinClick}
-              title={pinned ? 'ピン留めを外す' : 'ピン留めする'}
+              ref={pinButtonRef}
+              title="ピン留め（外側のクリック・Esc で閉じない）"
               type="button"
             >
-              <PinIcon size={14} />
+              <Pin className="group-aria-pressed:hidden" size={14} />
+              <PinOff className="hidden group-aria-pressed:block" size={14} />
             </button>
             <button
               aria-label={`${label}を閉じる`}

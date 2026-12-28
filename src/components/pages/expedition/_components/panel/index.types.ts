@@ -1,5 +1,5 @@
 import { LucideIcon } from 'lucide-react'
-import { CSSProperties, PropsWithChildren } from 'react'
+import { PropsWithChildren, RefObject } from 'react'
 
 import { OpenPanel, PanelsState } from '../../_stores/panels/types'
 
@@ -23,10 +23,10 @@ export type UsePanelReturn = {
   handlePanelClick: () => void
   /** ピン留めボタンのクリック時。ピン留め ⇔ 解除を切り替える */
   handlePinClick: () => void
-  /** 開いているか */
-  open: boolean
-  /** パネルの位置・重なり順・大きさの上限 */
-  panelStyle: CSSProperties
-  /** ピン留め中か（外側のクリック・Esc で閉じない） */
-  pinned: boolean
+  /** 呼び出しボタン */
+  iconButtonRef: RefObject<HTMLButtonElement | null>
+  /** パネル */
+  panelRef: RefObject<HTMLElement | null>
+  /** ピン留めボタン */
+  pinButtonRef: RefObject<HTMLButtonElement | null>
 }

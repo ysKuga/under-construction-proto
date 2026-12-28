@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { Bug, Settings } from 'lucide-react'
-import { useState } from 'react'
+import { Profiler, useState } from 'react'
 
 import { PanelsStoreProvider } from '../../_stores/panels'
 import { PanelArea } from '../panel-area'
@@ -59,6 +59,31 @@ const getLayout = (name: string) => {
 }
 
 describe('Panel', () => {
+  it('開閉・最前面へ出す・ピン留めで再レンダリングしない', () => {
+    /** レンダリングの通知 */
+    const handleRender = vi.fn<() => void>()
+
+    render(
+      <PanelsStoreProvider>
+        <Profiler id="panels" onRender={handleRender}>
+          <PanelArea />
+          <Panel icon={Settings} id="settings" label="設定" />
+          <Panel icon={Bug} id="debug" label="デバッグ" />
+        </Profiler>
+      </PanelsStoreProvider>,
+    )
+    handleRender.mockClear()
+
+    click('設定')
+    click('デバッグ')
+    click('設定')
+    fireEvent.click(screen.getAllByRole('button', { name: 'ピン留め' })[0])
+    click('デバッグを閉じる')
+
+    expect(getOpenLabels()).toEqual(['設定'])
+    expect(handleRender).not.toHaveBeenCalled()
+  })
+
   it('奥のパネル内のクリックで最前面へ出し、位置も入れ替える', () => {
     renderOpened()
 
