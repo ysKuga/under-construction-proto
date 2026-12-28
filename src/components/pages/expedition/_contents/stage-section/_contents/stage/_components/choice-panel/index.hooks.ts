@@ -1,13 +1,17 @@
-import { useChoicePanelRef } from './_hooks/use-choice-panel-ref'
 import { useChoices } from './_hooks/use-choices'
+import { useEffectOpenOnChoicesChange } from './_hooks/use-effect-open-on-choices-change'
+import { useShakeOnActionRejected } from './_hooks/use-shake-on-action-rejected'
+import { useToggleOnCurrentCellClick } from './_hooks/use-toggle-on-current-cell-click'
 import { UseChoicePanelContentReturn } from './index.types'
 
-/** 登録済みの選択肢と揺れを配線する */
+/** 登録済みの選択肢と、パネルの開閉・揺れを配線する */
 export const useChoicePanelContent = (): UseChoicePanelContentReturn => {
   /** パネルへ並べる選択肢 */
   const choices = useChoices()
-  /** 選択肢パネルの imperative API。操作の拒否で揺らす */
-  const choicePanelRef = useChoicePanelRef()
+  const { contentRef } = useShakeOnActionRejected()
 
-  return { choicePanelRef, choices }
+  useEffectOpenOnChoicesChange(choices)
+  useToggleOnCurrentCellClick()
+
+  return { choices, contentRef }
 }

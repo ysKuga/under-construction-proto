@@ -27,8 +27,8 @@ const FOG_MODE_OPTIONS: readonly { label: string; value: FogMode }[] = [
  * デバッグ要素（表示設定の切替・リセット・盤面生成・スポット残量の復元・進行速度・移動の終了時刻の比較・全マップ表示・縮尺・EN 調整・歩行モーション調整）
  *
  * - 本実装（`_contents/index.tsx`）には並べず、story で基本構成と組み合わせる
- * - 呼び出しボタンは CSS anchor positioning で選択肢パネルの呼び出しボタンの右隣へ寄せる
- * - ポップオーバーは `popover="manual"`（外側のクリックで閉じない。選択肢パネルを閉じないため）
+ * - 呼び出しボタンは CSS anchor positioning でパネルのアイコンの列の右隣へ寄せる
+ * - ポップオーバーは `popover="manual"`（外側のクリックで閉じない）
  *   - 上端・左端: 呼び出しボタン。右端: ステージの段（手数の履歴等）の右端。下端: 画面端から 16px
  *   - 外枠は透明で範囲を埋め、中の枠を中身の高さにする（`max-h-full`、あふれたら縦スクロール）
  *   - 右上の × で閉じる。ピン留め・× は float で右上へ置き、中身の最初の行を回り込ませる（× の下に余白を作らないため）
@@ -65,8 +65,8 @@ export const DebugPanel = () => {
         className={cn(
           // 共通（見た目）: 丸いアイコンボタン
           'rounded-full border border-gray-300 bg-white p-1.5 text-gray-600',
-          // 共通（配置）: 選択肢パネルの呼び出しボタンの右隣
-          'absolute z-10 ml-1 [position-anchor:--expedition-choice-panel] [position-area:right]',
+          // 共通（配置）: パネルのアイコンの列の右隣
+          'absolute z-10 ml-1 [position-anchor:--expedition-panel-icons] [position-area:right]',
           // 共通（anchor）: ポップオーバーの位置の基準
           '[anchor-name:--expedition-debug-panel]',
           // hover: 背景を薄い灰色に
