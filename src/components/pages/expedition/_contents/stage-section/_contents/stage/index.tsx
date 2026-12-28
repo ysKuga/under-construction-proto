@@ -34,7 +34,6 @@ import { useStage } from './index.hooks'
  *   拾って中継点を設置/除去する（通常モードのクリックとは完全に別イベント）
  * - 各レイヤーの DOM は visibility registry へ登録し、未到達マスを非表示にする
  * - 床の左下（`belowFloor`）へパネルのアイコンの列（`PanelArea`）を重ねる
- *   - anchor 名 `--expedition-panel-icons`: デバッグの呼び出しボタンを列の右隣へ置く
  */
 export const Stage = () => {
   const {
@@ -70,8 +69,6 @@ export const Stage = () => {
               className={cn(
                 // 共通（配置）: 床の左下
                 'absolute bottom-full left-0 z-20',
-                // 共通（anchor）: デバッグの呼び出しボタンの位置の基準
-                '[anchor-name:--expedition-panel-icons]',
                 // 共通（パネル）: 右の上限をステージの段の右端にする
                 '[--panel-right-limit:anchor(--expedition-stage-section_right,0px)]',
               )}

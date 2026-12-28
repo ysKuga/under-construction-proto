@@ -96,6 +96,23 @@ describe('Panel', () => {
     expect(getLayout('デバッグ')).toEqual({ translate: '6px 0px', zIndex: '0' })
   })
 
+  it('押している間に他のパネルが最前面へ出たら、離しても覆わない', () => {
+    renderOpened()
+    click('設定')
+    /** 設定パネル内のスライダーの代わり */
+    const input = screen.getByLabelText('tilt')
+
+    fireEvent.pointerDown(input)
+    click('デバッグ')
+    fireEvent.click(input)
+    expect(getLayout('デバッグ').zIndex).toBe('1')
+
+    // 次のクリックでは最前面へ出す
+    fireEvent.pointerDown(input)
+    fireEvent.click(input)
+    expect(getLayout('設定').zIndex).toBe('1')
+  })
+
   it('× で閉じ、パネル内のクリックとして開き直さない。中身の値は残る', () => {
     renderOpened()
     fireEvent.change(screen.getByLabelText('tilt'), { target: { value: '50' } })
