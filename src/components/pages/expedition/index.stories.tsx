@@ -37,7 +37,7 @@ export const PartialFog: Story = {
   },
 }
 
-/** 基本構成へデバッグ要素（パネルのアイコンの列の右隣）を組み合わせる */
+/** 基本構成へデバッグ要素（アイコンの列へ並ぶパネル）を組み合わせる */
 export const Debug: Story = {
   render: (args) => (
     <ExpeditionProviders {...args}>

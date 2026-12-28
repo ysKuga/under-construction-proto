@@ -5,7 +5,6 @@ import { useStageSeed } from '../../_contexts/stage-seed'
 import { useDisplaySettingsStore } from '../../_stores/display-settings'
 import { useFogStore, useFogStoreApi } from '../../_stores/fog'
 
-import { useEffectCloseOnEscape } from './_hooks/use-effect-close-on-escape'
 import { UseDebugPanelReturn } from './index.types'
 
 /** 「再生成」で選ぶ seed の上限（入力欄で扱いやすい桁数に収める） */
@@ -27,13 +26,6 @@ export const useDebugPanel = (): UseDebugPanelReturn => {
   const reset = useReset()
   const { seed, setSeed } = useStageSeed()
   const seedInputRef = useRef<HTMLInputElement>(null)
-  /** ポップオーバーの要素（Esc で閉じる層の積み・外しに使う） */
-  const popoverRef = useRef<HTMLDivElement>(null)
-  /** ピン留めの checkbox（ピン留め中は Esc で閉じない） */
-  const pinInputRef = useRef<HTMLInputElement>(null)
-
-  // 開いている間、Esc で閉じる（ピン留め中を除く）
-  useEffectCloseOnEscape(popoverRef, pinInputRef)
 
   /** 入力欄の seed で盤面を生成する（数値でなければ何もしない） */
   const handleGenerateClick = useCallback(() => {
@@ -62,8 +54,6 @@ export const useDebugPanel = (): UseDebugPanelReturn => {
     handleGenerateClick,
     handleRegenerateClick,
     handleReset: reset,
-    pinInputRef,
-    popoverRef,
     seed,
     seedInputRef,
     setDisplayMode,
