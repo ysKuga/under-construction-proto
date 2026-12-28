@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 
-import { usePanelsStoreApi } from '../../../_stores/panels'
+import { usePanelsStoreApi } from '../../../_stores'
 
 /**
  * 外側のクリックで、ピン留めしていないパネルを全て閉じる

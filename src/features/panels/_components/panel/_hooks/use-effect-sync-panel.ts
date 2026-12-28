@@ -2,8 +2,8 @@ import { useEffect } from 'react'
 
 import { pushKeyLayer } from '@/hooks/use-key-layer'
 
-import { usePanelsStoreApi } from '../../../_stores/panels'
-import { OpenPanel } from '../../../_stores/panels/types'
+import { usePanelsStoreApi } from '../../../_stores'
+import { OpenPanel } from '../../../_stores/types'
 import {
   PANEL_GAP_PX,
   PANEL_SHIFT_PX,
@@ -65,8 +65,8 @@ export const useEffectSyncPanel = (
         const y = order * PANEL_SHIFT_PX
 
         panel.style.maxHeight = `calc(100% - ${PANEL_GAP_PX + y + PANEL_VIEWPORT_MARGIN_PX}px)`
-        // 右の上限: ステージの段の右端と、画面の右端からの間隔の狭い方（段が無ければ後者）
-        panel.style.right = `calc(max(${PANEL_VIEWPORT_MARGIN_PX}px, anchor(--expedition-stage-section right, 0px)) + ${x}px)`
+        // 右の上限: 使う側の指定（`--panel-right-limit`）と、画面の右端からの間隔の狭い方
+        panel.style.right = `calc(max(${PANEL_VIEWPORT_MARGIN_PX}px, var(--panel-right-limit, 0px)) + ${x}px)`
         panel.style.translate = `${x}px ${y}px`
         panel.style.zIndex = String(order)
       }

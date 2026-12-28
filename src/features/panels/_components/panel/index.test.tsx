@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { Bug, Settings } from 'lucide-react'
 import { Profiler, useState } from 'react'
 
-import { PanelsStoreProvider } from '../../_stores/panels'
+import { PanelsStoreProvider } from '../../_stores'
 import { PanelArea } from '../panel-area'
 
 import { Panel } from '.'

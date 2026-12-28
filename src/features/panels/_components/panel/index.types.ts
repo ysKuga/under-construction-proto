@@ -1,7 +1,7 @@
 import { LucideIcon } from 'lucide-react'
 import { PropsWithChildren, RefObject } from 'react'
 
-import { OpenPanel, PanelsState } from '../../_stores/panels/types'
+import { OpenPanel, PanelsState } from '../../_stores/types'
 
 export type PanelProps = PropsWithChildren<{
   /** 呼び出しボタンのアイコン */

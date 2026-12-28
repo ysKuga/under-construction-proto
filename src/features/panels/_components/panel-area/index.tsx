@@ -2,7 +2,7 @@
 
 import { cn } from '@/utils/cn'
 
-import { usePanelsStore } from '../../_stores/panels'
+import { usePanelsStore } from '../../_stores'
 
 import { useEffectCloseOnOutsideClick } from './_hooks/use-effect-close-on-outside-click'
 
@@ -23,7 +23,7 @@ export const PanelArea = () => {
         // 共通（配置）: アイコンの横並び
         'flex w-fit gap-1',
         // 共通（anchor）: パネルの位置の基準。同じページの他の列と混ざらないよう範囲を絞る
-        '[anchor-name:--expedition-panel-area] [anchor-scope:--expedition-panel-area]',
+        '[anchor-name:--panel-area] [anchor-scope:--panel-area]',
       )}
       ref={setAreaElement}
     />
