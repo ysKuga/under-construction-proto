@@ -28,6 +28,7 @@ export const Panel = (props: PanelProps) => {
     handleCloseClick,
     handleIconClick,
     handlePanelClick,
+    handlePanelPointerDown,
     handlePinClick,
     iconButtonRef,
     panelRef,
@@ -80,6 +81,7 @@ export const Panel = (props: PanelProps) => {
         hidden
         id={panelId}
         onClick={handlePanelClick}
+        onPointerDown={handlePanelPointerDown}
         ref={panelRef}
       >
         <div className="flex items-center justify-between gap-3">

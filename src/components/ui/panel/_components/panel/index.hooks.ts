@@ -22,6 +22,11 @@ export const usePanel = (props: PanelProps): UsePanelReturn => {
   const panelRef = useRef<HTMLElement>(null)
   /** ピン留めボタン */
   const pinButtonRef = useRef<HTMLButtonElement>(null)
+  /** 最後に押し始めた時点で最前面のパネルの識別子（クリックの処理後は undefined） */
+  const topIdAtPressRef = useRef<PanelProps['id'] | undefined>(undefined)
+
+  /** 最前面のパネルの識別子を返す */
+  const getTopId = () => panelsStoreApi.getState().panels.at(-1)?.id
 
   useEffectSyncPanel(props, {
     areaElement,
@@ -34,7 +39,24 @@ export const usePanel = (props: PanelProps): UsePanelReturn => {
     areaElement,
     handleCloseClick: () => panelsStoreApi.getState().close(id),
     handleIconClick: () => panelsStoreApi.getState().toggle(id),
-    handlePanelClick: () => panelsStoreApi.getState().raise(id),
+    handlePanelClick: () => {
+      /** 押し始めた時点で最前面のパネルの識別子 */
+      const topIdAtPress = topIdAtPressRef.current
+      /** 押している間に他のパネルが最前面へ出たか */
+      const isTopChanged =
+        topIdAtPress !== undefined && topIdAtPress !== getTopId()
+
+      topIdAtPressRef.current = undefined
+
+      // 他のパネルが最前面へ出た（スライダーのドラッグ中に自動で開いた等）: 覆わない
+      if (isTopChanged) return
+
+      panelsStoreApi.getState().raise(id)
+    },
+    // 押し始めでは最前面へ出さない。位置が動き、離した時にボタンから外れるため
+    handlePanelPointerDown: () => {
+      topIdAtPressRef.current = getTopId()
+    },
     handlePinClick: () => panelsStoreApi.getState().togglePin(id),
     iconButtonRef,
     panelRef,

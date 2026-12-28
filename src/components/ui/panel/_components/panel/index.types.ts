@@ -19,8 +19,10 @@ export type UsePanelReturn = {
   handleCloseClick: () => void
   /** 呼び出しボタンのクリック時。最前面なら閉じ、それ以外なら最前面へ表示する */
   handleIconClick: () => void
-  /** パネル内のクリック時。最前面へ出す */
+  /** パネル内のクリック時。最前面へ出す（押している間に他のパネルが最前面へ出た時を除く） */
   handlePanelClick: () => void
+  /** パネル内を押し始めた時。その時点で最前面のパネルを記録する */
+  handlePanelPointerDown: () => void
   /** ピン留めボタンのクリック時。ピン留め ⇔ 解除を切り替える */
   handlePinClick: () => void
   /** 呼び出しボタン */
