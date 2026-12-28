@@ -1,7 +1,7 @@
 'use client'
 
 import { HexStage } from '@/components/pages/expedition/_stage-components/hex-stage'
-import { PanelArea } from '@/features/panels'
+import { PanelArea } from '@/components/ui/panel'
 import { cn } from '@/utils/cn'
 
 import { GoalMarkerLayer } from '../../../../_layers/goal-marker-layer'
