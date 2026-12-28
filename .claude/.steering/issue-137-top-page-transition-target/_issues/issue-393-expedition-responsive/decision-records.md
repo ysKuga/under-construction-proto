@@ -212,7 +212,8 @@
   - [_closed/pr-486-expedition-panel-component/design.md](_closed/pr-486-expedition-panel-component/design.md)
 - 2026-12-28（設定パネルへの適用）: 設定パネルを共通の部品へ置き換えた（PR #487）
   - [_closed/pr-487-expedition-settings-panel/design.md](_closed/pr-487-expedition-settings-panel/design.md)
-- 2026-12-28（パネルの独立）: store・共通の部品を `src/components/ui/panel/` へ移し、他のページからも使えるようにする
+- 2026-12-28（パネルの独立）: store・共通の部品を `src/components/ui/panel/` へ移し、他のページからも使えるようにする（PR #488）
+  - [_closed/pr-488-panels-feature/design.md](_closed/pr-488-panels-feature/design.md)
   - 理由: expedition の store とステージの段の anchor 名を直接参照し、独立していなかった
   - 時期: 選択肢パネルへの適用の前。使う箇所が設定パネルのみで、書き換えが最も少ない
   - 右の上限: 使う側が CSS 変数で渡す。無ければ画面の右端から 16px
