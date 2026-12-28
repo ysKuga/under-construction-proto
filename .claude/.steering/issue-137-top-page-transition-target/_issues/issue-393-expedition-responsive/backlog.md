@@ -28,8 +28,8 @@
   - 表示領域: 設定アイコンの真下へ、開いた順に重ねる
     - 現状: パネルごとに固定の位置へ表示し、選択肢パネルがデバッグの呼び出しボタンを覆う
   - PR（積む）
-    1. 開いているパネルの store: [design](_pr/pr-485-expedition-panels-store/design.md)
-    2. 共通の部品・story: [design](_pr/pr-486-expedition-panel-component/design.md)
+    1. 開いているパネルの store: [design](_closed/pr-485-expedition-panels-store/design.md)
+    2. 共通の部品・story: [design](_closed/pr-486-expedition-panel-component/design.md)
     3. 設定パネルへ適用
     4. 選択肢パネルへ適用
     5. デバッグパネルへ適用
