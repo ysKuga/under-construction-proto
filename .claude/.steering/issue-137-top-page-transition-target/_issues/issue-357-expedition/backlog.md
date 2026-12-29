@@ -9,6 +9,7 @@
 - [ ] actors store を、actor の情報と表示に使う DOM とに分ける
   1. DOM を持つ store の作成（PR #495）
      - [_pr/pr-495-actor-elements-store/design.md](_pr/pr-495-actor-elements-store/design.md)
-  2. アンカー・コンテナの移行
+  2. アンカー・コンテナの移行（PR #496）
+     - [_pr/pr-496-actor-elements-apply/design.md](_pr/pr-496-actor-elements-apply/design.md)
   3. actors を actor ごとの情報へ変更
   4. actors store を `expedition/_stores/` へ移動
