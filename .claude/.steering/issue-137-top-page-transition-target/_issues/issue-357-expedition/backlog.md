@@ -11,5 +11,6 @@
      - [_pr/pr-495-actor-elements-store/design.md](_pr/pr-495-actor-elements-store/design.md)
   2. アンカー・コンテナの移行（PR #496）
      - [_pr/pr-496-actor-elements-apply/design.md](_pr/pr-496-actor-elements-apply/design.md)
-  3. actors を actor ごとの情報へ変更
+  3. actors を actor ごとの情報へ変更（PR #497）
+     - [_pr/pr-497-actor-info/design.md](_pr/pr-497-actor-info/design.md)
   4. actors store を `expedition/_stores/` へ移動
