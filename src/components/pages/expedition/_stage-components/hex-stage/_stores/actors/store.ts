@@ -6,19 +6,6 @@ import { HexCell } from '../../_lib/hex'
 
 import { ActorsState, ActorsStore } from './types'
 
-/** actorId → DOM の map へ el を登録する(`el=null` なら登録解除) */
-const registerElement = (
-  elements: Partial<Record<Actor['id'], HTMLDivElement>>,
-  actorId: Actor['id'],
-  el: HTMLDivElement | null,
-): Partial<Record<Actor['id'], HTMLDivElement>> => {
-  if (el !== null) return { ...elements, [actorId]: el }
-
-  return Object.fromEntries(
-    Object.entries(elements).filter(([id]) => id !== actorId),
-  )
-}
-
 /** actorId を除いた map を返す */
 const omitActor = <T extends Partial<Record<Actor['id'], unknown>>>(
   map: T,
@@ -54,22 +41,6 @@ export const createActorsStore = (
       }))
     },
     moveKinds: {},
-    overlayAnchors: {},
-    overlayContainers: {},
-    registerOverlayAnchor: (actorId, el) => {
-      set((state) => ({
-        overlayAnchors: registerElement(state.overlayAnchors, actorId, el),
-      }))
-    },
-    registerOverlayContainer: (actorId, el) => {
-      set((state) => ({
-        overlayContainers: registerElement(
-          state.overlayContainers,
-          actorId,
-          el,
-        ),
-      }))
-    },
     setCurrentAction: (actorId, action) => {
       set((state) => ({
         currentActions: action
