@@ -18,4 +18,5 @@
 - [ ] 演出を 1 つずつ足せる仕組みを作り、登場時の落下を足す
   1. 演出の仕組み（PR #493）
      - [_pr/pr-493-performance-mechanism/design.md](_pr/pr-493-performance-mechanism/design.md)
-  2. 登場時の落下（1 の上に積む）
+  2. 登場時の落下（PR #494、1 の上に積む）
+     - [_pr/pr-494-performance-drop/design.md](_pr/pr-494-performance-drop/design.md)
