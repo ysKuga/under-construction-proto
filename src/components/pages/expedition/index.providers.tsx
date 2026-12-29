@@ -66,7 +66,7 @@ type ExpeditionProvidersProps = PropsWithChildren<ExpeditionProps>
  *   基準の6近傍）」または「到達済み表示ONかつ到達済みセル」（`setShowVisited` で
  *   切替可能、既定 ON）。`HexStage`（hex タイルの表示/非表示）・`GoalMarkerLayer`
  *   （旗の表示/非表示）から読めるよう `HexStage` の外側に置く
- * - `ActorsStoreProvider`（hex 版、zustand store）は actorId ごとの現在セルを
+ * - `ActorsStoreProvider`（hex 版、zustand store）は actorId ごとの情報（現在セル・今のアクション等）を
  *   保持する Provider。`HexStage` の外側に置く（issue #181 PR-A。tick 駆動実行の
  *   追加に備え、外部からクリックを介さず actor を動かせるようにするため）。
  *   player・mob を区別せず一元管理する（issue #215）

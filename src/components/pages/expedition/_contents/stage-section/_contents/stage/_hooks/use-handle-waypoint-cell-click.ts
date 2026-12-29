@@ -24,7 +24,9 @@ import { UseStageReturn } from '../index.types'
  */
 export const useHandleWaypointCellClick =
   (): UseStageReturn['handleWaypointCellClick'] => {
-    const currentCell = useActorsStore((state) => state.actors[PLAYER_ACTOR_ID])
+    const currentCell = useActorsStore(
+      (state) => state.actors[PLAYER_ACTOR_ID].cell,
+    )
     const objectiveCell = useWaypointFlowStore((state) => state.objectiveCell)
     const waypoints = useWaypointFlowStore((state) => state.waypoints)
     const waypointFlowStoreApi = useWaypointFlowStoreApi()

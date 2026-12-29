@@ -59,10 +59,10 @@ const setup = () => {
       timeline.getState().add(intent, clock.getState().now),
     )
   /** 今の位置 */
-  const getCell = () => situation.actorsStore.getState().actors[ACTOR_ID]
+  const getCell = () => situation.actorsStore.getState().actors[ACTOR_ID].cell
   /** 今のアクション */
   const getAction = () =>
-    situation.actorsStore.getState().currentActions[ACTOR_ID]
+    situation.actorsStore.getState().actors[ACTOR_ID].currentAction
   /** 記録された結果（時刻順） */
   const getOutcomes = () =>
     timeline
@@ -225,12 +225,12 @@ describe('今のアクションと停止', () => {
     /** 変化した順の今のアクション */
     const changes: (string | undefined)[] = []
 
-    situation.actorsStore.subscribe(({ currentActions }, prev) => {
+    situation.actorsStore.subscribe(({ actors }, prev) => {
       /** 今のアクションが変わったか */
       const isChanged =
-        currentActions[ACTOR_ID] !== prev.currentActions[ACTOR_ID]
+        actors[ACTOR_ID].currentAction !== prev.actors[ACTOR_ID].currentAction
 
-      if (isChanged) changes.push(currentActions[ACTOR_ID])
+      if (isChanged) changes.push(actors[ACTOR_ID].currentAction)
     })
     followPath([
       { q: 1, r: 0 },

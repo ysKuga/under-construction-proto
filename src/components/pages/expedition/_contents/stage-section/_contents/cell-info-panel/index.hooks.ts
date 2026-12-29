@@ -56,13 +56,9 @@ export const useCellInfoPanel = (): UseCellInfoPanelReturn => {
 
   /** hover 中セルに bot がいるか */
   const isBotHovered = useActorsStore((state) => {
-    const botCell = state.actors[PLAYER_ACTOR_ID]
+    const botCell = state.actors[PLAYER_ACTOR_ID].cell
 
-    return (
-      hoveredCell !== undefined &&
-      botCell !== undefined &&
-      isSameCell(botCell, hoveredCell)
-    )
+    return hoveredCell !== undefined && isSameCell(botCell, hoveredCell)
   })
   /** hover 中セルにいる bot の EN 表示（bot がいなければ `undefined`） */
   const botEnergyStatus = useEnergyStore((state) => {

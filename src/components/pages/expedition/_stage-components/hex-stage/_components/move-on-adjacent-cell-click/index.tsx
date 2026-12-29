@@ -31,7 +31,7 @@ export const MoveOnAdjacentCellClick = () => {
         const { cell } = event.detail
 
         /** player の隣接セルか（現在セルは含まない） */
-        const isAdjacent = isHexAdjacent(actors[PLAYER_ACTOR_ID], cell)
+        const isAdjacent = isHexAdjacent(actors[PLAYER_ACTOR_ID].cell, cell)
 
         // 隣接しない: 移動しない
         if (!isAdjacent) return

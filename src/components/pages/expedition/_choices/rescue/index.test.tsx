@@ -188,7 +188,7 @@ describe('useRescueChoice', () => {
 
     // 今のアクションは `energy-out` のまま（予防姿勢へ移り終えるまで残る）
     expect(
-      result.current.actors.getState().currentActions[PLAYER_ACTOR_ID],
+      result.current.actors.getState().actors[PLAYER_ACTOR_ID].currentAction,
     ).toBe('energy-out')
     expect(result.current.choices).toEqual([])
     expect(result.current.carriedItems.getState().carriedItems).toEqual([

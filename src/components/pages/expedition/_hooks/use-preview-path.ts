@@ -18,7 +18,9 @@ import { GRID } from '../constants'
  *   `undefined` は想定外（空配列へ倒す）
  */
 export const usePreviewPath = (): HexCell[] => {
-  const currentCell = useActorsStore((state) => state.actors[PLAYER_ACTOR_ID])
+  const currentCell = useActorsStore(
+    (state) => state.actors[PLAYER_ACTOR_ID].cell,
+  )
   const objectiveCell = useWaypointFlowStore((state) => state.objectiveCell)
   const waypoints = useWaypointFlowStore((state) => state.waypoints)
   const stageLayout = useStageLayout()

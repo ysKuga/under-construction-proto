@@ -274,7 +274,7 @@ const TimeScaleRender = (args: Story['args']) => {
   const [timeScale, setTimeScale] = useState(1)
   /** 今のアクション */
   const currentAction = useActorsStore(
-    (state) => state.currentActions[PLAYER_ACTOR_ID],
+    (state) => state.actors[PLAYER_ACTOR_ID].currentAction,
   )
   /** 今のアクションを変える */
   const setCurrentAction = useActorsStore((state) => state.setCurrentAction)

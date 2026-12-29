@@ -4,17 +4,20 @@ import { Actor } from '@/types/theater/actor'
 
 import { HexCell } from '../../_lib/hex'
 
-import { ActorsState, ActorsStore } from './types'
+import { ActorInfo, ActorsState, ActorsStore } from './types'
 
-/** actorId を除いた map を返す */
-const omitActor = <T extends Partial<Record<Actor['id'], unknown>>>(
-  map: T,
+/** actorId の情報の一部を更新した map を返す（配置されていない actorId では元の map のまま） */
+const updateActor = (
+  actors: ActorsState['actors'],
   actorId: Actor['id'],
-): T =>
-  Object.fromEntries(Object.entries(map).filter(([id]) => id !== actorId)) as T
+  changes: Partial<ActorInfo>,
+): ActorsState['actors'] =>
+  actorId in actors
+    ? { ...actors, [actorId]: { ...actors[actorId], ...changes } }
+    : actors
 
 /**
- * actor 位置 store を生成する
+ * actor の情報の store を生成する
  *
  * @param initialActors 初期配置する actor 一覧(actorId → セル)
  */
@@ -22,39 +25,43 @@ export const createActorsStore = (
   initialActors: Record<Actor['id'], HexCell>,
 ): ActorsStore =>
   createStore<ActorsState>((set) => ({
-    actors: initialActors,
-    currentActions: {},
+    actors: Object.fromEntries(
+      Object.entries(initialActors).map(([id, cell]) => [
+        id,
+        { cell, eventTarget: new EventTarget() },
+      ]),
+    ),
     despawnActor: (actorId) => {
       set((state) => ({
-        actors: omitActor(state.actors, actorId),
-        currentActions: omitActor(state.currentActions, actorId),
-        eventTargets: omitActor(state.eventTargets, actorId),
+        actors: Object.fromEntries(
+          Object.entries(state.actors).filter(([id]) => id !== actorId),
+        ),
       }))
     },
-    eventTargets: Object.fromEntries(
-      Object.keys(initialActors).map((id) => [id, new EventTarget()]),
-    ),
     moveActor: (actorId, target, options) => {
       set((state) => ({
-        actors: { ...state.actors, [actorId]: target },
-        moveKinds: { ...state.moveKinds, [actorId]: options?.kind ?? 'move' },
+        actors: updateActor(state.actors, actorId, {
+          cell: target,
+          moveKind: options?.kind ?? 'move',
+        }),
       }))
     },
-    moveKinds: {},
     setCurrentAction: (actorId, action) => {
       set((state) => ({
-        currentActions: action
-          ? { ...state.currentActions, [actorId]: action }
-          : omitActor(state.currentActions, actorId),
+        actors: updateActor(state.actors, actorId, { currentAction: action }),
       }))
     },
     spawnActor: (actorId, cell) => {
       set((state) => ({
-        actors: { ...state.actors, [actorId]: cell },
-        // 既存 actorId の上書きでは、購読済みの側を切らないよう EventTarget を引き継ぐ
-        eventTargets: {
-          ...state.eventTargets,
-          [actorId]: state.eventTargets[actorId] ?? new EventTarget(),
+        actors: {
+          ...state.actors,
+          // 既存 actorId では、購読済みの側を切らないよう EventTarget を引き継ぐ
+          [actorId]: {
+            ...state.actors[actorId],
+            cell,
+            eventTarget:
+              state.actors[actorId]?.eventTarget ?? new EventTarget(),
+          },
         },
       }))
     },

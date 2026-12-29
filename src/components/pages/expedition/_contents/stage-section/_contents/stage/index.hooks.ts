@@ -32,7 +32,9 @@ import { UseStageReturn } from './index.types'
 
 /** ステージ（`HexStage` + 各レイヤー）の表示値・操作をまとめる */
 export const useStage = (): UseStageReturn => {
-  const currentCell = useActorsStore((state) => state.actors[PLAYER_ACTOR_ID])
+  const currentCell = useActorsStore(
+    (state) => state.actors[PLAYER_ACTOR_ID].cell,
+  )
   const displayMode = useDisplaySettingsStore((state) => state.displayMode)
   const enableWalking = useDisplaySettingsStore((state) => state.enableWalking)
   /** セル間移動アニメーションの所要時間(ms) */

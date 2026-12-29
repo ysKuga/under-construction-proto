@@ -35,7 +35,7 @@ export const decideEnergyAction = (
   const isDepleted = energyStore.getState().getEnergyInfo(actorId).current <= 0
 
   return (
-    match(actorsStore.getState().currentActions[actorId])
+    match(actorsStore.getState().actors[actorId].currentAction)
       // 移動中: 止まるまで決めない
       .with('move', () => undefined)
       // 予防姿勢をとっている: EN が戻っていれば復帰する

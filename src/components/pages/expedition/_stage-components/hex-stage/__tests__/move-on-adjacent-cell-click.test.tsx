@@ -46,7 +46,7 @@ const setup = () => {
     })
   /** player の位置 */
   const getCell = () =>
-    result.current.actorsStoreApi.getState().actors[PLAYER_ACTOR_ID]
+    result.current.actorsStoreApi.getState().actors[PLAYER_ACTOR_ID].cell
 
   return { click, getCell, onMoveStart }
 }

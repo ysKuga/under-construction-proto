@@ -12,6 +12,32 @@ import { HexCell } from '../../_lib/hex'
  */
 export type ActorActionKind = 'energy-out' | 'move'
 
+/** actor 1 体の情報 */
+export type ActorInfo = {
+  /** 現在セル */
+  cell: HexCell
+  /**
+   * 今のアクション。何もしていなければ `undefined`
+   *
+   * - actor の行動を決める側が書き、描画の側は読むのみ
+   */
+  currentAction?: ActorActionKind
+  /**
+   * bot と共有する EventTarget
+   *
+   * - actor の配置（初期配置・`spawnActor`）で生成する
+   * - `Actor` が bot の action の購読先にし、呼び出し元は同じ actorId で引いて\
+   *   action（腕上げ等）を dispatch する
+   */
+  eventTarget: EventTarget
+  /**
+   * 直近の移動種別
+   *
+   * - `Actor` が位置の transition の有無を切り替えるのに使う。未設定は `move` 扱い
+   */
+  moveKind?: ActorMoveKind
+}
+
 /**
  * actor の直近の移動種別
  *
@@ -22,35 +48,22 @@ export type ActorActionKind = 'energy-out' | 'move'
 export type ActorMoveKind = 'move' | 'warp'
 
 /**
- * hex グリッド上の actor(player・mob 共通)位置・今のアクションを保持する store
+ * hex グリッド上の actor(player・mob 共通)の情報を保持する store
  *
  * - 表示に使う DOM は actor-elements store が持つ
  * - player・mob を区別せず `actorId` で一元管理する。移動の判定(隣接・進入可否)は
  *   位置を更新する側の責務、ここでは state 更新のみ行う
  */
 export type ActorsState = {
-  /** actorId ごとの現在セル */
-  actors: Record<Actor['id'], HexCell>
-  /**
-   * actorId ごとの今のアクション。何もしていなければ項目が無い
-   *
-   * - actor の行動を決める側が書き、描画の側は読むのみ
-   */
-  currentActions: Partial<Record<Actor['id'], ActorActionKind>>
+  /** actorId ごとの情報 */
+  actors: Record<Actor['id'], ActorInfo>
   /** actor を取り除く */
   despawnActor: (actorId: Actor['id']) => void
-  /**
-   * actorId ごとの bot と共有する EventTarget
-   *
-   * - actor の配置（初期配置・`spawnActor`）で生成し、`despawnActor` で取り除く
-   * - `Actor` が bot の action の購読先にし、呼び出し元は同じ actorId で引いて
-   *   action（腕上げ等）を dispatch する
-   */
-  eventTargets: Record<Actor['id'], EventTarget>
   /**
    * actor を target セルへ移動する
    *
    * - `options.kind` で移動種別を指定する（省略時は `move`）
+   * - 配置されていない actorId では何もしない
    */
   moveActor: (
     actorId: Actor['id'],
@@ -58,17 +71,15 @@ export type ActorsState = {
     options?: { kind?: ActorMoveKind },
   ) => void
   /**
-   * actorId ごとの直近の移動種別
+   * actor の今のアクションを設定する。`undefined` で「何もしていない」に戻す
    *
-   * - `ActorsLayer` が位置の transition の有無を切り替えるのに使う。未設定は `move` 扱い
+   * - 配置されていない actorId では何もしない
    */
-  moveKinds: Partial<Record<Actor['id'], ActorMoveKind>>
-  /** actor の今のアクションを設定する。`undefined` で「何もしていない」に戻す */
   setCurrentAction: (
     actorId: Actor['id'],
     action: ActorActionKind | undefined,
   ) => void
-  /** actor を新規配置する(既存 actorId の場合は上書き) */
+  /** actor を新規配置する(既存 actorId の場合は現在セルのみ更新) */
   spawnActor: (actorId: Actor['id'], cell: HexCell) => void
 }
 
