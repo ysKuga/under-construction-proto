@@ -17,6 +17,7 @@ import {
   hexCellCenter,
 } from '../../../../_lib/hex-layout'
 import { computeWalkCycleSec } from '../../../../_lib/walk-cycle'
+import { useActorElementsStore } from '../../../../_stores/actor-elements'
 import { useActorsStore } from '../../../../_stores/actors'
 
 import { useEffectEnergyOutOnAction } from './_hooks/use-effect-energy-out-on-action'
@@ -108,8 +109,8 @@ const BASE_SPEED_APPROACH_RATE = 10
  *   上限(`maxWalkCycleSec`)と指数(`WALK_CADENCE_EXPONENT`)の意図は `computeWalkCycleSec` 参照
  * - 画面の移動（`useEffectPositionTimeScale`）・bot の動きとも `timeScale` に合わせる
  * - 描画位置がセル中心に到達したら `HexStage-cell-reach` を発行する（`useEffectCellReach`）
- * - 位置決め div 内にオーバーレイ追従先(アンカー) DOM を用意し、`registerOverlayAnchor`
- *   で登録する（issue #137）。注入用コンテナは floor の 3D 空間外の `ActorOverlayLayer` が持つ
+ * - 位置決め div 内にオーバーレイ追従先(アンカー) DOM を用意し、
+ *   actor-elements store へ登録する（issue #137）。注入用コンテナは floor の 3D 空間外の `ActorOverlayLayer` が持つ
  * - `React.memo` 化済み
  */
 export const Actor = memo((props: ActorProps) => {
@@ -136,8 +137,8 @@ export const Actor = memo((props: ActorProps) => {
   /** 今のアクション */
   const currentAction = useActorsStore((state) => state.currentActions[actorId])
   /** オーバーレイ追従先(アンカー) DOM を store へ登録する */
-  const registerOverlayAnchor = useActorsStore(
-    (state) => state.registerOverlayAnchor,
+  const registerElement = useActorElementsStore(
+    (state) => state.registerElement,
   )
   /**
    * アンカー DOM を登録する ref コールバック
@@ -146,8 +147,8 @@ export const Actor = memo((props: ActorProps) => {
    *   繰返し(store 更新の連鎖)を避ける
    */
   const registerAnchor = useCallback(
-    (el: HTMLDivElement | null) => registerOverlayAnchor(actorId, el),
-    [actorId, registerOverlayAnchor],
+    (el: HTMLDivElement | null) => registerElement(actorId, 'anchor', el),
+    [actorId, registerElement],
   )
   /** 位置決め要素(セル中心への到達判定で描画位置を読む) */
   const positionRef = useRef<HTMLDivElement>(null)

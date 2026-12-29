@@ -162,10 +162,10 @@ type HexStageProps = PropsWithChildren<{
  * - `children` は floor 内・`ActorsLayer` の後に重ねる（expedition の
  *   ゴールマーカー等、overlay 用途。stage-06 と同一パターン）
  * - player bot 頭上へのオーバーレイ注入用コンテナは `ActorOverlayLayer` が
- *   floor の 3D 空間外(scene の後ろ)に用意し、`useActorsStore` の
- *   `registerOverlayContainer` で登録する（props でなく store 経由、actor に
- *   紐づく実装のため）。呼び出し側は同じ `useActorsStore` から
- *   `overlayContainers[actorId]` を直接読み、`createPortal` で任意の要素（bot
+ *   floor の 3D 空間外(scene の後ろ)に用意し、actor-elements store へ
+ *   登録する（props でなく store 経由、actor に紐づく実装のため）。
+ *   `ActorElementsStoreProvider` は `HexStage` の外側に置く。呼び出し側は同じ store から
+ *   `elements[actorId]?.container` を直接読み、`createPortal` で任意の要素（bot
  *   頭上に表示したい吹き出し等、複数可）を注入できる。`children`（floor 直下、
  *   セル座標基準の overlay）と異なり、bot の画面上の位置へ JS で追従し、
  *   floor の奥行きヒットテストでセルにクリックを奪われない点が違う（issue #137）

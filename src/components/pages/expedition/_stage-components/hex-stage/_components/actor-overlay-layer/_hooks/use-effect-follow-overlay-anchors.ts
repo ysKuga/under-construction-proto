@@ -1,6 +1,6 @@
 import { RefObject, useEffect } from 'react'
 
-import { useActorsStoreApi } from '../../../_stores/actors'
+import { useActorElementsStoreApi } from '../../../_stores/actor-elements'
 
 /**
  * 各 actor のオーバーレイコンテナを、対応するアンカーの画面上の位置へ毎フレーム追従させる
@@ -19,7 +19,7 @@ import { useActorsStoreApi } from '../../../_stores/actors'
 export const useEffectFollowOverlayAnchors = (
   layerRef: RefObject<HTMLDivElement | null>,
 ) => {
-  const actorsStoreApi = useActorsStoreApi()
+  const actorElementsStoreApi = useActorElementsStoreApi()
 
   useEffect(() => {
     // rAF ループでアンカー位置を実測し、コンテナの transform へ反映する
@@ -28,13 +28,13 @@ export const useEffectFollowOverlayAnchors = (
 
     const tick = () => {
       const layer = layerRef.current
-      const { overlayAnchors, overlayContainers } = actorsStoreApi.getState()
+      const { elements } = actorElementsStoreApi.getState()
 
       if (layer) {
         const layerRect = layer.getBoundingClientRect()
 
-        for (const [actorId, container] of Object.entries(overlayContainers)) {
-          const anchor = overlayAnchors[actorId]
+        for (const actorElements of Object.values(elements)) {
+          const { anchor, container } = actorElements ?? {}
 
           if (!container || !anchor || container.childElementCount === 0) {
             continue
@@ -59,5 +59,5 @@ export const useEffectFollowOverlayAnchors = (
     handle = requestAnimationFrame(tick)
 
     return () => cancelAnimationFrame(handle)
-  }, [actorsStoreApi, layerRef])
+  }, [actorElementsStoreApi, layerRef])
 }

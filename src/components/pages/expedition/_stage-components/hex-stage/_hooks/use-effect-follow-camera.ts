@@ -3,7 +3,7 @@ import { RefObject, useEffect } from 'react'
 import { PLAYER_ACTOR_ID } from '../constants'
 
 import { CameraSettings, computeFitScale } from '../_lib/camera-fit'
-import { useActorsStoreApi } from '../_stores/actors'
+import { useActorElementsStoreApi } from '../_stores/actor-elements'
 
 /**
  * 表示領域の中心へ player bot（または盤面全体）を合わせるよう、scene を毎フレーム平行移動・拡縮する（カメラの追従）
@@ -28,7 +28,7 @@ export const useEffectFollowCamera = (
   cameraSettingsRef: RefObject<CameraSettings>,
   botSize: number,
 ) => {
-  const actorsStoreApi = useActorsStoreApi()
+  const actorElementsStoreApi = useActorElementsStoreApi()
 
   useEffect(() => {
     // rAF ループで映す対象の位置を実測し、scene の transform へ反映する
@@ -45,7 +45,9 @@ export const useEffectFollowCamera = (
       const viewport = viewportRef.current
       const scene = sceneRef.current
       const floor = floorRef.current
-      const anchor = actorsStoreApi.getState().overlayAnchors[PLAYER_ACTOR_ID]
+      /** player bot の位置を測るアンカー */
+      const anchor =
+        actorElementsStoreApi.getState().elements[PLAYER_ACTOR_ID]?.anchor
 
       if (viewport && scene && floor && anchor) {
         const { fitsFloor, scale } = cameraSettingsRef.current
@@ -113,7 +115,7 @@ export const useEffectFollowCamera = (
 
     return () => cancelAnimationFrame(handle)
   }, [
-    actorsStoreApi,
+    actorElementsStoreApi,
     botSize,
     cameraSettingsRef,
     floorRef,

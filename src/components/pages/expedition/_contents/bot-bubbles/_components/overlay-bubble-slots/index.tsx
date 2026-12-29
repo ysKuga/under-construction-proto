@@ -2,7 +2,7 @@
 
 import { createPortal } from 'react-dom'
 
-import { useActorsStore } from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actors'
+import { useActorElementsStore } from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actor-elements'
 import { Actor } from '@/types/theater/actor'
 
 import { BubbleSlots } from '@/components/theater/aside/bubble-slots'
@@ -13,7 +13,7 @@ type OverlayBubbleSlotsProps = {
   /** 格納する吹き出し */
   initialBubbles: BubbleSlotEntry[]
   /**
-   * 注入先オーバーレイコンテナの id（actors store の `overlayContainers` のキー）
+   * 注入先オーバーレイコンテナの id（actor-elements store のキー）
    *
    * - bot 頭上なら `PLAYER_ACTOR_ID`
    */
@@ -29,8 +29,9 @@ type OverlayBubbleSlotsProps = {
 export const OverlayBubbleSlots = (props: OverlayBubbleSlotsProps) => {
   const { initialBubbles, overlayId } = props
 
-  const overlayContainer = useActorsStore(
-    (state) => state.overlayContainers[overlayId],
+  /** 吹き出しの注入先（オーバーレイコンテナ） */
+  const overlayContainer = useActorElementsStore(
+    (state) => state.elements[overlayId]?.container,
   )
 
   if (!overlayContainer) return null

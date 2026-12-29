@@ -6,6 +6,7 @@ import { EnergyStoreProvider } from '@/components/pages/expedition/_stores/energ
 import { PLAYER_ACTOR_ID } from '@/components/pages/expedition/_stage-components/hex-stage/constants'
 import { HexStageHandleProvider } from '@/components/pages/expedition/_stage-components/hex-stage/_contexts/hex-stage-handle'
 import { HexStageEventProvider } from '@/components/pages/expedition/_stage-components/hex-stage/_events'
+import { ActorElementsStoreProvider } from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actor-elements'
 import { ActorsStoreProvider } from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actors'
 import { PanelsStoreProvider } from '@/components/ui/panel'
 
@@ -69,6 +70,8 @@ type ExpeditionProvidersProps = PropsWithChildren<ExpeditionProps>
  *   保持する Provider。`HexStage` の外側に置く（issue #181 PR-A。tick 駆動実行の
  *   追加に備え、外部からクリックを介さず actor を動かせるようにするため）。
  *   player・mob を区別せず一元管理する（issue #215）
+ * - `ActorElementsStoreProvider` は actorId ごとの表示に使う DOM を保持する Provider。
+ *   吹き出し・旗を注入する側から読めるよう `HexStage` の外側に置く
  */
 export const ExpeditionProviders = (props: ExpeditionProvidersProps) => {
   const { children, initialFogMode, initialSeed } = props
@@ -106,34 +109,36 @@ const StageProviders = (props: ExpeditionProvidersProps) => {
                   [PLAYER_ACTOR_ID]: stageLayout.start,
                 }}
               >
-                <HexStageEventProvider>
-                  <FogStoreProvider initialMode={initialFogMode}>
-                    <VisibilityRegistryProvider>
-                      <FollowPathStoreProvider>
-                        <WaypointFlowStoreProvider>
-                          <DisplaySettingsStoreProvider>
-                            <EnergySettingsStoreProvider>
-                              <GamePhaseStoreProvider>
-                                <HexStageHandleProvider>
-                                  <ChoicesStoreProvider>
-                                    <GameClockStoreProvider>
-                                      <TimelineStoreProvider>
-                                        <PanelsStoreProvider>
-                                          <ExpeditionChoices />
-                                          {children}
-                                        </PanelsStoreProvider>
-                                      </TimelineStoreProvider>
-                                    </GameClockStoreProvider>
-                                  </ChoicesStoreProvider>
-                                </HexStageHandleProvider>
-                              </GamePhaseStoreProvider>
-                            </EnergySettingsStoreProvider>
-                          </DisplaySettingsStoreProvider>
-                        </WaypointFlowStoreProvider>
-                      </FollowPathStoreProvider>
-                    </VisibilityRegistryProvider>
-                  </FogStoreProvider>
-                </HexStageEventProvider>
+                <ActorElementsStoreProvider>
+                  <HexStageEventProvider>
+                    <FogStoreProvider initialMode={initialFogMode}>
+                      <VisibilityRegistryProvider>
+                        <FollowPathStoreProvider>
+                          <WaypointFlowStoreProvider>
+                            <DisplaySettingsStoreProvider>
+                              <EnergySettingsStoreProvider>
+                                <GamePhaseStoreProvider>
+                                  <HexStageHandleProvider>
+                                    <ChoicesStoreProvider>
+                                      <GameClockStoreProvider>
+                                        <TimelineStoreProvider>
+                                          <PanelsStoreProvider>
+                                            <ExpeditionChoices />
+                                            {children}
+                                          </PanelsStoreProvider>
+                                        </TimelineStoreProvider>
+                                      </GameClockStoreProvider>
+                                    </ChoicesStoreProvider>
+                                  </HexStageHandleProvider>
+                                </GamePhaseStoreProvider>
+                              </EnergySettingsStoreProvider>
+                            </DisplaySettingsStoreProvider>
+                          </WaypointFlowStoreProvider>
+                        </FollowPathStoreProvider>
+                      </VisibilityRegistryProvider>
+                    </FogStoreProvider>
+                  </HexStageEventProvider>
+                </ActorElementsStoreProvider>
               </ActorsStoreProvider>
             </ItemStoreProvider>
           </ExpeditionEventProvider>
