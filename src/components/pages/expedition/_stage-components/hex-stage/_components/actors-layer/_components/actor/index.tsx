@@ -111,6 +111,7 @@ const BASE_SPEED_APPROACH_RATE = 10
  * - 描画位置がセル中心に到達したら `HexStage-cell-reach` を発行する（`useEffectCellReach`）
  * - 位置決め div 内にオーバーレイ追従先(アンカー) DOM を用意し、
  *   actor-elements store へ登録する（issue #137）。注入用コンテナは floor の 3D 空間外の `ActorOverlayLayer` が持つ
+ * - 本体を包む DOM も actor-elements store へ登録する。演出はこの DOM を動かす
  * - `React.memo` 化済み
  */
 export const Actor = memo((props: ActorProps) => {
@@ -136,7 +137,7 @@ export const Actor = memo((props: ActorProps) => {
   const { cell, currentAction, eventTarget, moveKind } = useActorsStore(
     (state) => state.actors[actorId],
   )
-  /** オーバーレイ追従先(アンカー) DOM を store へ登録する */
+  /** 表示に使う DOM を store へ登録する */
   const registerElement = useActorElementsStore(
     (state) => state.registerElement,
   )
@@ -148,6 +149,11 @@ export const Actor = memo((props: ActorProps) => {
    */
   const registerAnchor = useCallback(
     (el: HTMLDivElement | null) => registerElement(actorId, 'anchor', el),
+    [actorId, registerElement],
+  )
+  /** 本体を包む DOM を登録する ref コールバック（参照を固定する理由は `registerAnchor` と同じ） */
+  const registerBody = useCallback(
+    (el: HTMLDivElement | null) => registerElement(actorId, 'body', el),
     [actorId, registerElement],
   )
   /** 位置決め要素(セル中心への到達判定で描画位置を読む) */
@@ -216,28 +222,30 @@ export const Actor = memo((props: ActorProps) => {
 
   return (
     <div ref={positionRef} style={style}>
-      <BoxBot01
-        actionConfig={{
-          bodyBobbing: {
-            ...(bodyBobHeight !== undefined && { height: bodyBobHeight }),
-            // 正規化基準を脚振り角へ揃える（ずれると頂点で頭打ち・最大量未達になる）
-            ...(legSwingAngle !== undefined && { swingRef: legSwingAngle }),
-          },
-          walking: {
-            armSwingAngle: ARM_SWING_ANGLE,
-            cycleSec,
-            speedApproachRate,
-            // defineAction が {...defaults, ...override} でマージするため、
-            // undefined を明示的に含めると既定値を上書きしてしまう。省略する
-            ...(legSwingAngle !== undefined && { swingAngle: legSwingAngle }),
-          },
-        }}
-        actions={ACTIONS}
-        eventTarget={eventTarget}
-        orbit={false}
-        style={{ height: size, width: size }}
-        timeScale={timeScale}
-      />
+      <div ref={registerBody}>
+        <BoxBot01
+          actionConfig={{
+            bodyBobbing: {
+              ...(bodyBobHeight !== undefined && { height: bodyBobHeight }),
+              // 正規化基準を脚振り角へ揃える（ずれると頂点で頭打ち・最大量未達になる）
+              ...(legSwingAngle !== undefined && { swingRef: legSwingAngle }),
+            },
+            walking: {
+              armSwingAngle: ARM_SWING_ANGLE,
+              cycleSec,
+              speedApproachRate,
+              // defineAction が {...defaults, ...override} でマージするため、
+              // undefined を明示的に含めると既定値を上書きしてしまう。省略する
+              ...(legSwingAngle !== undefined && { swingAngle: legSwingAngle }),
+            },
+          }}
+          actions={ACTIONS}
+          eventTarget={eventTarget}
+          orbit={false}
+          style={{ height: size, width: size }}
+          timeScale={timeScale}
+        />
+      </div>
       <div
         ref={registerAnchor}
         style={{ inset: 0, pointerEvents: 'none', position: 'absolute' }}
