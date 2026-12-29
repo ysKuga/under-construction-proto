@@ -1,6 +1,6 @@
 import { PLAYER_ACTOR_ID } from '@/components/pages/expedition/_stage-components/hex-stage/constants'
 import { useHexStageHandleRef } from '@/components/pages/expedition/_stage-components/hex-stage/_contexts/hex-stage-handle'
-import { useActorsStore } from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actors'
+import { useActorsStore } from '@/components/pages/expedition/_stores/actors'
 
 import { useAdvanceFollowPathOnCellReach } from '../../../../_hooks/use-advance-follow-path-on-cell-reach'
 import { usePreviewPath } from '../../../../_hooks/use-preview-path'

@@ -6,7 +6,7 @@ import { StoreApi } from 'zustand/vanilla'
 import { createStoreContext } from '@/stores/utils/create-store-context'
 import { Actor } from '@/types/theater/actor'
 
-import { HexCell } from '../../_lib/hex'
+import { HexCell } from '@/components/pages/expedition/_stage-components/hex-stage/_lib/hex'
 
 import { createActorsStore } from './store'
 import { ActorsState } from './types'

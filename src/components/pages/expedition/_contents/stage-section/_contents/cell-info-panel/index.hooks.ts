@@ -1,7 +1,7 @@
 import { useEnergyStore } from '@/components/pages/expedition/_stores/energy'
 import { term } from '@/features/term-registry'
 import { PLAYER_ACTOR_ID } from '@/components/pages/expedition/_stage-components/hex-stage/constants'
-import { useActorsStore } from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actors'
+import { useActorsStore } from '@/components/pages/expedition/_stores/actors'
 
 import { useStageLayout } from '../../../../_contexts/stage-layout'
 import { describeCellContent } from '../../../../_lib/describe-cell-content'

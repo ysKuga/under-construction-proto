@@ -1,11 +1,10 @@
 import { useEffect, useRef } from 'react'
 
+import { ActorActionKind } from '@/components/pages/expedition/_stores/actors/types'
 import {
   energyOutAction,
   useBoxBotActionDispatcher,
 } from '@/components/theater/figure/box-bot'
-
-import { ActorActionKind } from '../../../../../_stores/actors/types'
 
 /**
  * actor の今のアクションを、EN 切れの予防姿勢へ反映する

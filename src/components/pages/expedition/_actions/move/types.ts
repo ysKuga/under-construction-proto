@@ -1,5 +1,5 @@
 import { HexCell } from '@/components/pages/expedition/_stage-components/hex-stage/_lib/hex'
-import { ActorsStore } from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actors/types'
+import { ActorsStore } from '@/components/pages/expedition/_stores/actors/types'
 import { Actor } from '@/types/theater/actor'
 
 import { StageLayout } from '../../_contexts/stage-layout/types'

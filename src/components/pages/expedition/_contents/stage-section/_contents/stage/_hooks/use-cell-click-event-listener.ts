@@ -4,7 +4,7 @@ import { match } from 'ts-pattern'
 import { useNotifications } from '@/components/ui/notifications'
 import { PLAYER_ACTOR_ID } from '@/components/pages/expedition/_stage-components/hex-stage/constants'
 import { useHexStageEventListener } from '@/components/pages/expedition/_stage-components/hex-stage/_events'
-import { useActorsStoreApi } from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actors'
+import { useActorsStoreApi } from '@/components/pages/expedition/_stores/actors'
 
 import { useStageLayout } from '../../../../../_contexts/stage-layout'
 import { useExpeditionEventDispatcher } from '../../../../../_events'

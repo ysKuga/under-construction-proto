@@ -13,7 +13,7 @@ import {
 import {
   ActorsStoreProvider,
   useActorsStoreApi,
-} from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actors'
+} from '@/components/pages/expedition/_stores/actors'
 
 import { StageLayoutProvider } from '../../../../_contexts/stage-layout'
 import { DEFAULT_STAGE_LAYOUT } from '../../../../_contexts/stage-layout/constants'

@@ -39,7 +39,9 @@ store・context の購読有無、実装かどうかでは分けない。
   - ロジック・store 購読を持ってよい。props のみで動く部品も同じ置き場
   - 複数 component から参照される state は `_stores/` の store へ置き、selector で購読する（[game-state](../../../.claude/rules/react/game-state.md)）
 - `_stage-components/`: ステージ本体（`hex-stage` 等）。ゲーム上の役割を持つため `_components/` と分ける
-  - ページの状態を知らず、props・handle で駆動する
+  - props・handle で駆動する。ページの状態で参照してよいのは actor の情報（`_stores/actors`）のみ
+    - 描く対象そのものであり、ゲームの処理（`_actions`）と同じ store を読むため
+    - ステージの表示にのみ使う DOM 等は、ステージ側の `_stores/`（`actor-elements` 等）に置く
   - 例: `expedition/_stage-components/hex-stage`（stage-07 のコピー）
 - `_layers/`: ステージ（`HexStage` 等）の children として重ねるレイヤー
 
@@ -70,10 +72,11 @@ store・context の購読有無、実装かどうかでは分けない。
 - `_stage-components` は `_components` と同じ最下層。`_layers` はステージの children として重なるため、ステージ本体の型・event・store を参照する
 
 - `_stores`/`_lib`/`_hooks`/`_events`/`_contexts` はいずれの層からも参照可
+  - `_stage-components` が参照する `_stores` は `actors` のみ（上記「`_components`/`_layers`/`_contents` の役割」）
 - `_choices` は `index.providers.tsx` からのみ参照する（`ExpeditionEventListeners` と同じ扱い）
   - 選択肢パネル（`_contents` 配下）は `_choices` を参照しない。store の購読と選択の event の発行のみ
   - `_choices` は `_actions`・`_stores`・`_lib`・`_hooks`・`_events`・`_contexts`・`_stage-components` の context を参照する
-- `_actions` は React に依存しない。`_stores`・`_lib`・`_contexts` の型と、`_stage-components` の `_lib`・store の型のみ参照する
+- `_actions` は React に依存しない。`_stores`・`_lib`・`_contexts` の型と、`_stage-components` の `_lib` のみ参照する
 - store が layer の型を参照しないよう、store が扱う型は store の `types.ts` へ置く（`MoveTargetDisplayMode` の例）
 
 ### prototypes との依存

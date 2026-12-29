@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { createActorsStore } from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actors/store'
+import { createActorsStore } from '@/components/pages/expedition/_stores/actors/store'
 import {
   createGameClockStore,
   createTimelineStore,

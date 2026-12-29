@@ -1,8 +1,7 @@
 import { renderHook } from '@testing-library/react'
 
+import { ActorActionKind } from '@/components/pages/expedition/_stores/actors/types'
 import { ACTION_ENERGY_OUT } from '@/components/theater/figure/box-bot'
-
-import { ActorActionKind } from '../../../../../_stores/actors/types'
 
 import { useEffectEnergyOutOnAction } from './use-effect-energy-out-on-action'
 

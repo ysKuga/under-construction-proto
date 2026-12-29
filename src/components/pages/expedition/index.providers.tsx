@@ -7,7 +7,7 @@ import { PLAYER_ACTOR_ID } from '@/components/pages/expedition/_stage-components
 import { HexStageHandleProvider } from '@/components/pages/expedition/_stage-components/hex-stage/_contexts/hex-stage-handle'
 import { HexStageEventProvider } from '@/components/pages/expedition/_stage-components/hex-stage/_events'
 import { ActorElementsStoreProvider } from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actor-elements'
-import { ActorsStoreProvider } from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actors'
+import { ActorsStoreProvider } from '@/components/pages/expedition/_stores/actors'
 import { PanelsStoreProvider } from '@/components/ui/panel'
 
 import { ExpeditionChoices } from './_choices'

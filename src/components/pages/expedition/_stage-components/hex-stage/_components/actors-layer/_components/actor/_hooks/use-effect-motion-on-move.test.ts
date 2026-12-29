@@ -1,16 +1,16 @@
 import { renderHook } from '@testing-library/react'
 
 import {
+  ActorActionKind,
+  ActorMoveKind,
+} from '@/components/pages/expedition/_stores/actors/types'
+import {
   ACTION_FACE,
   ACTION_WALKING,
   ACTION_WALKING_RESET,
 } from '@/components/theater/figure/box-bot'
 
 import { HexCell } from '../../../../../_lib/hex'
-import {
-  ActorActionKind,
-  ActorMoveKind,
-} from '../../../../../_stores/actors/types'
 
 import { useEffectMotionOnMove } from './use-effect-motion-on-move'
 

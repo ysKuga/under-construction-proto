@@ -1,5 +1,6 @@
 import { CSSProperties, memo, useCallback, useRef } from 'react'
 
+import { useActorsStore } from '@/components/pages/expedition/_stores/actors'
 import {
   armToggleAction,
   bodyBobbingAction,
@@ -18,7 +19,6 @@ import {
 } from '../../../../_lib/hex-layout'
 import { computeWalkCycleSec } from '../../../../_lib/walk-cycle'
 import { useActorElementsStore } from '../../../../_stores/actor-elements'
-import { useActorsStore } from '../../../../_stores/actors'
 
 import { useEffectEnergyOutOnAction } from './_hooks/use-effect-energy-out-on-action'
 import { useEffectMotionOnMove } from './_hooks/use-effect-motion-on-move'

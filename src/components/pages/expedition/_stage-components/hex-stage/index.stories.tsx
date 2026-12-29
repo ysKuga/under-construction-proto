@@ -2,6 +2,12 @@ import { Meta, StoryObj } from '@storybook/nextjs-vite'
 import { useCallback, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
+import {
+  ActorsStoreProvider,
+  useActorsStore,
+} from '@/components/pages/expedition/_stores/actors'
+import { ActorActionKind } from '@/components/pages/expedition/_stores/actors/types'
+
 import { CAMERA_SCALE, PLAYER_ACTOR_ID } from './constants'
 
 import { MoveOnAdjacentCellClick } from './_components/move-on-adjacent-cell-click'
@@ -15,8 +21,6 @@ import {
   ActorElementsStoreProvider,
   useActorElementsStore,
 } from './_stores/actor-elements'
-import { ActorsStoreProvider, useActorsStore } from './_stores/actors'
-import { ActorActionKind } from './_stores/actors/types'
 
 import { HexStage as StoryComponent } from '.'
 

@@ -1,11 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
+import { ActorsStoreProvider } from '@/components/pages/expedition/_stores/actors'
+
 import { PLAYER_ACTOR_ID } from '../constants'
 import { GeoLayer } from '../_components/geo-layer'
 import { HexStageEventProvider, useHexStageEventListener } from '../_events'
 import { HexCell } from '../_lib/hex'
-import { ActorsStoreProvider } from '../_stores/actors'
 
 vi.unmock('zustand')
 

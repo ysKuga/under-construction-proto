@@ -1,7 +1,7 @@
 import { memo } from 'react'
 import { shallow } from 'zustand/shallow'
 
-import { useActorsStore } from '../../_stores/actors'
+import { useActorsStore } from '@/components/pages/expedition/_stores/actors'
 
 import { Actor } from './_components/actor'
 
