@@ -1,11 +1,23 @@
 import { useCallback } from 'react'
 
 import { useHexStageHandleRef } from '@/components/pages/expedition/_stage-components/hex-stage/_contexts/hex-stage-handle'
+import { useActorsStoreApi } from '@/components/pages/expedition/_stores/actors'
+import {
+  ACTION_ARM_TOGGLE,
+  type ArmToggleOverride,
+} from '@/components/theater/figure/box-bot'
 import { Actor } from '@/types/theater/actor'
 
 import { usePlayPerformance } from '../_hooks/use-play-performance'
 
 import { createDropPerformance } from './_lib/create-drop-performance'
+
+/**
+ * 落ちる間に腕を上げる速さ（`approach` の減衰係数）
+ *
+ * - 既定（9）より遅くし、落ちる時間に応じて上がっていくように見せる
+ */
+const ARMS_UP_APPROACH_RATE = 3
 
 /** 指定の高さから落とした回数 */
 let dropCount = 0
@@ -35,6 +47,7 @@ type DropOptions = {
 
 /** actor を落とす関数を返す */
 export const usePlayDrop = () => {
+  const actorsStoreApi = useActorsStoreApi()
   const hexStageHandleRef = useHexStageHandleRef()
   const playPerformance = usePlayPerformance()
 
@@ -48,12 +61,25 @@ export const usePlayDrop = () => {
         createDropPerformance({
           height,
           id,
+          setArmsUp: (isUp) => {
+            /** 腕の上げ下げの指定 */
+            const detail: ArmToggleOverride = {
+              isUp,
+              ...(isUp && { approachRate: ARMS_UP_APPROACH_RATE }),
+            }
+
+            actorsStoreApi
+              .getState()
+              .actors[actorId]?.eventTarget.dispatchEvent(
+                new CustomEvent(ACTION_ARM_TOGGLE, { detail }),
+              )
+          },
           setTopOpen: (isTopOpen) =>
             hexStageHandleRef.current?.setTopOpen(isTopOpen),
         }),
         onEnd,
       )
     },
-    [hexStageHandleRef, playPerformance],
+    [actorsStoreApi, hexStageHandleRef, playPerformance],
   )
 }
