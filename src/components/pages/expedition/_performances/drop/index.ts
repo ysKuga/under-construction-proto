@@ -13,11 +13,19 @@ import { usePlayPerformance } from '../_hooks/use-play-performance'
 import { createDropPerformance } from './_lib/create-drop-performance'
 
 /**
+ * 落ちる間に腕を上げる角度（rad、下げ位置から）
+ *
+ * - 水平より 70 度上（真下から 160 度）まで上げる
+ * - 下げ位置の腕は、真下から 0.5 rad 開いている（box-bot の肩の開きの既定値）
+ */
+const ARMS_UP_DELTA = (160 * Math.PI) / 180 - 0.5
+/**
  * 落ちる間に腕を上げる速さ（`approach` の減衰係数）
  *
  * - 既定（9）より遅くし、落ちる時間に応じて上がっていくように見せる
+ * - 登場時の落下（700ms）で、着地までに `ARMS_UP_DELTA` の約 97% まで上がる
  */
-const ARMS_UP_APPROACH_RATE = 3
+const ARMS_UP_APPROACH_RATE = 5
 
 /** 指定の高さから落とした回数 */
 let dropCount = 0
@@ -65,7 +73,10 @@ export const usePlayDrop = () => {
             /** 腕の上げ下げの指定 */
             const detail: ArmToggleOverride = {
               isUp,
-              ...(isUp && { approachRate: ARMS_UP_APPROACH_RATE }),
+              ...(isUp && {
+                approachRate: ARMS_UP_APPROACH_RATE,
+                upDelta: ARMS_UP_DELTA,
+              }),
             }
 
             actorsStoreApi
