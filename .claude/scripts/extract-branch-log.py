@@ -2,6 +2,7 @@
 """指定ブランチ上の Claude Code セッションログを振り返り用に要約して出力する
 
 - 対象: ~/.claude/projects/<リポジトリパス由来>/*.jsonl のうち gitBranch が一致するエントリ
+  - ブランチへ切り替える直前の main 上のエントリも含める(ブランチ作成前の検討・訂正を拾うため)
 - 出力: セッションごとの時系列
   - U: ユーザー発言(IDE 由来のタグ・system-reminder 除去)
   - T: ツール呼出(Bash はコマンド、Skill/Agent は名前、Edit/Write はパス)
@@ -57,6 +58,30 @@ def describe_tool(item: dict) -> str:
     return name
 
 
+def branch_entries(path: str, branch: str) -> list[dict]:
+    """ブランチ上のエントリと、その直前に続く main 上のエントリを時系列で返す"""
+    selected: list[dict] = []
+    # 対象ブランチへ移るまで保留する main 上のエントリ。別のブランチへ移ったら捨てる
+    pending: list[dict] = []
+    for raw in open(path, encoding="utf-8"):
+        try:
+            entry = json.loads(raw)
+        except json.JSONDecodeError:
+            continue
+        entry_branch = entry.get("gitBranch")
+        # ブランチの記録なし・サブエージェント内・skill 本文等の自動挿入は対象外
+        if not entry_branch or entry.get("isSidechain") or entry.get("isMeta"):
+            continue
+        if entry_branch == branch:
+            selected += [*pending, entry]
+            pending = []
+        elif entry_branch == "main":
+            pending.append(entry)
+        else:
+            pending = []
+    return selected
+
+
 def main() -> None:
     if len(sys.argv) < 2:
         sys.exit(__doc__)
@@ -66,14 +91,7 @@ def main() -> None:
     counts: dict[str, collections.Counter] = collections.defaultdict(collections.Counter)
     for path in sorted(glob.glob(os.path.join(log_dir, "*.jsonl")), key=os.path.getmtime):
         lines: list[str] = []
-        for raw in open(path, encoding="utf-8"):
-            try:
-                entry = json.loads(raw)
-            except json.JSONDecodeError:
-                continue
-            # 他ブランチ・サブエージェント内・skill 本文等の自動挿入は対象外
-            if entry.get("gitBranch") != branch or entry.get("isSidechain") or entry.get("isMeta"):
-                continue
+        for entry in branch_entries(path, branch):
             content = (entry.get("message") or {}).get("content")
             items = [{"type": "text", "text": content}] if isinstance(content, str) else content or []
             for item in items:
