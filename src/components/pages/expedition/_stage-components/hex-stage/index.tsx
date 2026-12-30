@@ -46,6 +46,13 @@ export type HexStageHandle = {
    */
   setTilt: (deg: number) => void
   /**
+   * 表示領域の上を、bot の幅だけ開けるかを切り替える
+   *
+   * - `true` の間、bot が表示領域の上端で切れない（画面の上からの登場等の演出向け）
+   * - 再レンダリングを起こさず style を直接書き換える
+   */
+  setTopOpen: (isTopOpen: boolean) => void
+  /**
    * player を移動アニメーションなしで `cell` へ移す
    *
    * - 通過マスの到達(`HexStage-cell-reach`)は発行せず、`cell` の到達のみ発行する
@@ -126,6 +133,22 @@ type HexStageProps = PropsWithChildren<{
    */
   timeScale?: number
 }>
+
+/**
+ * 上を開けた時の、表示領域の切り抜き
+ *
+ * - 表示領域の矩形へ、中央（カメラが映す bot の位置）から上へ伸びる bot 幅の帯を足した形
+ *
+ * @param botSize bot の一辺 px
+ */
+const createTopOpenClipPath = (botSize: number) => {
+  /** 帯の左端 */
+  const left = `calc(50% - ${botSize / 2}px)`
+  /** 帯の右端 */
+  const right = `calc(50% + ${botSize / 2}px)`
+
+  return `polygon(0 0, ${left} 0, ${left} -100vh, ${right} -100vh, ${right} 0, 100% 0, 100% 100%, 0 100%)`
+}
 
 /**
  * 舞台 (stage) — hex グリッド試作版
@@ -221,10 +244,23 @@ export const HexStage = (props: HexStageProps) => {
     [moveActorTo],
   )
 
+  const setTopOpen = useCallback(
+    (isTopOpen: boolean) => {
+      /** 表示領域の要素 */
+      const viewport = viewportRef.current
+
+      if (!viewport) return
+
+      viewport.style.overflowY = isTopOpen ? 'visible' : 'clip'
+      viewport.style.clipPath = isTopOpen ? createTopOpenClipPath(botSize) : ''
+    },
+    [botSize],
+  )
+
   useImperativeHandle(
     ref,
-    () => ({ setCameraScale, setFitsFloor, setTilt, warp }),
-    [setCameraScale, setFitsFloor, setTilt, warp],
+    () => ({ setCameraScale, setFitsFloor, setTilt, setTopOpen, warp }),
+    [setCameraScale, setFitsFloor, setTilt, setTopOpen, warp],
   )
 
   /**

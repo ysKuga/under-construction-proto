@@ -11,7 +11,7 @@ import { ActorPerformance } from '../types'
 /**
  * actor の演出を行う関数を返す
  *
- * - 動きを減らす設定（`prefers-reduced-motion`）では、演出も操作の制限も行わない
+ * - 動きを減らす設定（`prefers-reduced-motion`）でも行う
  */
 export const usePlayPerformance = () => {
   const actorElementsStoreApi = useActorElementsStoreApi()
@@ -20,9 +20,6 @@ export const usePlayPerformance = () => {
 
   return useCallback(
     (actorId: Actor['id'], performance: ActorPerformance) => {
-      // 動きを減らす設定: 演出しない
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-
       playPerformance(
         {
           actorElementsStore: actorElementsStoreApi,
