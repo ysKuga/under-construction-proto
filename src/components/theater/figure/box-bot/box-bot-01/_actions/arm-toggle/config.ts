@@ -17,9 +17,14 @@ export type ArmToggleConfig = {
  *
  * - dispatch(`useBoxBotActionDispatcher().armToggle(...)`)時に指定する
  * - `side` 省略時は `'both'`
+ * - `approachRate` 省略時は `host.config.approachRate`
  * - `upDelta` 省略時は `host.config.upDelta`
  */
 export type ArmToggleOverride = {
+  /** `approach` の減衰係数。この回のみ有効で、以後のトグルへ引き継がない */
+  approachRate?: number
+  /** 上げるか（`true`: 上げる、`false`: 下げる）。省略時は今の状態から反転する */
+  isUp?: boolean
   /** どの腕をトグルするか。省略時は両腕 */
   side?: ArmSide
   /** 下げ位置からの持ち上げ角 (rad)。以後のトグルにも引き継ぐ */

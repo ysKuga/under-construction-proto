@@ -30,6 +30,8 @@ type DropPerformanceOptions = {
   height?: number
   /** 演出の識別子 */
   id: string
+  /** 腕を上げる・下げる */
+  setArmsUp: (isUp: boolean) => void
   /** 表示領域の上を開けるかを切り替える（開けないと、表示領域の上端で切れる） */
   setTopOpen: (isTopOpen: boolean) => void
 }
@@ -38,14 +40,15 @@ type DropPerformanceOptions = {
  * 落下の演出を作る
  *
  * - 指定の高さ、またはブラウザの画面のすぐ上から着地位置まで落とす
+ * - 落ちる間は腕を上げ、着地で下げる
  * - 着地で潰れ、伸び縮みしながら元の形へ収まる
  *
- * @param options 落ち始める高さ・識別子・表示領域の切替
+ * @param options 落ち始める高さ・識別子・腕と表示領域の切替
  */
 export const createDropPerformance = (
   options: DropPerformanceOptions,
 ): ActorPerformance => {
-  const { height, id, setTopOpen } = options
+  const { height, id, setArmsUp, setTopOpen } = options
   /** 登場時の落下か（指定の高さが無い） */
   const isEntrance = height === undefined
   /** 落ち始めるまでの間（ms） */
@@ -54,8 +57,19 @@ export const createDropPerformance = (
   const fallMs = isEntrance ? FALL_MS : FALL_MS_PER_SQRT_PX * Math.sqrt(height)
   /** 落ちる距離（px、拡縮前）。登場時は落ち始める時に測る */
   let distance = height
+  /** 腕を上げているか（落ち始めてから着地するまで） */
+  let isArmsUp = false
   /** 落ち始めたか */
   let isStarted = false
+
+  /** 腕を下げる */
+  const lowerArms = () => {
+    // 腕を上げていない: 何もしない
+    if (!isArmsUp) return
+
+    isArmsUp = false
+    setArmsUp(false)
+  }
 
   return {
     durationMs: delayMs + fallMs + BOUNCE_MS,
@@ -63,6 +77,8 @@ export const createDropPerformance = (
       body.style.transform = ''
       body.style.transformOrigin = ''
       setTopOpen(false)
+      // 描画が詰まり、着地の描画を通らずに終わった場合に備える
+      lowerArms()
     },
     id,
     render: (elapsedMs, { anchor, body }) => {
@@ -73,10 +89,12 @@ export const createDropPerformance = (
         return
       }
 
-      // 落ち始めた: 表示領域の上を開ける
+      // 落ち始めた: 表示領域の上を開け、腕を上げ始める
       if (!isStarted) {
         isStarted = true
+        isArmsUp = true
         setTopOpen(true)
+        setArmsUp(true)
       }
 
       // 距離が決まっていない（登場時）: 画面の上端のすぐ外までの距離を、画面上の拡縮を除いて測る
@@ -92,8 +110,10 @@ export const createDropPerformance = (
       /** 着地したか */
       const isLanded = progress >= 1
 
-      // 着地した: 潰れから始め、伸び縮みを弱めながら元の形へ戻す
+      // 着地した: 腕を下げ、潰れから始め、伸び縮みを弱めながら元の形へ戻す
       if (isLanded) {
+        lowerArms()
+
         /** 着地してからの割合（0〜1） */
         const bounceProgress = (elapsedMs - delayMs - fallMs) / BOUNCE_MS
         /** 弾みの揺れ（負で潰れ、正で伸び） */

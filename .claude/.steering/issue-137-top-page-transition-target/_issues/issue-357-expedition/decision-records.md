@@ -166,3 +166,6 @@
 - 2026-12-30（bot を持ち上げる操作）: bot をつかんで上へドラッグすると持ち上がり、離すと落ちて弾むようにした（PR #503・#504）
   - [_closed/pr-503-drop-from-height/design.md](_closed/pr-503-drop-from-height/design.md)
   - [_closed/pr-504-lift-bot/design.md](_closed/pr-504-lift-bot/design.md)
+- 2026-12-30（落下中の腕）: 落ちる間に bot の腕を上げ、着地で下げるようにした（PR #505・#506）
+  - [_closed/pr-505-arm-toggle-options/design.md](_closed/pr-505-arm-toggle-options/design.md)
+  - [_closed/pr-506-drop-arms/design.md](_closed/pr-506-drop-arms/design.md)
