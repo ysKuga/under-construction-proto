@@ -147,3 +147,12 @@
   - backlog の「content と component の置き場を分ける」が完了
 - 2026-10-19（energy-debug-panel の移動）: `energy-debug-panel` を `debug-panel/_components/energy-sliders/_components/` へ移した
   - 使用元の `energy-sliders` 配下（component-nesting）。backlog 記載の `debug-panel/_components/` 直下でなく使用元配下とした
+- 2026-12-30（actors store の分割）: actors store を、actor の情報と表示に使う DOM とに分け、actor の情報を expedition の `_stores/` へ移した（PR #495〜#498）
+  - [_closed/pr-495-actor-elements-store/design.md](_closed/pr-495-actor-elements-store/design.md)
+  - [_closed/pr-496-actor-elements-apply/design.md](_closed/pr-496-actor-elements-apply/design.md)
+  - [_closed/pr-497-actor-info/design.md](_closed/pr-497-actor-info/design.md)
+  - [_closed/pr-498-actors-store-move/design.md](_closed/pr-498-actors-store-move/design.md)
+- 2026-12-30（演出）: 演出を 1 つずつ足せる仕組みを作り、登場時の落下を足した（PR #493・#494）
+  - [_closed/pr-493-performance-mechanism/design.md](_closed/pr-493-performance-mechanism/design.md)
+  - [_closed/pr-494-performance-drop/design.md](_closed/pr-494-performance-drop/design.md)
+  - フェーズ起点の演出は、いつ始めるかを `_game-phases/<フェーズ>/`、どう動くかを `_performances/<演出>/` に置く
