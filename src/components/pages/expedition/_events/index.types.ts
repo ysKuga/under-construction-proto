@@ -48,6 +48,13 @@ export type ExpeditionEventMap = {
     /** 使用方法 */
     usage: ItemUsage
   }
+  /**
+   * player の bot をつかんで持ち上げる
+   *
+   * - bot を押した時点で発行する。持ち上げずに離す場合もある
+   * - bot が止まっていて操作できる時のみ受理する。それ以外は拒否される
+   */
+  'Expedition-lift-bot': undefined
   /** 直接移動できないセルのクリックで、そのセルを目標とした経路を提示する */
   'Expedition-propose-path': {
     /** 目標セル */

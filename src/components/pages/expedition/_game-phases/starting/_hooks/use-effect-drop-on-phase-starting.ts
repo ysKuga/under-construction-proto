@@ -20,6 +20,6 @@ export const useEffectDropOnPhaseStarting = (): void => {
 
     if (phase !== 'starting') return
 
-    playDrop(PLAYER_ACTOR_ID, startPlaying)
+    playDrop(PLAYER_ACTOR_ID, { onEnd: startPlaying })
   }, [gamePhaseStoreApi, playDrop])
 }
