@@ -12,6 +12,12 @@ export type ActorElements = {
    */
   anchor?: HTMLDivElement
   /**
+   * 本体を包む要素
+   *
+   * - 演出（登場時の落下等）が動かす。`anchor` は動かないため、カメラ・吹き出しは追わない
+   */
+  body?: HTMLDivElement
+  /**
    * オーバーレイの注入用コンテナ
    *
    * - `ActorOverlayLayer` が floor の 3D 空間(`preserve-3d`)外に用意する。呼び出し側は\

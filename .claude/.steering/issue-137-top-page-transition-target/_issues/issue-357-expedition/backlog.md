@@ -15,3 +15,7 @@
      - [_pr/pr-497-actor-info/design.md](_pr/pr-497-actor-info/design.md)
   4. actors store を `expedition/_stores/` へ移動（PR #498）
      - [_pr/pr-498-actors-store-move/design.md](_pr/pr-498-actors-store-move/design.md)
+- [ ] 演出を 1 つずつ足せる仕組みを作り、登場時の落下を足す
+  1. 演出の仕組み（PR #493）
+     - [_pr/pr-493-performance-mechanism/design.md](_pr/pr-493-performance-mechanism/design.md)
+  2. 登場時の落下（1 の上に積む）

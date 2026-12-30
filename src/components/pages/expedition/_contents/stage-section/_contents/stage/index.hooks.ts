@@ -4,11 +4,13 @@ import { useActorsStore } from '@/components/pages/expedition/_stores/actors'
 
 import { useAdvanceFollowPathOnCellReach } from '../../../../_hooks/use-advance-follow-path-on-cell-reach'
 import { usePreviewPath } from '../../../../_hooks/use-preview-path'
+import { isPerforming } from '../../../../_lib/is-performing'
 import { useDisplaySettingsStore } from '../../../../_stores/display-settings'
 import { useFollowPathStore } from '../../../../_stores/follow-path'
 import { useGameClockStore } from '../../../../_stores/game-clock'
 import { useGamePhaseStore } from '../../../../_stores/game-phase'
 import { usePlayerActivityStore } from '../../../../_stores/player-activity'
+import { useTimelineStore } from '../../../../_stores/timeline'
 import { useWaypointFlowStore } from '../../../../_stores/waypoint-flow'
 
 import { useAddMoveIntent } from './_hooks/use-add-move-intent'
@@ -75,6 +77,8 @@ export const useStage = (): UseStageReturn => {
   const operateStageAllowed = useGamePhaseStore((state) =>
     state.allows('operateStage'),
   )
+  /** 演出の最中か（`HexStage` を非対話化する） */
+  const performing = useTimelineStore((state) => isPerforming(state.timeline))
   const hexStageHandleRef = useHexStageHandleRef()
   const previewPath = usePreviewPath()
   const { canEnterCellPerceived } = useCanEnterCell()
@@ -115,7 +119,11 @@ export const useStage = (): UseStageReturn => {
     enableWalking,
     handleWaypointCellClick,
     interactive:
-      operateStageAllowed && !waypointSelecting && !isAutoMoving && !isCharging,
+      operateStageAllowed &&
+      !performing &&
+      !waypointSelecting &&
+      !isAutoMoving &&
+      !isCharging,
     legSwingAngle,
     maxWalkCycleSec,
     moveDurationMs,
