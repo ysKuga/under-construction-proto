@@ -6,7 +6,7 @@ import { usePlayDrop } from '../../../_performances/drop'
 import { useGamePhaseStoreApi } from '../../../_stores/game-phase'
 
 /**
- * フェーズ `starting` で player を画面の上から落とし、着地で `playing` へ進める
+ * フェーズ `starting` で player を画面の上から落とし、着地の弾みが収まったら `playing` へ進める
  *
  * - `starting` は初期のフェーズのため、表示時（リセット後を含む）に始める
  */

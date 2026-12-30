@@ -22,7 +22,7 @@ const setup = () => {
 }
 
 describe('createDropPerformance', () => {
-  it('画面のすぐ上から加速して落ち、着地で元へ戻す', () => {
+  it('画面のすぐ上から加速して落ち、終わりで元へ戻す', () => {
     const { elements, getTransform, performance, setTopOpen } = setup()
 
     performance.render(0, elements)
@@ -36,5 +36,25 @@ describe('createDropPerformance', () => {
     performance.finish(elements)
     expect(getTransform()).toBe('')
     expect(setTopOpen).toHaveBeenLastCalledWith(false)
+  })
+
+  it('着地で潰れ、次に伸び、元の形へ収まる', () => {
+    const { elements, getTransform, performance } = setup()
+    /** 着地からの経過時間での、横・縦の拡縮 */
+    const getScaleAt = (elapsedMs: number) => {
+      performance.render(1100 + elapsedMs, elements)
+
+      return (getTransform().match(/-?[\d.]+(e-?\d+)?/g) ?? []).map(Number)
+    }
+
+    const [squashedX, squashedY] = getScaleAt(60)
+    expect(squashedX).toBeGreaterThan(1)
+    expect(squashedY).toBeLessThan(1)
+
+    const [stretchedX, stretchedY] = getScaleAt(180)
+    expect(stretchedX).toBeLessThan(1)
+    expect(stretchedY).toBeGreaterThan(1)
+
+    expect(getScaleAt(500)).toEqual([1, 1])
   })
 })

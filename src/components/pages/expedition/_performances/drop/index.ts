@@ -10,7 +10,7 @@ import { createDropPerformance } from './_lib/create-drop-performance'
 /**
  * actor を画面の上から落とす関数を返す
  *
- * - 第 2 引数の `onEnd` は、着地した時に呼ばれる
+ * - 第 2 引数の `onEnd` は、着地の弾みが収まった時に呼ばれる
  */
 export const usePlayDrop = () => {
   const hexStageHandleRef = useHexStageHandleRef()
