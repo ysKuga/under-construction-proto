@@ -26,6 +26,23 @@ describe('createGamePhaseStore', () => {
     expect(store.getState().allows('operateStage')).toBe(true)
   })
 
+  it('ゴールへ進入した後のみ、到達済みとする', () => {
+    const store = createGamePhaseStore('starting')
+    const { arriveAtGoal, isGoalReached, reachGoal, startPlaying } =
+      store.getState()
+
+    expect(isGoalReached()).toBe(false)
+
+    startPlaying()
+    expect(isGoalReached()).toBe(false)
+
+    reachGoal()
+    expect(isGoalReached()).toBe(true)
+
+    arriveAtGoal()
+    expect(isGoalReached()).toBe(true)
+  })
+
   it('ゴール後に startPlaying を呼んでも playing へ戻らない', () => {
     const store = createGamePhaseStore()
 

@@ -1,15 +1,14 @@
 import { StoreApi } from 'zustand/vanilla'
 
+import { GAME_PHASES } from './constants'
+
 /**
  * ゲームのフェーズ
  *
  * - 開始: `starting`、進行: `playing`、終了: `clearing`・`cleared`
- * - `starting`: ゲームの開始時の演出中。操作を受け付けない
- * - `playing`: 操作を受け付ける。選択・アクションのどちらの最中かは player の行為（player-activity store）で見る
- * - `clearing`: ゴール判定済み（セル進入時）。bot がゴールセルの中心へ移動中
- * - `cleared`: bot がゴールセルの中心へ到着した。リセットまで続く
+ * - 各フェーズの意味・追加は `GAME_PHASES`（`constants.ts`）
  */
-export type GamePhase = 'starting' | 'playing' | 'clearing' | 'cleared'
+export type GamePhase = (typeof GAME_PHASES)[number]
 
 /**
  * フェーズごとに許可する操作・演出
@@ -46,6 +45,8 @@ export type GamePhaseState = {
   allows: (permission: PhasePermission) => boolean
   /** bot がゴールセルの中心へ着いた。`clearing` のときのみ `cleared` へ進める */
   arriveAtGoal: () => void
+  /** ゴールへ到達済みのフェーズ（`GOAL_REACHED_PHASES`）か */
+  isGoalReached: () => boolean
   /** 現在のフェーズ */
   phase: GamePhase
   /** ゴールへ進入した。`playing` のときのみ `clearing` へ進める */

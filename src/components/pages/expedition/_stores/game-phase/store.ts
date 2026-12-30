@@ -1,6 +1,6 @@
 import { createStore } from 'zustand/vanilla'
 
-import { PHASE_PERMISSIONS } from './constants'
+import { GOAL_REACHED_PHASES, PHASE_PERMISSIONS } from './constants'
 import { GamePhase, GamePhaseState, GamePhaseStore } from './types'
 
 /**
@@ -18,6 +18,8 @@ export const createGamePhaseStore = (
 
       set({ phase: 'cleared' })
     },
+    isGoalReached: () =>
+      GOAL_REACHED_PHASES.some((phase) => phase === get().phase),
     phase: initialPhase,
     reachGoal: () => {
       if (get().phase !== 'playing') return
