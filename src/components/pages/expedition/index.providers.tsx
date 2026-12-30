@@ -17,7 +17,6 @@ import { StageSeedProvider } from './_contexts/stage-seed'
 import { VisibilityRegistryProvider } from './_contexts/visibility-registry'
 import { ExpeditionEventProvider } from './_events'
 import { createInitialItems } from './_lib/create-initial-items'
-import { ExpeditionPerformances } from './_performances'
 import { CarriedItemStoreProvider } from './_stores/carried-items'
 import { ChoicesStoreProvider } from './_stores/choices'
 import { DisplaySettingsStoreProvider } from './_stores/display-settings'
@@ -53,8 +52,7 @@ type ExpeditionProvidersProps = PropsWithChildren<ExpeditionProps>
  *     （霧セル・視界の初期中心を盤面配置から決めるため）
  *   - `ExpeditionChoices` は最も内側（`ChoicesStoreProvider`・`GameClockStoreProvider`・`TimelineStoreProvider` の内側）に置く\
  *     （選択肢の処理が中継点フロー・ステージの handle 等の Provider を参照するため）
- *   - `ExpeditionPerformances` は `ActorElementsStoreProvider`・`HexStageHandleProvider`・`TimelineStoreProvider` の内側に置く\
- *     （演出が actor の DOM・ステージの handle・時計・タイムラインを参照するため）
+ * - ゲームは開始時の演出のフェーズ（`starting`）から始める。`StartingPhase` が演出の後に `playing` へ進める
  * - 盤面生成（issue #315）: 最外の `StageSeedProvider`（`_contexts/stage-seed`）が
  *   seed から盤面配置を生成して `StageLayoutProvider` で配り、seed 変更時は配下を丸ごと再マウントする
  * - リセット（境界値テスト用、issue #181。EN 切れ時のチェックポイントへのリセットも同じ、issue #315）: `StageSeedProvider` 直下の `ResetProvider`（`_contexts/reset`）が
@@ -120,14 +118,13 @@ const StageProviders = (props: ExpeditionProvidersProps) => {
                           <WaypointFlowStoreProvider>
                             <DisplaySettingsStoreProvider>
                               <EnergySettingsStoreProvider>
-                                <GamePhaseStoreProvider>
+                                <GamePhaseStoreProvider initialPhase="starting">
                                   <HexStageHandleProvider>
                                     <ChoicesStoreProvider>
                                       <GameClockStoreProvider>
                                         <TimelineStoreProvider>
                                           <PanelsStoreProvider>
                                             <ExpeditionChoices />
-                                            <ExpeditionPerformances />
                                             {children}
                                           </PanelsStoreProvider>
                                         </TimelineStoreProvider>

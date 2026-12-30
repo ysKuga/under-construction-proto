@@ -156,3 +156,6 @@
   - [_closed/pr-493-performance-mechanism/design.md](_closed/pr-493-performance-mechanism/design.md)
   - [_closed/pr-494-performance-drop/design.md](_closed/pr-494-performance-drop/design.md)
   - フェーズ起点の演出は、いつ始めるかを `_game-phases/<フェーズ>/`、どう動くかを `_performances/<演出>/` に置く
+- 2026-12-30（フェーズ「開始」）: ゲームを「開始 → 進行 → 終了」とし、登場時の落下を「開始」で行い、着地で操作・移動可能なマスの表示を始める形にした（PR #499・#500）
+  - [_closed/pr-499-starting-phase/design.md](_closed/pr-499-starting-phase/design.md)
+  - [_closed/pr-500-drop-on-starting/design.md](_closed/pr-500-drop-on-starting/design.md)

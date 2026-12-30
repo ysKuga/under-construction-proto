@@ -24,6 +24,8 @@ const setup = () => {
     id: 'test',
     render: vi.fn<ActorPerformance['render']>(),
   }
+  /** 演出が終わった時の処理 */
+  const onEnd = vi.fn<() => void>()
   const { registerElement } = stores.actorElementsStore.getState()
 
   registerElement(ACTOR_ID, 'body', document.createElement('div'))
@@ -36,8 +38,10 @@ const setup = () => {
     /** 描いた経過時間の一覧 */
     getRendered: () =>
       performance.render.mock.calls.map(([elapsed]) => elapsed),
+    onEnd,
     performance,
-    play: () => playPerformance(stores, ACTOR_ID, performance),
+    play: (actorId = ACTOR_ID) =>
+      playPerformance(stores, actorId, performance, onEnd),
     stores,
   }
 }
@@ -56,6 +60,19 @@ describe('playPerformance', () => {
     advance(10)
     expect(getIsPerforming()).toBe(false)
     expect(performance.finish).toHaveBeenCalledTimes(1)
+  })
+
+  it('終わったら 1 回だけ onEnd を呼ぶ。DOM が無い actor でも呼ぶ', () => {
+    const { advance, onEnd, performance, play } = setup()
+
+    play('no-element')
+    advance(99)
+    expect(onEnd).not.toHaveBeenCalled()
+
+    advance(1)
+    advance(10)
+    expect(onEnd).toHaveBeenCalledTimes(1)
+    expect(performance.finish).not.toHaveBeenCalled()
   })
 
   it('同じ演出を重ねない', () => {

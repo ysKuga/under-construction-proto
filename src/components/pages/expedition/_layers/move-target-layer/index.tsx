@@ -13,6 +13,7 @@ import {
 
 import { MoveTargetDisplayMode } from '../../_stores/display-settings/types'
 import { useFollowPathStore } from '../../_stores/follow-path'
+import { useGamePhaseStore } from '../../_stores/game-phase'
 
 import { useReachedCell } from './_hooks/use-reached-cell'
 import { MOVE_TARGET_TRANSITION_MS, useMoveTargetLayer } from './index.hooks'
@@ -52,6 +53,8 @@ type MoveTargetLayerProps = {
  *   再レンダリングされる
  * - EN 切れで表示と逆の演出で引っ込め、復帰で移動直後と同じ演出で表示する
  *   （`useMoveTargetLayer` の `isEnabled`、issue #226）
+ * - マスへの進入を許可するフェーズでのみ表示する。開始時の演出（`starting`）が終わると、
+ *   移動直後と同じ演出で表示する
  * - 経路に沿った自動移動中は表示しない。途中のマスでは止まらないため、進入のたびに
  *   表示が出ると歩いている途中に見えてしまう。自動移動中かは follow-path store を
  *   直接購読して判定する（issue #226）
@@ -67,6 +70,9 @@ export const MoveTargetLayer = memo((props: MoveTargetLayerProps) => {
     (state) => state.getEnergyInfo(PLAYER_ACTOR_ID).current > 0,
   )
 
+  /** マスへ進入できるフェーズか（開始時の演出中等は移動可能マスを表示しない） */
+  const isEntryAllowed = useGamePhaseStore((state) => state.allows('enterCell'))
+
   /** 自動移動中か（途中のマスでは移動可能マスを表示しない） */
   const isFollowing = useFollowPathStore((state) => state.isFollowing())
   const reachedCell = useReachedCell(PLAYER_ACTOR_ID)
@@ -81,7 +87,7 @@ export const MoveTargetLayer = memo((props: MoveTargetLayerProps) => {
     reachedCell ?? currentCell,
     cols,
     hexSize,
-    hasEnergy,
+    hasEnergy && isEntryAllowed,
     mode,
     rows,
     canEnterCell,

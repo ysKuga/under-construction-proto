@@ -11,6 +11,7 @@ import { ActorPerformance } from '../types'
 /**
  * actor の演出を行う関数を返す
  *
+ * - 第 3 引数の `onEnd` は、演出が終わった時に呼ばれる
  * - 動きを減らす設定（`prefers-reduced-motion`）でも行う
  */
 export const usePlayPerformance = () => {
@@ -19,7 +20,11 @@ export const usePlayPerformance = () => {
   const timelineStoreApi = useTimelineStoreApi()
 
   return useCallback(
-    (actorId: Actor['id'], performance: ActorPerformance) => {
+    (
+      actorId: Actor['id'],
+      performance: ActorPerformance,
+      onEnd?: () => void,
+    ) => {
       playPerformance(
         {
           actorElementsStore: actorElementsStoreApi,
@@ -28,6 +33,7 @@ export const usePlayPerformance = () => {
         },
         actorId,
         performance,
+        onEnd,
       )
     },
     [actorElementsStoreApi, gameClockStoreApi, timelineStoreApi],

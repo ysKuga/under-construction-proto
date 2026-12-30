@@ -31,11 +31,13 @@ type PerformanceStores = {
  * @param stores 演出を進めるための store
  * @param actorId 演出する actor
  * @param performance 演出
+ * @param onEnd 演出が終わった時の処理。DOM が無く見た目を描けなかった場合も呼ぶ
  */
 export const playPerformance = (
   { actorElementsStore, clock, timeline }: PerformanceStores,
   actorId: Actor['id'],
   performance: ActorPerformance,
+  onEnd?: () => void,
 ): void => {
   const { durationMs, finish, id, render } = performance
   /** 演出の企図 */
@@ -71,9 +73,10 @@ export const playPerformance = (
     // 順番待ち: 始まるまで待つ
     if (isQueued) return false
 
-    // 演出が終わった: 見た目を戻す
+    // 演出が終わった: 見た目を戻し、終わりを伝える
     if (!item) {
       if (anchor && body) finish({ anchor, body })
+      onEnd?.()
 
       return true
     }
