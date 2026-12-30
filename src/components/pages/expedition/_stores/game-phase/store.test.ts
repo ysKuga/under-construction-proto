@@ -15,6 +15,26 @@ describe('createGamePhaseStore', () => {
     expect(store.getState().phase).toBe('cleared')
   })
 
+  it('starting から始めると、開始時の演出を終えるまで操作を許可しない', () => {
+    const store = createGamePhaseStore('starting')
+
+    expect(store.getState().allows('operateStage')).toBe(false)
+
+    store.getState().startPlaying()
+
+    expect(store.getState().phase).toBe('playing')
+    expect(store.getState().allows('operateStage')).toBe(true)
+  })
+
+  it('ゴール後に startPlaying を呼んでも playing へ戻らない', () => {
+    const store = createGamePhaseStore()
+
+    store.getState().reachGoal()
+    store.getState().startPlaying()
+
+    expect(store.getState().phase).toBe('clearing')
+  })
+
   it('playing のままゴール中心へ着いても cleared へ進まない', () => {
     const store = createGamePhaseStore()
 
