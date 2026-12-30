@@ -70,11 +70,6 @@ const renderChoicePanel = () => {
 const isOpen = () => screen.queryByRole('region', { name: '選択肢' }) !== null
 
 describe('ChoicePanelContent', () => {
-  beforeEach(() => {
-    // 動きを減らす設定にし、登場時の演出を行わない（jsdom は matchMedia を持たない）
-    vi.stubGlobal('matchMedia', () => ({ matches: true }))
-  })
-
   it('選択肢が現れたら開き、無くなったら閉じる', () => {
     const { register, unregister } = renderChoicePanel()
 
