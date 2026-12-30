@@ -4,6 +4,8 @@ import { ActorPerformance } from '../../types'
 const DELAY_MS = 400
 /** 落ち始めてから着地するまで（ms） */
 const FALL_MS = 700
+/** 指定の高さから着地するまでの時間の係数（ms。高さ（px）の平方根に掛ける） */
+const FALL_MS_PER_SQRT_PX = 33
 /** 着地してから弾みが収まるまで（ms） */
 const BOUNCE_MS = 500
 /** 弾みで縦に潰れる最大の割合（減衰前。伸びはこの半分） */
@@ -18,46 +20,74 @@ const BOUNCE_COUNT = 2
  */
 const FOOT_ORIGIN = 'center 88%'
 
+/** `createDropPerformance` の引数 */
+type DropPerformanceOptions = {
+  /**
+   * 落ち始める高さ（px、拡縮前、0 より大きい値）
+   *
+   * - 省略時はブラウザの画面のすぐ上から落とす（登場時）
+   */
+  height?: number
+  /** 演出の識別子 */
+  id: string
+  /** 表示領域の上を開けるかを切り替える（開けないと、表示領域の上端で切れる） */
+  setTopOpen: (isTopOpen: boolean) => void
+}
+
 /**
- * 登場時の落下の演出を作る
+ * 落下の演出を作る
  *
- * - ブラウザの画面のすぐ上から着地位置まで落とす
+ * - 指定の高さ、またはブラウザの画面のすぐ上から着地位置まで落とす
  * - 着地で潰れ、伸び縮みしながら元の形へ収まる
  *
- * @param setTopOpen 表示領域の上を開けるかを切り替える（開けないと、表示領域の上端で切れる）
+ * @param options 落ち始める高さ・識別子・表示領域の切替
  */
 export const createDropPerformance = (
-  setTopOpen: (isTopOpen: boolean) => void,
+  options: DropPerformanceOptions,
 ): ActorPerformance => {
-  /** 落ちる距離（px、拡縮前）。落ち始める時に測る */
-  let distance: number | undefined
+  const { height, id, setTopOpen } = options
+  /** 登場時の落下か（指定の高さが無い） */
+  const isEntrance = height === undefined
+  /** 落ち始めるまでの間（ms） */
+  const delayMs = isEntrance ? DELAY_MS : 0
+  /** 落ち始めてから着地するまで（ms） */
+  const fallMs = isEntrance ? FALL_MS : FALL_MS_PER_SQRT_PX * Math.sqrt(height)
+  /** 落ちる距離（px、拡縮前）。登場時は落ち始める時に測る */
+  let distance = height
+  /** 落ち始めたか */
+  let isStarted = false
 
   return {
-    durationMs: DELAY_MS + FALL_MS + BOUNCE_MS,
+    durationMs: delayMs + fallMs + BOUNCE_MS,
     finish: ({ body }) => {
       body.style.transform = ''
       body.style.transformOrigin = ''
       setTopOpen(false)
     },
-    id: 'drop',
+    id,
     render: (elapsedMs, { anchor, body }) => {
       // 落ち始める前: 画面の外で待つ（カメラの位置が決まる前のため、距離は測らない）
-      if (elapsedMs <= DELAY_MS) {
+      if (elapsedMs < delayMs) {
         body.style.transform = 'translateY(-200vh)'
 
         return
       }
 
-      // 落ち始めた: 画面の上端のすぐ外までの距離を、画面上の拡縮を除いて測る
-      if (distance === undefined) {
-        const { bottom, height } = anchor.getBoundingClientRect()
-
-        distance = bottom / (height / anchor.offsetHeight)
+      // 落ち始めた: 表示領域の上を開ける
+      if (!isStarted) {
+        isStarted = true
         setTopOpen(true)
       }
 
+      // 距離が決まっていない（登場時）: 画面の上端のすぐ外までの距離を、画面上の拡縮を除いて測る
+      if (distance === undefined) {
+        const { bottom, height: anchorHeight } = anchor.getBoundingClientRect()
+
+        distance = bottom / (anchorHeight / anchor.offsetHeight)
+      }
+
       /** 落ち始めてからの割合（0〜1） */
-      const progress = (elapsedMs - DELAY_MS) / FALL_MS
+      const progress = (elapsedMs - delayMs) / fallMs
 
       /** 着地したか */
       const isLanded = progress >= 1
@@ -65,7 +95,7 @@ export const createDropPerformance = (
       // 着地した: 潰れから始め、伸び縮みを弱めながら元の形へ戻す
       if (isLanded) {
         /** 着地してからの割合（0〜1） */
-        const bounceProgress = (elapsedMs - DELAY_MS - FALL_MS) / BOUNCE_MS
+        const bounceProgress = (elapsedMs - delayMs - fallMs) / BOUNCE_MS
         /** 弾みの揺れ（負で潰れ、正で伸び） */
         const swing =
           -BOUNCE_RATIO *

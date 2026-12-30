@@ -1,6 +1,6 @@
 import { createDropPerformance } from './create-drop-performance'
 
-const setup = () => {
+const setup = (height?: number) => {
   const anchor = document.createElement('div')
   const body = document.createElement('div')
   const setTopOpen = vi.fn<(isTopOpen: boolean) => void>()
@@ -16,7 +16,7 @@ const setup = () => {
     elements: { anchor, body },
     /** 本体の位置 */
     getTransform: () => body.style.transform,
-    performance: createDropPerformance(setTopOpen),
+    performance: createDropPerformance({ height, id: 'drop', setTopOpen }),
     setTopOpen,
   }
 }
@@ -56,5 +56,19 @@ describe('createDropPerformance', () => {
     expect(stretchedY).toBeGreaterThan(1)
 
     expect(getScaleAt(500)).toEqual([1, 1])
+  })
+
+  it('指定の高さから、間を置かずに落とす', () => {
+    const { elements, getTransform, performance, setTopOpen } = setup(100)
+
+    // 落下 330ms（高さの平方根 × 33）+ 弾み 500ms
+    expect(performance.durationMs).toBe(830)
+
+    performance.render(0, elements)
+    expect(getTransform()).toBe('translateY(-100px)')
+    expect(setTopOpen).toHaveBeenLastCalledWith(true)
+
+    performance.render(165, elements)
+    expect(getTransform()).toBe('translateY(-75px)')
   })
 })

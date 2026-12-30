@@ -7,22 +7,50 @@ import { usePlayPerformance } from '../_hooks/use-play-performance'
 
 import { createDropPerformance } from './_lib/create-drop-performance'
 
+/** 指定の高さから落とした回数 */
+let dropCount = 0
+
 /**
- * actor を画面の上から落とす関数を返す
+ * 指定の高さからの落下の識別子を作る
  *
- * - 第 2 引数の `onEnd` は、着地の弾みが収まった時に呼ばれる
+ * - 毎回変え、何度でも行えるようにする。使用元が複数でも重ならないよう、ページ全体で数える
  */
+const createDropId = (): string => {
+  dropCount += 1
+
+  return `drop-${dropCount}`
+}
+
+/** 落下の指定 */
+type DropOptions = {
+  /**
+   * 落ち始める高さ（px、拡縮前、0 より大きい値）
+   *
+   * - 省略時は画面の上から落とす（登場時。ステージのリセットまで 1 回だけ）
+   */
+  height?: number
+  /** 着地の弾みが収まった時の処理 */
+  onEnd?: () => void
+}
+
+/** actor を落とす関数を返す */
 export const usePlayDrop = () => {
   const hexStageHandleRef = useHexStageHandleRef()
   const playPerformance = usePlayPerformance()
 
   return useCallback(
-    (actorId: Actor['id'], onEnd: () => void) => {
+    (actorId: Actor['id'], { height, onEnd }: DropOptions = {}) => {
+      /** 演出の識別子 */
+      const id = height === undefined ? 'drop' : createDropId()
+
       playPerformance(
         actorId,
-        createDropPerformance((isTopOpen) =>
-          hexStageHandleRef.current?.setTopOpen(isTopOpen),
-        ),
+        createDropPerformance({
+          height,
+          id,
+          setTopOpen: (isTopOpen) =>
+            hexStageHandleRef.current?.setTopOpen(isTopOpen),
+        }),
         onEnd,
       )
     },
