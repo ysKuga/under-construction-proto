@@ -161,3 +161,5 @@
   - [_closed/pr-500-drop-on-starting/design.md](_closed/pr-500-drop-on-starting/design.md)
 - 2026-12-30（フェーズの一覧）: フェーズを定数 `GAME_PHASES` で定義し、型とゴール到達の判定（`GOAL_REACHED_PHASES`）をそこから作る形にした（PR #501）
   - `constants.ts` と `types.ts` は互いを参照する。`constants.ts` 側は型のみの import とし、実行時の循環を避ける
+- 2026-12-30（着地の弾み）: 登場時の落下の着地で bot を弾ませた（PR #502）
+  - [_closed/pr-502-drop-bounce/design.md](_closed/pr-502-drop-bounce/design.md)
