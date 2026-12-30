@@ -72,9 +72,7 @@ export const useCellInfoPanel = (): UseCellInfoPanelReturn => {
     return `${term.energy.abbreviation} ${current}/${max}`
   })
   /** ゴールへ到達済みか */
-  const goalReached = useGamePhaseStore(
-    (state) => state.phase === 'clearing' || state.phase === 'cleared',
-  )
+  const goalReached = useGamePhaseStore((state) => state.isGoalReached())
 
   // hover なし: 一覧・ヒントを出さない
   if (!hoveredCell) {

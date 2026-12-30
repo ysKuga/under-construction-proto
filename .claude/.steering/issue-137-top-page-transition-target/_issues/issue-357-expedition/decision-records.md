@@ -159,3 +159,5 @@
 - 2026-12-30（フェーズ「開始」）: ゲームを「開始 → 進行 → 終了」とし、登場時の落下を「開始」で行い、着地で操作・移動可能なマスの表示を始める形にした（PR #499・#500）
   - [_closed/pr-499-starting-phase/design.md](_closed/pr-499-starting-phase/design.md)
   - [_closed/pr-500-drop-on-starting/design.md](_closed/pr-500-drop-on-starting/design.md)
+- 2026-12-30（フェーズの一覧）: フェーズを定数 `GAME_PHASES` で定義し、型とゴール到達の判定（`GOAL_REACHED_PHASES`）をそこから作る形にした（PR #501）
+  - `constants.ts` と `types.ts` は互いを参照する。`constants.ts` 側は型のみの import とし、実行時の循環を避ける
