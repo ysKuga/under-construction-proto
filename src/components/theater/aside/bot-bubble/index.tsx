@@ -142,7 +142,7 @@ type BotBubbleProps = {
  *   `_lib/compute-connector-geometry.ts` へ分離）
  * - `onClose` 指定時は本体の右上へ close ボタン(×)を重ねる（issue #137）
  * - `BotBubbleHandle.shake` で全体を左右に小刻みに揺らす（拒否された操作を知らせる、issue #137）
- * - 呼び出し元が `useActorsStore` の `overlayContainers` が公開するコンテナへ
+ * - 呼び出し元が actor-elements store の `container`へ
  *   `createPortal` で注入し（複数の吹き出しを同時注入することも想定）、
  *   `offset` で相対位置（bot 頭上等）を指定する想定（issue #137）。コンテナは
  *   floor の 3D 空間外で bot の画面上の位置へ追従するため、この吹き出し自身は

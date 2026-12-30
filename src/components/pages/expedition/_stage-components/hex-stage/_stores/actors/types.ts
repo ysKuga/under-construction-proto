@@ -24,6 +24,7 @@ export type ActorMoveKind = 'move' | 'warp'
 /**
  * hex グリッド上の actor(player・mob 共通)位置・今のアクションを保持する store
  *
+ * - 表示に使う DOM は actor-elements store が持つ
  * - player・mob を区別せず `actorId` で一元管理する。移動の判定(隣接・進入可否)は
  *   位置を更新する側の責務、ここでは state 更新のみ行う
  */
@@ -62,44 +63,6 @@ export type ActorsState = {
    * - `ActorsLayer` が位置の transition の有無を切り替えるのに使う。未設定は `move` 扱い
    */
   moveKinds: Partial<Record<Actor['id'], ActorMoveKind>>
-  /**
-   * actorId ごとのオーバーレイ追従先(アンカー) DOM
-   *
-   * - `ActorsLayer` が actor の位置決め div 内に用意し、`registerOverlayAnchor`
-   *   で登録する。`ActorOverlayLayer` がこの DOM の画面上の位置を読み、
-   *   `overlayContainers` の各コンテナを追従させる
-   */
-  overlayAnchors: Partial<Record<Actor['id'], HTMLDivElement>>
-  /**
-   * actorId ごとのオーバーレイ注入用コンテナ DOM
-   *
-   * - `ActorOverlayLayer` が floor の 3D 空間(`preserve-3d`)外に用意し、
-   *   `registerOverlayContainer` で登録する。呼び出し側はこの DOM へ
-   *   `createPortal` で任意の要素（bot 頭上に表示したい UI 等）を注入できる。
-   *   actor に紐づく実装のため、props drilling でなく store 経由にした（issue #137）
-   * - 3D 空間外に置くのは、floor 内だとブラウザの奥行きヒットテストで
-   *   `GeoLayer` のセルにクリックを奪われるため（issue #137）
-   */
-  overlayContainers: Partial<Record<Actor['id'], HTMLDivElement>>
-  /**
-   * actorId のオーバーレイ追従先(アンカー) DOM を登録する
-   *
-   * - `ActorsLayer` の ref コールバックから呼ぶ。unmount 時は `el=null` で呼ばれる
-   */
-  registerOverlayAnchor: (
-    actorId: Actor['id'],
-    el: HTMLDivElement | null,
-  ) => void
-  /**
-   * actorId のオーバーレイ注入用コンテナ DOM を登録する
-   *
-   * - `ActorOverlayLayer` の ref コールバックから呼ぶ。unmount 時は `el=null` で呼ばれる
-   *   （`registerVisibilityNode` 等と同じパターン）
-   */
-  registerOverlayContainer: (
-    actorId: Actor['id'],
-    el: HTMLDivElement | null,
-  ) => void
   /** actor の今のアクションを設定する。`undefined` で「何もしていない」に戻す */
   setCurrentAction: (
     actorId: Actor['id'],

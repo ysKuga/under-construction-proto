@@ -11,6 +11,10 @@ import {
 } from './_contexts/hex-stage-handle'
 import { HexStageEventProvider, useHexStageEventListener } from './_events'
 import { colRowToAxial, HexCell } from './_lib/hex'
+import {
+  ActorElementsStoreProvider,
+  useActorElementsStore,
+} from './_stores/actor-elements'
 import { ActorsStoreProvider, useActorsStore } from './_stores/actors'
 import { ActorActionKind } from './_stores/actors/types'
 
@@ -32,7 +36,9 @@ const meta: Meta<typeof StoryComponent> = {
     (Story) => (
       <HexStageHandleProvider>
         <HexStageEventProvider>
-          <Story />
+          <ActorElementsStoreProvider>
+            <Story />
+          </ActorElementsStoreProvider>
         </HexStageEventProvider>
       </HexStageHandleProvider>
     ),
@@ -188,8 +194,8 @@ export const Warp: Story = {
 /** 吹き出しの追従の確認用に、player の頭上へ目印を注入する */
 const OverlayMark = () => {
   /** player の頭上の注入先 */
-  const container = useActorsStore(
-    (state) => state.overlayContainers[PLAYER_ACTOR_ID],
+  const container = useActorElementsStore(
+    (state) => state.elements[PLAYER_ACTOR_ID]?.container,
   )
 
   return (
