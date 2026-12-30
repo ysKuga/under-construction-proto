@@ -95,7 +95,7 @@ const BASE_SPEED_APPROACH_RATE = 10
  * hex グリッド上の actor 1 体 (box-bot-01)
  *
  * - player・mob を区別しない。どの actor も同じ描画・挙動を持つ
- * - 自分の現在セル・移動種別・今のアクションを actors store から selector 購読し、自分の移動でのみ再レンダリングする
+ * - 自分の情報（現在セル・移動種別・今のアクション等）を actors store から selector 購読し、自分の移動でのみ再レンダリングする
  * - 現在セル中心へ絶対配置する。座標計算は `GeoLayer` と同じ `hexCellCenter`/
  *   `computeHexGridBounds` を共有し、セルの見た目位置とズレないようにする
  * - 床の rotateX を打ち消す逆 rotateX で、傾いた床の上でも直立させる（stage-06 の
@@ -128,14 +128,14 @@ export const Actor = memo((props: ActorProps) => {
     timeScale,
   } = props
 
-  /** bot と共有する EventTarget（呼び出し元は同じ actorId で store から引き、action を dispatch する） */
-  const eventTarget = useActorsStore((state) => state.eventTargets[actorId])
-  /** 現在セル */
-  const cell = useActorsStore((state) => state.actors[actorId])
-  /** 直近の移動種別 */
-  const moveKind = useActorsStore((state) => state.moveKinds[actorId])
-  /** 今のアクション */
-  const currentAction = useActorsStore((state) => state.currentActions[actorId])
+  /**
+   * actor の情報
+   *
+   * - `eventTarget`: bot と共有する。呼び出し元は同じ actorId で store から引き、action を dispatch する
+   */
+  const { cell, currentAction, eventTarget, moveKind } = useActorsStore(
+    (state) => state.actors[actorId],
+  )
   /** オーバーレイ追従先(アンカー) DOM を store へ登録する */
   const registerElement = useActorElementsStore(
     (state) => state.registerElement,

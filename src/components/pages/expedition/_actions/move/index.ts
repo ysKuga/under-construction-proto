@@ -82,7 +82,7 @@ export const canEnterByMove = (
 ): boolean => {
   const { actorsStore, energyStore, gamePhaseStore, stageLayout } = situation
   /** 移動元のセル */
-  const from = actorsStore.getState().actors[actorId]
+  const from = actorsStore.getState().actors[actorId].cell
 
   return (
     isHexAdjacent(from, cell) &&

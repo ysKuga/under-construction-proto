@@ -47,7 +47,7 @@ export const useRescueChoice = (): void => {
   )
   /** player が EN 切れの予防姿勢をとっているか */
   const isEnergyOut = useActorsStore(
-    (state) => state.currentActions[PLAYER_ACTOR_ID] === 'energy-out',
+    (state) => state.actors[PLAYER_ACTOR_ID].currentAction === 'energy-out',
   )
   /** player の EN が切れているか */
   const isEnergyEmpty = useEnergyStore(

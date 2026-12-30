@@ -63,7 +63,7 @@ export const useMoveTimingReadout = (): UseMoveTimingReadoutReturn => {
         /** player の通常の移動による到達か */
         const isPlayerMove =
           actorId === PLAYER_ACTOR_ID &&
-          actorsStoreApi.getState().moveKinds[actorId] === 'move'
+          actorsStoreApi.getState().actors[actorId].moveKind === 'move'
 
         // player 以外の到達・ワープでの到達・初期表示: 対象外
         if (!isPlayerMove) return

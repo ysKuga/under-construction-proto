@@ -29,11 +29,11 @@ export const useEnergySpotChoice = (): void => {
   /** player が停止中か */
   const idle = usePlayerActivityStore((state) => state.activity === 'idle')
   /** player の現在セル */
-  const playerCell = useActorsStore((state) => state.actors[PLAYER_ACTOR_ID])
-  /** player の現在セルのアイテム */
-  const cellItem = useItemStore((state) =>
-    playerCell === undefined ? undefined : state.getItemAtCell(playerCell),
+  const playerCell = useActorsStore(
+    (state) => state.actors[PLAYER_ACTOR_ID].cell,
   )
+  /** player の現在セルのアイテム */
+  const cellItem = useItemStore((state) => state.getItemAtCell(playerCell))
   /** 現在セルの EN スポットで補給できるか（EN が上限未満・残量あり） */
   const chargeable = useEnergyStore(
     (state) =>

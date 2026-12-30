@@ -58,7 +58,7 @@ const setup = () => {
   const charge = () => situation.energyStore.getState().charge(ACTOR_ID, 5)
   /** 今のアクション */
   const getAction = () =>
-    situation.actorsStore.getState().currentActions[ACTOR_ID]
+    situation.actorsStore.getState().actors[ACTOR_ID].currentAction
   /** とるべきアクション */
   const decide = () => decideEnergyAction(situation, ACTOR_ID)
 

@@ -23,7 +23,9 @@ export const useCanEnterCell = (): Pick<
   UseStageReturn,
   'canEnterCellPerceived'
 > => {
-  const currentCell = useActorsStore((state) => state.actors[PLAYER_ACTOR_ID])
+  const currentCell = useActorsStore(
+    (state) => state.actors[PLAYER_ACTOR_ID].cell,
+  )
   const stageLayout = useStageLayout()
 
   /** セルへの進入を許可するフェーズか（ゴール後の終了状態では移動させない） */

@@ -43,8 +43,8 @@ export const useEnergySpotUseEventListener = (): void => {
   useEffect(() => () => unsubscribeChargeRef.current?.(), [])
 
   useExpeditionEventListener('Expedition-use-energy-spot', (event) => {
-    const cell = actorsStoreApi.getState().actors[PLAYER_ACTOR_ID]
-    const spot = cell && itemStoreApi.getState().getItemAtCell(cell)
+    const cell = actorsStoreApi.getState().actors[PLAYER_ACTOR_ID].cell
+    const spot = itemStoreApi.getState().getItemAtCell(cell)
     /** 補給回数 */
     const count = countEnergySpotCharge(
       spot,

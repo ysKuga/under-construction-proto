@@ -49,7 +49,8 @@ export const useCellClickEventListener = (
     useCallback(
       async (event) => {
         const { cell } = event.detail
-        const currentCell = actorsStoreApi.getState().actors[PLAYER_ACTOR_ID]
+        const currentCell =
+          actorsStoreApi.getState().actors[PLAYER_ACTOR_ID].cell
 
         const { flowState, objectiveCell } = waypointFlowStoreApi.getState()
         const kind = classifyCellClick(cell, {

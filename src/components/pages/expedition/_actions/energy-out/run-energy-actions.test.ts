@@ -67,7 +67,8 @@ const setup = (energy: number) => {
     deplete: () => consume(ACTOR_ID, 100),
     followPath,
     /** 今のアクション */
-    getAction: () => situation.actorsStore.getState().currentActions[ACTOR_ID],
+    getAction: () =>
+      situation.actorsStore.getState().actors[ACTOR_ID].currentAction,
     /** 終えていない企図の数 */
     getIntentCount: () => {
       const { active, queued } = timeline.getState().timeline
@@ -107,7 +108,7 @@ describe('runEnergyActions', () => {
     ])
     advance(MOVE_MS * 2 + ENERGY_OUT_PRE_ACTION_MS)
 
-    expect(situation.actorsStore.getState().actors[ACTOR_ID]).toEqual({
+    expect(situation.actorsStore.getState().actors[ACTOR_ID].cell).toEqual({
       q: 1,
       r: 0,
     })
