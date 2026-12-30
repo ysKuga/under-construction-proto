@@ -58,6 +58,13 @@ component-name/
   - 理由: 手作業での切り出し時、変数を定義し直す手間をなくすため
   - `_hooks/` の部品 hook は対象外。既存の形のままでよい
 - 他の hook の戻り値を引数で受ける場合、引数の型へ戻り値の型を使う
+  - 一部の値のみ使う場合、`Pick<UseXxxReturn, '...'>` で絞る
+- 同じ store の購読が `index.hooks.ts` 内の複数の hook へ散る場合、1 つの hook へまとめ、他の hook は値を引数で受ける
+  - 例: `useWaypointFlow`(`useWaypointFlowStore` の目標・中継点・選択モードをまとめて返す)
+  - 対象外
+    - `_hooks/` の部品 hook の購読
+    - 購読が 1 か所のみの store。使う hook 内に残す
+    - 関心が違う値(例: `useDisplaySettingsStore` の `displayMode` は、動きの設定値でないため `useMotionSettings` へ入れない)
 - `useEffect`・event の購読を行うのみ(戻り値なし)の配線の hook、`useEffect〜` と名付ける(例: `useEffectPlayerMove`)
 - 戻り値なしの hook の呼び出し、値を返す hook と分けて並べ、先頭へ `// useEffect・event の購読のみ（戻り値なし）` とコメントする
   - `useEffect〜` と名付けた hook の内部では不要。hook 名で分かるため
@@ -65,26 +72,34 @@ component-name/
 - オブジェクトごと `useCallback` 等の deps へ入れない。毎回新しい参照になるため、分割代入した値を入れる
 
 ```ts
-type UseWaypointSelectingReturn = ReturnType<typeof useWaypointSelecting>
+type UseWaypointFlowReturn = ReturnType<typeof useWaypointFlow>
 
-/** 中継点選択モード中かを返す */
-const useWaypointSelecting = (): Pick<UseStageReturn, 'waypointSelecting'> => {
+/** 中継点と中継点選択の状態を返す */
+const useWaypointFlow = (): Pick<
+  UseStageReturn,
+  'waypoints' | 'waypointSelecting'
+> => {
+  const waypoints = useWaypointFlowStore((state) => state.waypoints)
   /** 中継点選択モード中か */
   const waypointSelecting = useWaypointFlowStore(
     (state) => state.flowState === 'selecting',
   )
 
-  return { waypointSelecting }
+  return { waypoints, waypointSelecting }
 }
 
+/** `HexStage` を操作可能にするかを返す */
 const useInteractive = ({
   waypointSelecting,
-}: UseWaypointSelectingReturn): Pick<UseStageReturn, 'interactive'> => {
+}: Pick<UseWaypointFlowReturn, 'waypointSelecting'>): Pick<
+  UseStageReturn,
+  'interactive'
+> => {
   /* ... */
 }
 
 // ベース hook
-const { waypointSelecting } = useWaypointSelecting()
+const { waypoints, waypointSelecting } = useWaypointFlow()
 const { interactive } = useInteractive({ waypointSelecting })
 ```
 
@@ -100,6 +115,8 @@ expedition の standalone-bot の分割(PR #402)で、規約の確認の指摘�
 
 - rules-reviewer が「要検討」とし、判断が分かれた
 - 関心が 1 つの場合の例外を足した
+
+expedition の `useStage` の分割（PR #507）で、`useFollowPathStore`・`useWaypointFlowStore` の購読が複数の hook へ散り、まとめ直しの指示が 2 回続いた。
 
 ## useEffect
 
