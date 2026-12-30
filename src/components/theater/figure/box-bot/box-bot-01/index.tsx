@@ -138,6 +138,7 @@ export {
   walkingResetAction,
   yawToScreenAngle,
 }
+export type { ArmToggleOverride } from './_actions/arm-toggle'
 export type { FaceOverride } from './_actions/face'
 
 /**

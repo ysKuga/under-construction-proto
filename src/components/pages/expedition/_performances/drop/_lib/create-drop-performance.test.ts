@@ -3,6 +3,7 @@ import { createDropPerformance } from './create-drop-performance'
 const setup = (height?: number) => {
   const anchor = document.createElement('div')
   const body = document.createElement('div')
+  const setArmsUp = vi.fn<(isUp: boolean) => void>()
   const setTopOpen = vi.fn<(isTopOpen: boolean) => void>()
 
   // 等倍の半分で映る 56px の actor。画面上の下端は 200px
@@ -16,7 +17,13 @@ const setup = (height?: number) => {
     elements: { anchor, body },
     /** 本体の位置 */
     getTransform: () => body.style.transform,
-    performance: createDropPerformance({ height, id: 'drop', setTopOpen }),
+    performance: createDropPerformance({
+      height,
+      id: 'drop',
+      setArmsUp,
+      setTopOpen,
+    }),
+    setArmsUp,
     setTopOpen,
   }
 }
@@ -70,5 +77,28 @@ describe('createDropPerformance', () => {
 
     performance.render(165, elements)
     expect(getTransform()).toBe('translateY(-75px)')
+  })
+
+  it('落ち始めで腕を上げ、着地で 1 回だけ下げる', () => {
+    const { elements, performance, setArmsUp } = setup()
+
+    performance.render(0, elements)
+    expect(setArmsUp).not.toHaveBeenCalled()
+
+    performance.render(500, elements)
+    performance.render(1000, elements)
+    expect(setArmsUp.mock.calls).toEqual([[true]])
+
+    performance.render(1200, elements)
+    performance.finish(elements)
+    expect(setArmsUp.mock.calls).toEqual([[true], [false]])
+  })
+
+  it('着地の描画を通らずに終わっても、腕を下げる', () => {
+    const { elements, performance, setArmsUp } = setup()
+
+    performance.render(500, elements)
+    performance.finish(elements)
+    expect(setArmsUp).toHaveBeenLastCalledWith(false)
   })
 })
