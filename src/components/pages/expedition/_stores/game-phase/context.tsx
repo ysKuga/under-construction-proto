@@ -6,7 +6,7 @@ import { StoreApi } from 'zustand/vanilla'
 import { createStoreContext } from '@/stores/utils/create-store-context'
 
 import { createGamePhaseStore } from './store'
-import { GamePhaseState } from './types'
+import { GamePhase, GamePhaseState } from './types'
 
 const { StoreContext, useStoreApi, useStoreSelector } =
   createStoreContext<GamePhaseState>('GamePhase')
@@ -14,11 +14,16 @@ const { StoreContext, useStoreApi, useStoreSelector } =
 /** GamePhase store 用 Context */
 export const GamePhaseStoreContext = StoreContext
 
-/** GamePhase store を生成し Context 経由で配布する */
-export const GamePhaseStoreProvider = (props: PropsWithChildren) => {
-  const { children } = props
+type GamePhaseStoreProviderProps = PropsWithChildren<{
+  /** 初期のフェーズ（省略時は `playing`） */
+  initialPhase?: GamePhase
+}>
 
-  const [gamePhaseStore] = useState(createGamePhaseStore)
+/** GamePhase store を生成し Context 経由で配布する */
+export const GamePhaseStoreProvider = (props: GamePhaseStoreProviderProps) => {
+  const { children, initialPhase } = props
+
+  const [gamePhaseStore] = useState(() => createGamePhaseStore(initialPhase))
 
   return (
     <GamePhaseStoreContext.Provider value={gamePhaseStore}>

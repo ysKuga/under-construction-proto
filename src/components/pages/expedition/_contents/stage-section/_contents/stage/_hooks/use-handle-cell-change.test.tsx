@@ -83,7 +83,9 @@ const renderHandleCellChange = (capacity?: number) =>
       carriedItems: useCarriedItemStoreApi(),
       energy: useEnergyStoreApi(),
       followPath: useFollowPathStoreApi(),
-      goalReached: useGamePhaseStore((state) => state.phase !== 'playing'),
+      goalReached: useGamePhaseStore(
+        (state) => state.phase === 'clearing' || state.phase === 'cleared',
+      ),
       handleCellChange: useHandleCellChange(),
       items: useItemStoreApi(),
       moveHistory: useMoveHistoryStoreApi(),
