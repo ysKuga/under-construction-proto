@@ -23,7 +23,7 @@ const FLAG_RISE_DURATION_S = 0.6
  *   で注入する。コンテナの原点は bot の左上
  * - bot がゴールセルの中心へ着いた時点（フェーズ `cleared`）で表示し、bot の中心から頭上へ上昇する。\
  *   ゴール判定（`clearing`）はセル進入時のため、そこで表示すると bot の移動中に上昇してしまう
- * - リセットで game-phase store が作り直され、`playing` へ戻ると表示しない
+ * - リセットで game-phase store が作り直され、`starting` へ戻ると表示しない
  */
 export const FlagOverhead = () => {
   /** bot がゴールセルの中心へ着いたか */

@@ -21,7 +21,7 @@ page-name/
   _contexts/           # 個別 Context の実装
   _choices/            # 選択肢パネルへ登録する選択肢（機能ごと。表示条件・登録・選択の処理）
   _actions/            # アクションの種類ごとの企図の作成・判定・結果の処理（React に依存しない関数）
-  _performances/       # 演出（演出ごと。経過時間から見た目を決める処理と、始めるタイミング）
+  _performances/       # 演出（演出ごと。経過時間から見た目を決める処理と、演出を行う hook）
   _stores/
 ```
 
@@ -77,10 +77,9 @@ store・context の購読有無、実装かどうかでは分けない。
 - `_choices` は `index.providers.tsx` からのみ参照する（`ExpeditionEventListeners` と同じ扱い）
   - 選択肢パネル（`_contents` 配下）は `_choices` を参照しない。store の購読と選択の event の発行のみ
   - `_choices` は `_actions`・`_stores`・`_lib`・`_hooks`・`_events`・`_contexts`・`_stage-components` の context を参照する
-- `_performances` の入口（`ExpeditionPerformances`）は `index.providers.tsx` からのみ参照する（`_choices` と同じ扱い）
-  - 演出を足す時は `_performances/<演出>/` を作り、入口で始める
-  - フェーズ起点の演出は、いつ始めるかを `_game-phases/<フェーズ>/`、どう動くかを `_performances/<演出>/` に置く（[game-phases](../../../.claude/rules/react/game-phases.md)）
-    - この場合のみ、`_game-phases` から `_performances/<演出>/` を参照してよい
+- `_performances` はどう動くかのみ持つ。いつ始めるかは、始める側（フェーズ起点なら `_game-phases/<フェーズ>/`）に置く（[game-phases](../../../.claude/rules/react/game-phases.md)）
+  - 演出を足す時は `_performances/<演出>/` を作り、演出を行う hook（`usePlayDrop` 等）を始める側から呼ぶ
+  - 演出の後の処理（フェーズを進める等）は、`onEnd` で始める側から渡す
   - `_performances` は `_stores`・`_lib`・`_contexts` と、`_stage-components` の `_stores`・context を参照する
 - `_actions` は React に依存しない。`_stores`・`_lib`・`_contexts` の型と、`_stage-components` の `_lib` のみ参照する
 - store が layer の型を参照しないよう、store が扱う型は store の `types.ts` へ置く（`MoveTargetDisplayMode` の例）

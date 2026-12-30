@@ -1,6 +1,7 @@
 'use client'
 
 import { ClearedPhase } from '../_game-phases/cleared'
+import { StartingPhase } from '../_game-phases/starting'
 
 import { BotBubbles } from './bot-bubbles'
 import { StageSection } from './stage-section'
@@ -16,6 +17,7 @@ export const ExpeditionContents = () => (
   <div className="flex min-h-screen flex-col items-center gap-8 bg-white md:justify-center">
     <StageSection />
     <BotBubbles />
+    <StartingPhase />
     <ClearedPhase />
   </div>
 )

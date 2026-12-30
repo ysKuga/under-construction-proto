@@ -118,7 +118,7 @@ const scaleOf = (mode: MoveTargetDisplayMode, phase: Phase): number =>
  * @param currentCell 現在地セル
  * @param cols グリッド列数
  * @param hexSize 六角形の外接円半径 (px)
- * @param isEnabled 移動可能マスを表示するか（EN 切れ時 `false`）
+ * @param isEnabled 移動可能マスを表示するか（EN 切れ時・進入を許可しないフェーズで `false`）
  * @param mode 表示演出の種類
  * @param rows グリッド行数
  * @param canEnter 対象セルへ進入可能か（省略時は常に進入可能）。障害物セル等を
