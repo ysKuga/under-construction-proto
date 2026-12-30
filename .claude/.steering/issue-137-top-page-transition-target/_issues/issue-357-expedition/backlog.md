@@ -8,6 +8,6 @@
   - 現状: `src/app` に未設置
 - [ ] ゲームのフェーズへ「開始」を足し、落下・移動可能なマスの表示をフェーズに合わせる
   1. フェーズ `starting` の追加（PR #499）
-     - [_pr/pr-499-starting-phase/design.md](_pr/pr-499-starting-phase/design.md)
+     - [_closed/pr-499-starting-phase/design.md](_closed/pr-499-starting-phase/design.md)
   2. 落下を `starting` で行い、着地で `playing` へ進める（PR #500）
-     - [_pr/pr-500-drop-on-starting/design.md](_pr/pr-500-drop-on-starting/design.md)
+     - [_closed/pr-500-drop-on-starting/design.md](_closed/pr-500-drop-on-starting/design.md)
