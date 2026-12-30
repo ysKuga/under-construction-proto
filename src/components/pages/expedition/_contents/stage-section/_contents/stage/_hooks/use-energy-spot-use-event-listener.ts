@@ -5,7 +5,7 @@ import {
   useEnergyStoreApi,
 } from '@/components/pages/expedition/_stores/energy'
 import { PLAYER_ACTOR_ID } from '@/components/pages/expedition/_stage-components/hex-stage/constants'
-import { useActorsStoreApi } from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actors'
+import { useActorsStoreApi } from '@/components/pages/expedition/_stores/actors'
 
 import { useExpeditionEventListener } from '../../../../../_events'
 import { countEnergySpotCharge } from '../../../../../_lib/count-energy-spot-charge'

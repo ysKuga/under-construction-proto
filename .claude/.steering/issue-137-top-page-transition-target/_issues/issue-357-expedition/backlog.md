@@ -13,4 +13,5 @@
      - [_pr/pr-496-actor-elements-apply/design.md](_pr/pr-496-actor-elements-apply/design.md)
   3. actors を actor ごとの情報へ変更（PR #497）
      - [_pr/pr-497-actor-info/design.md](_pr/pr-497-actor-info/design.md)
-  4. actors store を `expedition/_stores/` へ移動
+  4. actors store を `expedition/_stores/` へ移動（PR #498）
+     - [_pr/pr-498-actors-store-move/design.md](_pr/pr-498-actors-store-move/design.md)

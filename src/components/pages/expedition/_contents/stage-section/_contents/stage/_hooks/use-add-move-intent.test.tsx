@@ -6,11 +6,11 @@ import {
   useHexStageEventListener,
 } from '@/components/pages/expedition/_stage-components/hex-stage/_events'
 import { HexCell } from '@/components/pages/expedition/_stage-components/hex-stage/_lib/hex'
+import { PLAYER_ACTOR_ID } from '@/components/pages/expedition/_stage-components/hex-stage/constants'
 import {
   ActorsStoreProvider,
   useActorsStoreApi,
-} from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actors'
-import { PLAYER_ACTOR_ID } from '@/components/pages/expedition/_stage-components/hex-stage/constants'
+} from '@/components/pages/expedition/_stores/actors'
 import { EnergyStoreProvider } from '@/components/pages/expedition/_stores/energy'
 
 import { StageLayoutProvider } from '../../../../../_contexts/stage-layout'

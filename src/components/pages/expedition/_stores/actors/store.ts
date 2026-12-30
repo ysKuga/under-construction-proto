@@ -2,7 +2,7 @@ import { createStore } from 'zustand/vanilla'
 
 import { Actor } from '@/types/theater/actor'
 
-import { HexCell } from '../../_lib/hex'
+import { HexCell } from '@/components/pages/expedition/_stage-components/hex-stage/_lib/hex'
 
 import { ActorInfo, ActorsState, ActorsStore } from './types'
 

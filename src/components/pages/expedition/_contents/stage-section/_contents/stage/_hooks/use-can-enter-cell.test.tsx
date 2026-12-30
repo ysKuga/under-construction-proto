@@ -3,7 +3,7 @@ import { PropsWithChildren } from 'react'
 
 import { PLAYER_ACTOR_ID } from '@/components/pages/expedition/_stage-components/hex-stage/constants'
 import { HEX_DIRECTIONS } from '@/components/pages/expedition/_stage-components/hex-stage/_lib/hex'
-import { ActorsStoreProvider } from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actors'
+import { ActorsStoreProvider } from '@/components/pages/expedition/_stores/actors'
 
 import { StageLayoutProvider } from '../../../../../_contexts/stage-layout'
 import { DEFAULT_STAGE_LAYOUT } from '../../../../../_contexts/stage-layout/constants'

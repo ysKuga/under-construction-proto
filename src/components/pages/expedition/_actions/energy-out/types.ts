@@ -1,4 +1,4 @@
-import { ActorsStore } from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actors/types'
+import { ActorsStore } from '@/components/pages/expedition/_stores/actors/types'
 
 import { EnergyStore } from '../../_stores/energy/types'
 import { GamePhaseStore } from '../../_stores/game-phase/types'

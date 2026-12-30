@@ -2,8 +2,8 @@ import { useCallback, useState } from 'react'
 
 import { useHexStageEventListener } from '@/components/pages/expedition/_stage-components/hex-stage/_events'
 import { HexCell } from '@/components/pages/expedition/_stage-components/hex-stage/_lib/hex'
-import { useActorsStoreApi } from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actors'
 import { PLAYER_ACTOR_ID } from '@/components/pages/expedition/_stage-components/hex-stage/constants'
+import { useActorsStoreApi } from '@/components/pages/expedition/_stores/actors'
 import { TimelineStoreState } from '@/features/action-timeline/types'
 
 import { MoveAction } from '../../../../_actions/move/types'

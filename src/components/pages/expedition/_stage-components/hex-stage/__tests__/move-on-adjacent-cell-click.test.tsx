@@ -1,6 +1,11 @@
 import { act, renderHook } from '@testing-library/react'
 import { PropsWithChildren } from 'react'
 
+import {
+  ActorsStoreProvider,
+  useActorsStoreApi,
+} from '@/components/pages/expedition/_stores/actors'
+
 import { MoveOnAdjacentCellClick } from '../_components/move-on-adjacent-cell-click'
 import {
   HexStageEventProvider,
@@ -8,7 +13,6 @@ import {
   useHexStageEventListener,
 } from '../_events'
 import { HexCell } from '../_lib/hex'
-import { ActorsStoreProvider, useActorsStoreApi } from '../_stores/actors'
 import { PLAYER_ACTOR_ID } from '../constants'
 
 vi.unmock('zustand')

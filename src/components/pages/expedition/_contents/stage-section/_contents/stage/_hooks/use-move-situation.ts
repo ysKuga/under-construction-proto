@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 
-import { useActorsStoreApi } from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actors'
+import { useActorsStoreApi } from '@/components/pages/expedition/_stores/actors'
 import { useEnergyStoreApi } from '@/components/pages/expedition/_stores/energy'
 
 import { MoveSituation } from '../../../../../_actions/move/types'

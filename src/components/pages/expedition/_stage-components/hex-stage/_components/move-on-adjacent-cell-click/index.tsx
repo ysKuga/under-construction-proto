@@ -2,12 +2,13 @@
 
 import { useCallback } from 'react'
 
+import { useActorsStoreApi } from '@/components/pages/expedition/_stores/actors'
+
 import {
   useHexStageEventDispatcher,
   useHexStageEventListener,
 } from '../../_events'
 import { isHexAdjacent } from '../../_lib/hex'
-import { useActorsStoreApi } from '../../_stores/actors'
 import { PLAYER_ACTOR_ID } from '../../constants'
 
 /**

@@ -5,4 +5,3 @@
  *   ここに re-export を追加していく
  */
 export * from '../actor-elements/types'
-export * from '../actors/types'

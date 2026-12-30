@@ -11,6 +11,8 @@ import {
   useRef,
 } from 'react'
 
+import { useActorsStore } from '@/components/pages/expedition/_stores/actors'
+
 import { useCameraControl } from './_hooks/use-camera-control'
 import { useEffectFollowCamera } from './_hooks/use-effect-follow-camera'
 import { usePerspectiveControl } from './_hooks/use-perspective-control'
@@ -20,7 +22,6 @@ import { ActorOverlayLayer } from './_components/actor-overlay-layer'
 import { ActorsLayer } from './_components/actors-layer'
 import { GeoLayer } from './_components/geo-layer'
 import { HexCell } from './_lib/hex'
-import { useActorsStore } from './_stores/actors'
 
 /** `HexStage` が呼び出し元へ公開する imperative API */
 export type HexStageHandle = {

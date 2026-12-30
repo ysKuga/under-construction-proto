@@ -4,6 +4,7 @@
  * - 型分離済み (`_stores/<name>/types.ts` を持つ) store が増えるたびに、\
  *   ここに re-export を追加していく
  */
+export * from '../actors/types'
 export * from '../carried-items/types'
 export * from '../choices/types'
 export * from '../display-settings/types'

@@ -2,6 +2,10 @@ import { useEffect, useRef } from 'react'
 import { match } from 'ts-pattern'
 
 import {
+  ActorActionKind,
+  ActorMoveKind,
+} from '@/components/pages/expedition/_stores/actors/types'
+import {
   faceAction,
   screenAngleToYaw,
   useBoxBotActionDispatcher,
@@ -14,10 +18,6 @@ import {
   hexDirectionToScreenAngle,
   pickInitialFacingTarget,
 } from '../../../../../_lib/hex'
-import {
-  ActorActionKind,
-  ActorMoveKind,
-} from '../../../../../_stores/actors/types'
 
 /** 歩行の終了時、腕・脚を規定位置(0)へ戻す(`walkingReset`)のにかける時間(ms) */
 const WALKING_RESET_DURATION_MS = 200

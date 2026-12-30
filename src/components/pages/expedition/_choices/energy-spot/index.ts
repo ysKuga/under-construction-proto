@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react'
 
-import { useActorsStore } from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actors'
 import { PLAYER_ACTOR_ID } from '@/components/pages/expedition/_stage-components/hex-stage/constants'
+import { useActorsStore } from '@/components/pages/expedition/_stores/actors'
 import { useEnergyStore } from '@/components/pages/expedition/_stores/energy'
 
 import { useExpeditionEventDispatcher } from '../../_events'
