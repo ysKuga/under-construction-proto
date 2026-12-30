@@ -26,6 +26,8 @@ const ARMS_UP_DELTA = (160 * Math.PI) / 180 - 0.5
  * - 登場時の落下（700ms）で、着地までに `ARMS_UP_DELTA` の約 97% まで上がる
  */
 const ARMS_UP_APPROACH_RATE = 5
+/** 着地で腕を下げる速さ（`approach` の減衰係数）。既定（9）の倍にし、着地の勢いで素早く下ろす */
+const ARMS_DOWN_APPROACH_RATE = 18
 
 /** 指定の高さから落とした回数 */
 let dropCount = 0
@@ -72,11 +74,11 @@ export const usePlayDrop = () => {
           setArmsUp: (isUp) => {
             /** 腕の上げ下げの指定 */
             const detail: ArmToggleOverride = {
+              approachRate: isUp
+                ? ARMS_UP_APPROACH_RATE
+                : ARMS_DOWN_APPROACH_RATE,
               isUp,
-              ...(isUp && {
-                approachRate: ARMS_UP_APPROACH_RATE,
-                upDelta: ARMS_UP_DELTA,
-              }),
+              upDelta: ARMS_UP_DELTA,
             }
 
             actorsStoreApi
