@@ -12,7 +12,7 @@ expedition の表示時（リセット後を含む）に、player の bot がブ
   - [../pr-493-performance-mechanism/design.md](../pr-493-performance-mechanism/design.md)
 - 落とす対象は player の bot のみ
 - 落下の間はステージを操作できない
-- 動きを減らす設定（Windows の「アニメーション効果」オフ等）では落とさず、最初から操作できる
+- 動きを減らす設定（Windows の「アニメーション効果」オフ等）でも落とす
 
 ## 懸念・リスク
 
