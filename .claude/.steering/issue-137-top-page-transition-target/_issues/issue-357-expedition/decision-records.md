@@ -169,3 +169,5 @@
 - 2026-12-30（落下中の腕）: 落ちる間に bot の腕を上げ、着地で下げるようにした（PR #505・#506）
   - [_closed/pr-505-arm-toggle-options/design.md](_closed/pr-505-arm-toggle-options/design.md)
   - [_closed/pr-506-drop-arms/design.md](_closed/pr-506-drop-arms/design.md)
+- 2026-12-31（着地の速さに応じた弾み）: 高い所から落ちるほど大きく弾み、速い着地では 1 回小さく跳ねるようにした（PR #510）
+  - [_closed/pr-510-drop-bounce-by-speed/design.md](_closed/pr-510-drop-bounce-by-speed/design.md)
