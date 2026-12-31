@@ -11,21 +11,20 @@ import { Actor } from '@/types/theater/actor'
 import { usePlayPerformance } from '../_hooks/use-play-performance'
 
 import { createDropPerformance } from './_lib/create-drop-performance'
+import { ARMS_UP_DELTA } from './constants'
 
 /**
- * 落ちる間に腕を上げる角度（rad、下げ位置から）
- *
- * - 水平より 70 度上（真下から 160 度）まで上げる
- * - 下げ位置の腕は、真下から 0.5 rad 開いている（box-bot の肩の開きの既定値）
- */
-const ARMS_UP_DELTA = (160 * Math.PI) / 180 - 0.5
-/**
- * 落ちる間に腕を上げる速さ（`approach` の減衰係数）
+ * 指定の高さから落ちる間に腕を上げる速さ（`approach` の減衰係数）
  *
  * - 既定（9）より遅くし、落ちる時間に応じて上がっていくように見せる
- * - 登場時の落下（700ms）で、着地までに `ARMS_UP_DELTA` の約 97% まで上がる
  */
 const ARMS_UP_APPROACH_RATE = 5
+/**
+ * 登場時に腕を上げる速さ（`approach` の減衰係数）
+ *
+ * - 1 フレームで上げ切り、上げた状態で画面へ入れる
+ */
+const ENTRANCE_ARMS_UP_APPROACH_RATE = 1000
 /** 着地で腕を下げる速さ（`approach` の減衰係数）。既定（9）の倍にし、着地の勢いで素早く下ろす */
 const ARMS_DOWN_APPROACH_RATE = 18
 
@@ -63,8 +62,14 @@ export const usePlayDrop = () => {
 
   return useCallback(
     (actorId: Actor['id'], { height, onEnd }: DropOptions = {}) => {
+      /** 登場時の落下か（指定の高さが無い） */
+      const isEntrance = height === undefined
       /** 演出の識別子 */
-      const id = height === undefined ? 'drop' : createDropId()
+      const id = isEntrance ? 'drop' : createDropId()
+      /** 腕を上げる速さ */
+      const armsUpApproachRate = isEntrance
+        ? ENTRANCE_ARMS_UP_APPROACH_RATE
+        : ARMS_UP_APPROACH_RATE
 
       playPerformance(
         actorId,
@@ -74,9 +79,7 @@ export const usePlayDrop = () => {
           setArmsUp: (isUp) => {
             /** 腕の上げ下げの指定 */
             const detail: ArmToggleOverride = {
-              approachRate: isUp
-                ? ARMS_UP_APPROACH_RATE
-                : ARMS_DOWN_APPROACH_RATE,
+              approachRate: isUp ? armsUpApproachRate : ARMS_DOWN_APPROACH_RATE,
               isUp,
               upDelta: ARMS_UP_DELTA,
             }
