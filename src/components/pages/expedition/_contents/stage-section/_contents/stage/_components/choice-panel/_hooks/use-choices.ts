@@ -18,12 +18,13 @@ export const useChoices = (): UseChoicePanelContentReturn['choices'] => {
 
   return useMemo(
     () =>
-      choiceEntries.map(({ id, label, pressed, serial }) => ({
+      choiceEntries.map(({ id, label, pressed, resident, serial }) => ({
         id: `${id}#${serial}`,
         label,
         onSelect: () =>
           void expeditionEventDispatcher['Expedition-choice-select']({ id }),
         pressed,
+        resident,
       })),
     [choiceEntries, expeditionEventDispatcher],
   )

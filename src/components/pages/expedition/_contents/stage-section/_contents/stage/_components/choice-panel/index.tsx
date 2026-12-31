@@ -11,7 +11,7 @@ import { useChoicePanelContent } from './index.hooks'
  * 選択肢パネル（issue #393）
  *
  * - 各機能が登録した選択肢（`_choices/`）を並べ、選択を `Expedition-choice-select` で発行する
- * - 選択肢が現れた・入れ替わったら最前面へ開き、無くなったら閉じる
+ * - 選択肢が現れた・入れ替わったら最前面へ開き、無くなったら閉じる（常駐の選択肢を除く）
  * - 操作の拒否（`Expedition-action-rejected`）で揺れる
  * - bot のいるマスのクリック（`Expedition-current-cell-click`）で開閉する
  */
