@@ -199,3 +199,9 @@
   - 移動量: 1 回で表示領域の 1/4（約 2 マス）。盤面の端で止める
   - bot へ戻す時: 双眼鏡の再クリック・Esc、bot の移動・持ち上げ・演出の開始
   - 見回し中のマスのクリック: 普段どおり受ける
+  - 見回せる範囲: 表示中のマスの中（盤面の端から変更、PR #547）
+  - 完了（PR #544〜#547）
+    - [_closed/pr-544-camera-pan/design.md](_closed/pr-544-camera-pan/design.md)
+    - [_closed/pr-545-panel-area-button/design.md](_closed/pr-545-panel-area-button/design.md)
+    - [_closed/pr-546-look-around/design.md](_closed/pr-546-look-around/design.md)
+    - [_closed/pr-547-look-around-visible-area/design.md](_closed/pr-547-look-around-visible-area/design.md)
