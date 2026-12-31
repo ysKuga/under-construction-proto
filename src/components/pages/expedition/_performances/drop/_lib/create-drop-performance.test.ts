@@ -3,6 +3,7 @@ import { createDropPerformance } from './create-drop-performance'
 const setup = (height?: number) => {
   const anchor = document.createElement('div')
   const body = document.createElement('div')
+  const shadow = document.createElement('div')
   const setArmsUp = vi.fn<(isUp: boolean) => void>()
   const setTopOpen = vi.fn<(isTopOpen: boolean) => void>()
 
@@ -14,7 +15,7 @@ const setup = (height?: number) => {
   } as DOMRect)
 
   return {
-    elements: { anchor, body },
+    elements: { anchor, body, shadow },
     /** 本体の位置 */
     getTransform: () => body.style.transform,
     performance: createDropPerformance({
@@ -132,6 +133,43 @@ describe('createDropPerformance', () => {
     performance.render(1200, elements)
     performance.finish(elements)
     expect(setArmsUp.mock.calls).toEqual([[true], [false]])
+  })
+
+  it('一定の高さから影が現れ、着地に向けて大きく濃くなり、終わっても残る', () => {
+    const { elements, performance } = setup()
+    const { style } = elements.shadow
+    /** 経過時間での影の大きさ */
+    const getScaleAt = (elapsedMs: number) => {
+      performance.render(elapsedMs, elements)
+
+      return Number(style.scale)
+    }
+
+    // 落ち始める前・高さ 300px では出ない。影が出始める 200px は落ち始めから約 495ms
+    expect(getScaleAt(0)).toBe(0)
+    expect(getScaleAt(750)).toBe(0)
+
+    /** 出始めた後の大きさ */
+    const smallScale = getScaleAt(950)
+    expect(smallScale).toBeGreaterThan(0)
+    expect(Number(style.opacity)).toBeCloseTo(smallScale)
+    expect(getScaleAt(1050)).toBeGreaterThan(smallScale)
+    expect(getScaleAt(1100)).toBe(1)
+    expect(style.opacity).toBe('1')
+
+    performance.finish(elements)
+    expect(style.opacity).toBe('1')
+  })
+
+  it('影が出始める高さより低い所からは、落ち始めから高さに応じた影を出す', () => {
+    const { elements, performance } = setup(100)
+
+    performance.render(0, elements)
+    expect(Number(elements.shadow.style.scale)).toBeCloseTo(0.5)
+
+    // 高さ 75px
+    performance.render(165, elements)
+    expect(Number(elements.shadow.style.scale)).toBeCloseTo(0.625)
   })
 
   it('着地の描画を通らずに終わっても、腕を下げる', () => {

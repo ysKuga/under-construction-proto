@@ -20,4 +20,6 @@ export type PerformanceElements = {
   anchor: HTMLElement
   /** actor の本体を包む要素（演出で動かす） */
   body: HTMLElement
+  /** 床に落ちる影（演出で大きさ・濃さを変える） */
+  shadow: HTMLElement
 }
