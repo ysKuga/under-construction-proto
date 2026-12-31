@@ -63,8 +63,8 @@ export const playPerformance = (
     const { active, queued } = timeline.getState().timeline
     /** 進行中の演出の企図 */
     const item = active.find((activeItem) => activeItem.intent === intent)
-    /** 位置を測る要素・動かす要素・影 */
-    const { anchor, body, shadow } =
+    /** 位置を測る要素・動かす要素 */
+    const { anchor, body } =
       actorElementsStore.getState().elements[actorId] ?? {}
 
     /** 順番待ちか */
@@ -75,7 +75,7 @@ export const playPerformance = (
 
     // 演出が終わった: 見た目を戻し、終わりを伝える
     if (!item) {
-      if (anchor && body && shadow) finish({ anchor, body, shadow })
+      if (anchor && body) finish({ anchor, body })
       onEnd?.()
 
       return true
@@ -84,8 +84,8 @@ export const playPerformance = (
     /** 演出の開始からの経過時間 */
     const elapsedMs = clock.getState().now - (item.phaseEndsAt - durationMs)
 
-    if (anchor && body && shadow) {
-      render(Math.min(elapsedMs, durationMs), { anchor, body, shadow })
+    if (anchor && body) {
+      render(Math.min(elapsedMs, durationMs), { anchor, body })
     }
 
     return false

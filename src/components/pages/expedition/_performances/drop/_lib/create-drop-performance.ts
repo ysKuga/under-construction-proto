@@ -1,4 +1,4 @@
-import { renderActorShadow } from '../../../_lib/render-actor-shadow'
+import { setActorHeight } from '../../../_lib/set-actor-height'
 import { ActorPerformance } from '../../types'
 
 /** 落ち始めるまでの間（ms、bot の 3D の初回描画を待つ） */
@@ -84,7 +84,6 @@ type DropPerformanceOptions = {
  * - 落ちる間は腕を上げ、着地で下げる
  * - 着地で潰れ、伸び縮みしながら元の形へ収まる
  * - 着地が速いほど大きく弾み、十分に速ければ 1 回小さく跳ねる
- * - 床へ近づくと影が現れ、着地に向けて大きく濃くなる
  *
  * @param options 落ち始める高さ・識別子・腕と表示領域の切替
  */
@@ -127,20 +126,19 @@ export const createDropPerformance = (
 
   return {
     durationMs: delayMs + fallMs + SQUASH_MS + hopMs + SETTLE_MS,
-    finish: ({ body, shadow }) => {
+    finish: ({ body }) => {
+      setActorHeight(body, 0)
       body.style.transform = ''
       body.style.transformOrigin = ''
-      renderActorShadow(shadow, 0)
       setTopOpen(false)
       // 描画が詰まり、着地の描画を通らずに終わった場合に備える
       lowerArms()
     },
     id,
-    render: (elapsedMs, { anchor, body, shadow }) => {
+    render: (elapsedMs, { anchor, body }) => {
       // 落ち始める前: 画面の外で待つ（カメラの位置が決まる前のため、距離は測らない）
       if (elapsedMs < delayMs) {
-        body.style.transform = 'translateY(-200vh)'
-        renderActorShadow(shadow, Infinity)
+        setActorHeight(body, 2 * window.innerHeight)
 
         return
       }
@@ -181,11 +179,9 @@ export const createDropPerformance = (
         if (isHopping) {
           /** 跳ねの割合（0〜1） */
           const hopProgress = hopElapsedMs / hopMs
-          /** 床からの高さ（px） */
-          const bodyHeight = 4 * hopHeight * hopProgress * (1 - hopProgress)
 
-          body.style.transform = `translateY(${-bodyHeight}px)`
-          renderActorShadow(shadow, bodyHeight)
+          body.style.transform = ''
+          setActorHeight(body, 4 * hopHeight * hopProgress * (1 - hopProgress))
 
           return
         }
@@ -197,19 +193,16 @@ export const createDropPerformance = (
           ? getStretch(hopElapsedMs - hopMs, SETTLE_MS, hopHeight)
           : getStretch(landedMs, SQUASH_MS + SETTLE_MS, impactHeight)
 
+        setActorHeight(body, 0)
         body.style.transformOrigin = FOOT_ORIGIN
         // 横は縦の逆へ半分だけ変え、体積を保つように見せる
         body.style.transform = `scale(${1 - stretch / 2}, ${1 + stretch})`
-        renderActorShadow(shadow, 0)
 
         return
       }
 
-      /** 床からの高さ（px）。重力による加速で、落ちた距離は時間の 2 乗に比例する */
-      const bodyHeight = distance * (1 - progress ** 2)
-
-      body.style.transform = `translateY(${-bodyHeight}px)`
-      renderActorShadow(shadow, bodyHeight)
+      // 重力による加速: 落ちた距離は時間の 2 乗に比例する
+      setActorHeight(body, distance * (1 - progress ** 2))
     },
   }
 }

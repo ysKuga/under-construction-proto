@@ -14,7 +14,8 @@ export type ActorElements = {
   /**
    * 本体を包む要素
    *
-   * - 演出（登場時の落下等）が動かす。`anchor` は動かないため、カメラ・吹き出しは追わない
+   * - 床からの高さ（`setActorHeight`）で上下し、演出が伸び縮みさせる。\
+   *   `anchor` は動かないため、カメラ・吹き出しは追わない
    */
   body?: HTMLDivElement
   /**
@@ -26,12 +27,6 @@ export type ActorElements = {
    *   `GeoLayer` のセルにクリックを奪われるため（issue #137）
    */
   container?: HTMLDivElement
-  /**
-   * 床に落ちる影
-   *
-   * - `body` を動かしても床に残る。演出（登場時の落下等）・持ち上げが大きさ・濃さを変える
-   */
-  shadow?: HTMLDivElement
 }
 
 /**

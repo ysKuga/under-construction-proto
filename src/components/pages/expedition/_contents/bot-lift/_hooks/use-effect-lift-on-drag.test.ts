@@ -53,7 +53,6 @@ const setup = (isAllowed = true) => {
   const position = document.createElement('div')
   const body = document.createElement('div')
   const anchor = document.createElement('div')
-  const shadow = document.createElement('div')
   const cell = document.createElement('button')
   /** マスのクリック */
   const onCellClick = vi.fn<() => void>()
@@ -72,13 +71,18 @@ const setup = (isAllowed = true) => {
     right: 128,
     top: 200,
   } as DOMRect)
-  mocks.elements = { player: { anchor, body, shadow } }
+  mocks.elements = { player: { anchor, body } }
   mocks.liftBot.mockReset().mockResolvedValue(isAllowed)
   mocks.playDrop.mockReset()
   mocks.setTopOpen.mockReset()
   renderHook(() => useEffectLiftOnDrag())
 
-  return { body, cell, onCellClick, shadow }
+  return {
+    cell,
+    /** 床からの高さ */
+    getHeight: () => position.style.getPropertyValue('--actor-height'),
+    onCellClick,
+  }
 }
 
 describe('useEffectLiftOnDrag', () => {
@@ -91,13 +95,11 @@ describe('useEffectLiftOnDrag', () => {
   afterEach(() => new Promise((resolve) => setTimeout(resolve)))
 
   it('上へ動かした分だけ持ち上げ、離した高さから落とす', async () => {
-    const { body, cell, onCellClick, shadow } = setup()
+    const { cell, getHeight, onCellClick } = setup()
 
     await firePointer('pointerdown', 210, cell)
     await firePointer('pointermove', 160)
-    expect(body.style.transform).toBe('translateY(-100px)')
-    // 影が出始める 200px の半分の高さ
-    expect(shadow).toHaveStyle({ opacity: '0.5' })
+    expect(getHeight()).toBe('100')
     expect(mocks.setTopOpen).toHaveBeenLastCalledWith(true)
 
     await firePointer('pointerup', 160)
@@ -107,39 +109,37 @@ describe('useEffectLiftOnDrag', () => {
   })
 
   it('画面の上端より上・床より下へは動かさない', async () => {
-    const { body, cell, shadow } = setup()
+    const { cell, getHeight } = setup()
 
     await firePointer('pointerdown', 210, cell)
     await firePointer('pointermove', -500)
-    expect(body.style.transform).toBe('translateY(-400px)')
-    expect(shadow).toHaveStyle({ opacity: '0' })
+    expect(getHeight()).toBe('400')
 
     await firePointer('pointermove', 500)
     await firePointer('pointerup', 500)
-    expect(body.style.transform).toBe('')
-    expect(shadow).toHaveStyle({ opacity: '1' })
+    expect(getHeight()).toBe('0')
     expect(mocks.setTopOpen).toHaveBeenLastCalledWith(false)
     expect(mocks.playDrop).not.toHaveBeenCalled()
   })
 
   it('動かさずに離したら、マスのクリックとして扱う', async () => {
-    const { body, cell, onCellClick } = setup()
+    const { cell, getHeight, onCellClick } = setup()
 
     await firePointer('pointerdown', 210, cell)
     await firePointer('pointermove', 209)
     await firePointer('pointerup', 209)
     cell.click()
-    expect(body.style.transform).toBe('')
+    expect(getHeight()).toBe('')
     expect(onCellClick).toHaveBeenCalledTimes(1)
   })
 
   it('拒否された時・bot の外を押した時は持ち上げない', async () => {
-    const { body, cell } = setup(false)
+    const { cell, getHeight } = setup(false)
 
     await firePointer('pointerdown', 210, cell)
     await firePointer('pointermove', 160)
     await firePointer('pointerup', 160)
-    expect(body.style.transform).toBe('')
+    expect(getHeight()).toBe('')
 
     await firePointer('pointerdown', 300, cell)
     expect(mocks.liftBot).toHaveBeenCalledTimes(1)

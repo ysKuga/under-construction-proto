@@ -30,7 +30,6 @@ const setup = () => {
 
   registerElement(ACTOR_ID, 'body', document.createElement('div'))
   registerElement(ACTOR_ID, 'anchor', document.createElement('div'))
-  registerElement(ACTOR_ID, 'shadow', document.createElement('div'))
   stores.clock.subscribe(({ now }) => stores.timeline.getState().advance(now))
 
   return {
