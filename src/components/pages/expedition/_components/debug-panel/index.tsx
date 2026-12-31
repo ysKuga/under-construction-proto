@@ -92,9 +92,9 @@ export const DebugPanel = () => {
         </label>
         <div className={DEBUG_ROW_CLASS_NAME}>
           <label htmlFor={seedInputId}>seed</label>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1">
             <input
-              className={cn(DEBUG_CONTROL_CLASS_NAME, 'w-24')}
+              className={cn(DEBUG_CONTROL_CLASS_NAME, 'w-20')}
               defaultValue={seed}
               id={seedInputId}
               placeholder="既定"

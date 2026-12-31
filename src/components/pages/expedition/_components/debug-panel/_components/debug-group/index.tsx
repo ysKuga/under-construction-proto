@@ -24,7 +24,7 @@ export const DebugGroup = ({ children, title }: DebugGroupProps) => (
     >
       {title}
     </p>
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2 pl-3">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1.5 pl-3 text-sm">
       {children}
     </div>
   </section>

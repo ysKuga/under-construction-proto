@@ -1,11 +1,11 @@
 import { cn } from '@/utils/cn'
 
-/** ボタン・select・入力欄の枠のクラス（選択肢パネルのボタンと同じ見た目） */
+/** ボタン・select・入力欄の枠のクラス（選択肢パネルのボタンと同じ見た目で、文字・余白は 1 段小さい） */
 export const DEBUG_CONTROL_CLASS_NAME =
-  'rounded border border-gray-300 bg-white px-3 py-1 text-sm hover:bg-gray-100'
+  'rounded border border-gray-300 bg-white px-2 py-0.5 text-xs hover:bg-gray-100'
 
 /** チェックボックスの label のクラス */
-export const DEBUG_CHECKBOX_LABEL_CLASS_NAME = 'flex items-center gap-2'
+export const DEBUG_CHECKBOX_LABEL_CLASS_NAME = 'flex items-center gap-1.5'
 
 /**
  * select・入力欄の行のクラス
