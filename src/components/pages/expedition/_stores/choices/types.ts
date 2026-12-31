@@ -15,6 +15,12 @@ export type ChoiceEntry = {
   order: number
   /** 押下中の表示にするか（`aria-pressed`）。未指定なら押下の状態を持たない */
   pressed?: boolean
+  /**
+   * 常に並べておく選択肢か（未指定なら `false`）
+   *
+   * - パネルの自動の開閉では、無いものとして扱う
+   */
+  resident?: boolean
 }
 
 /** 選択肢パネルへ並べる選択肢を保持する store */
@@ -43,7 +49,7 @@ export type RegisteredChoice = {
   /**
    * 登録の通し番号。登録し直すたびに変わる
    *
-   * - パネルは前回と同じ登録が 1 つも残らない時に開く（目標の再設定等で登録し直した時も開く）
+   * - パネルは、常駐以外で前回と同じ登録が 1 つも残らない時に開く（目標の再設定等で登録し直した時も開く）
    */
   serial: number
 } & ChoiceEntry

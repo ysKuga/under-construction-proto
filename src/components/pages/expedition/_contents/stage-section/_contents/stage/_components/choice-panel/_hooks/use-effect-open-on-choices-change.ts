@@ -10,6 +10,7 @@ import { UseChoicePanelContentReturn } from '../index.types'
  *
  * - 数の増減だけでは開き直さない（前回と同じ id の選択肢が残っている間）
  * - ピン留め中は、選択肢が無くなっても閉じない
+ * - 常駐の選択肢は無いものとして扱う。常駐だけが変わっても、手で開いたパネルを閉じない
  *
  * @param choices パネルへ並べる選択肢
  */
@@ -17,28 +18,35 @@ export const useEffectOpenOnChoicesChange = (
   choices: UseChoicePanelContentReturn['choices'],
 ): void => {
   const panelsStoreApi = usePanelsStoreApi()
-  /** 前回の選択肢の id */
+  /** 前回の選択肢（常駐を除く）の id */
   const prevIdsRef = useRef<string[]>([])
 
   useEffect(() => {
     // 選択肢の変化に合わせてパネルを開閉する
     const { close, panels, show } = panelsStoreApi.getState()
-    /** 前回の選択肢の id */
+    /** 前回の選択肢（常駐を除く）の id */
     const prevIds = prevIdsRef.current
+    /** 選択肢（常駐を除く）の id */
+    const ids = choices.filter(({ resident }) => !resident).map(({ id }) => id)
 
-    prevIdsRef.current = choices.map(({ id }) => id)
+    prevIdsRef.current = ids
 
-    /** 選択肢が無いか */
-    const isEmpty = choices.length === 0
+    /** 前回から選択肢が無いままか（常駐のみの変化か） */
+    const isStillEmpty = ids.length === 0 && prevIds.length === 0
+    /** 選択肢が無くなったか */
+    const isEmptied = ids.length === 0 && prevIds.length > 0
     /** 前回と同じ id の選択肢が残っているか（数の増減のみか） */
-    const hasKeptChoice = choices.some(({ id }) => prevIds.includes(id))
+    const hasKeptChoice = ids.some((id) => prevIds.includes(id))
     /** ピン留め中か */
     const pinned = panels.some(
       (panel) => panel.id === CHOICE_PANEL_ID && panel.pinned,
     )
 
+    // 選択肢が無いまま: 何もしない
+    if (isStillEmpty) return
+
     // 選択肢が無くなった: 閉じる（ピン留め中は閉じない）
-    if (isEmpty) {
+    if (isEmptied) {
       if (!pinned) close(CHOICE_PANEL_ID)
 
       return
