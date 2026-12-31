@@ -179,7 +179,7 @@ const createTopOpenClipPath = (botSize: number) => {
  *   させる場合は `MoveOnAdjacentCellClick` を置く。`cursor: pointer` は
  *   現在セルを含む全セルへ `GeoLayer` が付ける
  * - `ref`（`HexStageHandle.warp`）で移動アニメーションなしに任意セルへ移せる
- *   （store の `moveActor` に移動種別 `warp` を指定、issue #289）。現状は `HexStage` の story のみで使う
+ *   （store の `moveActor` に移動種別 `warp` を指定、issue #289）。`HexStage` の story と、expedition のデバッグ要素のゴールで使う
  * - actor の移動の開始・停止（`HexStage-move-start`/`HexStage-move-stop`）は、位置を更新する側が
  *   `HexStageEventProvider`（`_events`、`HexStage` の外側に置く）の EventTarget へ発行する。
  *   `HexStage` は画面の移動の完了を知らせない（マスへの到達は `HexStage-cell-reach`）
