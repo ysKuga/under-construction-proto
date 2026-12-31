@@ -3,12 +3,13 @@
 - 使い方: `check-changed.py [--base <ref>] [vitest の引数...]`
   - `--base`: 比べる相手(既定 `HEAD`)。PR 全体を見る時はベースブランチを渡す
   - vitest の引数を省略した時、テストは行わない
-- ESLint は変更したファイルのみ。変更前からの違反は失敗にしない
+- ESLint は変更したファイルのみ。変更前からの違反は件数を出すのみで、失敗にしない
 - 整形(oxfmt)はしない。変更外の箇所へ差分が出る場合があるため
 """
 
 import json
 import os
+import signal
 import subprocess
 import sys
 from argparse import ArgumentParser
@@ -20,23 +21,41 @@ TIMEOUT_SEC = 200
 
 def run(args: list[str], stdin: str | None = None) -> tuple[int, str]:
     env = {"NEXT_PUBLIC_API_URL": "http://localhost:3000", **os.environ}
+    # npx の先の本体も止められるよう、プロセスのグループを分ける
+    process = subprocess.Popen(
+        args,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        env=env,
+        start_new_session=True,
+    )
     try:
-        done = subprocess.run(
-            args, input=stdin, capture_output=True, text=True, env=env, timeout=TIMEOUT_SEC
-        )
+        output, _ = process.communicate(stdin, timeout=TIMEOUT_SEC)
     except subprocess.TimeoutExpired:
+        os.killpg(process.pid, signal.SIGKILL)
+        process.communicate()
         return 124, f"{TIMEOUT_SEC} 秒で終わらず打ち切った"
-    return done.returncode, done.stdout + done.stderr
+    return process.returncode, output
 
 
 def git(*args: str) -> str:
     return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout
 
 
-def changed_files(base: str) -> list[str]:
-    names = git("diff", "--name-only", "--relative", "--diff-filter=d", base).splitlines()
-    names += git("ls-files", "--others", "--exclude-standard").splitlines()
-    return sorted({name for name in names if name.endswith((".ts", ".tsx"))})
+def changed_files(base: str) -> dict[str, str]:
+    """変更したファイルのパス → 変更前のパス(改名でなければ同じ)を返す"""
+    fields = iter(git("diff", "--name-status", "-M", "-z", "--relative", "--diff-filter=d", base).split("\0"))
+    paths: dict[str, str] = {}
+    for status in fields:
+        if not status:
+            continue
+        old = next(fields)
+        paths[next(fields) if status[0] in "RC" else old] = old
+    for name in git("ls-files", "--others", "--exclude-standard", "-z").split("\0"):
+        paths[name] = name
+    return {path: old for path, old in paths.items() if path.endswith((".ts", ".tsx"))}
 
 
 def eslint_errors(args: list[str], stdin: str | None = None) -> dict[str, list[dict]]:
@@ -52,12 +71,12 @@ def eslint_errors(args: list[str], stdin: str | None = None) -> dict[str, list[d
     }
 
 
-def new_errors(base: str, path: str, errors: list[dict]) -> list[str]:
+def new_errors(base: str, path: str, old_path: str, errors: list[dict]) -> list[str]:
     """変更前より増えた規則の違反を返す
 
     shortcut: 規則ごとの件数で比べる。同じ規則の違反を直して別の箇所へ足すと見逃す
     """
-    before = subprocess.run(["git", "show", f"{base}:./{path}"], capture_output=True, text=True)
+    before = subprocess.run(["git", "show", f"{base}:./{old_path}"], capture_output=True, text=True)
     known: Counter = Counter()
     if before.returncode == 0:
         found = eslint_errors(["--stdin", "--stdin-filename", path], before.stdout)
@@ -70,17 +89,20 @@ def new_errors(base: str, path: str, errors: list[dict]) -> list[str]:
     ]
 
 
-def check_eslint(base: str, files: list[str]) -> tuple[int, str]:
+def check_eslint(base: str, files: dict[str, str]) -> tuple[int, str]:
+    added: list[str] = []
+    total = 0
     try:
-        added = [
-            line
-            for path, errors in eslint_errors(files).items()
-            if errors
-            for line in new_errors(base, os.path.relpath(path), errors)
-        ]
+        for full_path, errors in eslint_errors(list(files)).items():
+            if errors:
+                path = os.path.relpath(full_path)
+                total += len(errors)
+                added += new_errors(base, path, files[path], errors)
     except (RuntimeError, ValueError) as error:
         return 2, str(error)
-    return (1 if added else 0), "\n".join(added)
+    if added:
+        return 1, "\n".join(added)
+    return 0, f"変更前からの違反 {total} 件" if total else ""
 
 
 def main() -> int:
@@ -108,10 +130,13 @@ def main() -> int:
             print(f"{name}: {'OK' if code == 0 else f'NG ({code})'}")
             if code != 0:
                 failed = True
+            # 成功時に出すのは、ESLint の変更前からの違反の件数のみ
+            if code != 0 or (name == "eslint" and output):
                 print(output)
-    for name in ("eslint", "vitest"):
-        if name not in jobs:
-            print(f"{name}: 対象なし")
+    if not files:
+        print("eslint: 対象なし")
+    if not vitest_args:
+        print("vitest: 未実施(引数なし)")
     return 1 if failed else 0
 
 
