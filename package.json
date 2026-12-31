@@ -7,7 +7,7 @@
     "dev": "run-p dev:*",
     "dev:next": "next dev",
     "dev:path": "pathpida --ignorePath .gitignore --watch",
-    "build": "pathpida --ignorePath .gitignore && next build",
+    "build": "yarn generate:path && next build",
     "start": "next start",
     "lint": "oxlint",
     "lint:eslint": "eslint .",
@@ -17,6 +17,7 @@
     "prepare": "sh scripts/prepare.sh",
     "check-types": "tsc --project tsconfig.json --pretty --noEmit",
     "generate": "plop",
+    "generate:path": "pathpida --ignorePath .gitignore",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "chromatic": "node --env-file-if-exists=.env.chromatic node_modules/.bin/chromatic"
