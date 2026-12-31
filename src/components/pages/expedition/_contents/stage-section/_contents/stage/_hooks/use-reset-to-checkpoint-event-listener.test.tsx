@@ -11,8 +11,11 @@ import { HexStageEventProvider } from '@/components/pages/expedition/_stage-comp
 import { ActorElementsStoreProvider } from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actor-elements'
 
 import { ResetProvider } from '../../../../../_contexts/reset'
-import { StageLayoutProvider } from '../../../../../_contexts/stage-layout'
 import { DEFAULT_STAGE_LAYOUT } from '../../../../../_contexts/stage-layout/constants'
+import {
+  StageSeedProvider,
+  useStageSeed,
+} from '../../../../../_contexts/stage-seed'
 import {
   ExpeditionEventProvider,
   useExpeditionEventDispatcher,
@@ -24,6 +27,10 @@ import {
   useFogStoreApi,
 } from '../../../../../_stores/fog'
 import { GameClockStoreProvider } from '../../../../../_stores/game-clock'
+import {
+  GamePhaseStoreProvider,
+  useGamePhaseStoreApi,
+} from '../../../../../_stores/game-phase'
 import {
   MoveHistoryStoreProvider,
   useMoveHistoryStoreApi,
@@ -42,7 +49,7 @@ import { useResetToCheckpointEventListener } from './use-reset-to-checkpoint-eve
 vi.unmock('zustand')
 
 const Wrapper = (props: PropsWithChildren) => (
-  <StageLayoutProvider stageLayout={DEFAULT_STAGE_LAYOUT}>
+  <StageSeedProvider>
     <MoveHistoryStoreProvider>
       <ResetProvider>
         <EnergyStoreProvider>
@@ -55,7 +62,9 @@ const Wrapper = (props: PropsWithChildren) => (
                       <ActorElementsStoreProvider>
                         <GameClockStoreProvider>
                           <TimelineStoreProvider>
-                            {props.children}
+                            <GamePhaseStoreProvider>
+                              {props.children}
+                            </GamePhaseStoreProvider>
                           </TimelineStoreProvider>
                         </GameClockStoreProvider>
                       </ActorElementsStoreProvider>
@@ -68,7 +77,7 @@ const Wrapper = (props: PropsWithChildren) => (
         </EnergyStoreProvider>
       </ResetProvider>
     </MoveHistoryStoreProvider>
-  </StageLayoutProvider>
+  </StageSeedProvider>
 )
 
 const setupResetToCheckpoint = () =>
@@ -80,8 +89,10 @@ const setupResetToCheckpoint = () =>
         energy: useEnergyStoreApi(),
         expeditionDispatch: useExpeditionEventDispatcher(),
         fog: useFogStoreApi(),
+        gamePhase: useGamePhaseStoreApi(),
         moveHistory: useMoveHistoryStoreApi(),
         playerActivity: usePlayerActivityStoreApi(),
+        seed: useStageSeed().seed,
         timeline: useTimelineStoreApi(),
       }
     },
@@ -119,10 +130,35 @@ describe('useResetToCheckpointEventListener', () => {
       DEFAULT_STAGE_LAYOUT.start,
     )
     expect(result.current.fog.getState().visitedKeys.has('2,3')).toBe(false)
+    expect(result.current.seed).toBeUndefined()
     // 履歴は再マウントの外にあるため残り、リセットが記録される
     expect(result.current.moveHistory.getState().entries).toEqual([
       { kind: 'reset' },
     ])
+  })
+
+  it('ゴール後は、上昇の後に新しい seed の盤面へ変える', async () => {
+    const result = setupResetToCheckpoint()
+    const { expeditionDispatch, gamePhase } = result.current
+
+    gamePhase.getState().reachGoal()
+    gamePhase.getState().arriveAtGoal()
+    await act(async () => {
+      await expect(
+        expeditionDispatch['Expedition-reset-to-checkpoint'](undefined),
+      ).resolves.toBe(true)
+    })
+    expect(result.current.seed).toBeUndefined()
+
+    await waitFor(
+      () => expect(result.current.seed).toEqual(expect.any(Number)),
+      {
+        timeout: 3000,
+      },
+    )
+    expect(result.current.gamePhase.getState().phase).toBe('playing')
+    // 盤面が変わるため、履歴も新しくなる
+    expect(result.current.moveHistory.getState().entries).toEqual([])
   })
 
   it('演出の最中は拒否する', async () => {

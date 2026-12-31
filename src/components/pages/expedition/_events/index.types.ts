@@ -66,6 +66,7 @@ export type ExpeditionEventMap = {
    * - 停止中（移動中・補給中・演出の最中でない）のみ受理する。それ以外は拒否される
    *   - 受理した後、初期化が済むまでの再度の要求も拒否される
    * - bot が画面の上へ上がった後、盤面ごと初期状態へ戻す（issue #315）。seed は保持されるため盤面は同じ配置
+   *   - ゴール後は seed を変え、別の盤面で始める
    */
   'Expedition-reset-to-checkpoint': undefined
   /**
