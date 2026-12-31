@@ -73,7 +73,7 @@ export const playPerformance = (
     // 順番待ち: 始まるまで待つ
     if (isQueued) return false
 
-    // 演出が終わった: 見た目を戻し、終わりを伝える
+    // 演出が終わった: 終わった時の見た目にし、終わりを伝える
     if (!item) {
       if (anchor && body) finish({ anchor, body })
       onEnd?.()
