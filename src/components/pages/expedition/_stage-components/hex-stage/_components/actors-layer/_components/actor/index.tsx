@@ -102,13 +102,13 @@ const BASE_SPEED_APPROACH_RATE = 10
 const SHADOW_STYLE: CSSProperties = {
   backgroundColor: 'rgba(15, 23, 42, 0.3)',
   borderRadius: '50%',
-  height: '40%',
-  left: '30%',
+  height: '32%',
+  left: '34%',
   pointerEvents: 'none',
   position: 'absolute',
-  top: '68%',
+  top: '72%',
   transform: 'scaleY(cos(var(--floor-tilt)))',
-  width: '40%',
+  width: '32%',
 }
 
 /**
