@@ -70,6 +70,45 @@ find-path proto-03 等、`Stage07` を使う story が対象。
 - 霧で隠れたマスは hover・click がタイムアウトする(`locator.hover: Timeout 30000ms exceeded`)
   - proto-03 では操作前に `getByLabel('初期表示').selectOption('all-visible')` で全て表示する
 
+#### expedition・HexStage の story の操作と測り方
+
+`HexStage` を使う story（`components-pages-expedition--*`・`components-pages-expedition-stage-components-hex-stage--*`）が対象。
+
+- `canvas` の待ちは 30 秒にする（初回のビルドで 8 秒を超える場合がある）
+- マスは `button[aria-label="hex <q>-<r>"]` で取る（座標は上記 stage-07 系と同じ）
+  - 操作できない間（登場の演出・自動移動・補給の最中等）は `button` でなく `div` になる
+  - expedition を開いた直後は bot の登場の演出がある。`button` が現れるまで待ってから操作する
+  - 霧で隠れたマスは `style.visibility` が `hidden`。Debug は「デバッグ」パネルの「初期表示」で切り替える。全て表示で足りる確認は `all-visible` を使う
+- 表示領域（盤面の一部を映す枠）は、計算済みの `overflow` が `clip`・`aspect-ratio` が `4 / 3` の要素
+  - 最初の子が scene。カメラの移動・拡縮は scene の `style.transform`
+  - bot の状態表示にも `canvas` があるため、盤面の bot は表示領域の中の `canvas` で取る
+- 開いたパネルは、外側のクリックで閉じる。続けて操作する時は、都度開くかピン留めする
+
+```js
+/** 表示領域の中心から見た bot のずれと、scene の transform を測る */
+const measure = () =>
+  page.evaluate(() => {
+    const viewport = [...document.querySelectorAll('div')].find((el) => {
+      const style = getComputedStyle(el)
+      return style.overflowX === 'clip' && style.aspectRatio === '4 / 3'
+    })
+    const center = (el) => {
+      const { height, left, top, width } = el.getBoundingClientRect()
+      return { x: left + width / 2, y: top + height / 2 }
+    }
+    const from = center(viewport)
+    const bot = center(viewport.querySelector('canvas'))
+    return {
+      bot: { x: bot.x - from.x, y: bot.y - from.y },
+      transform: viewport.firstElementChild.style.transform,
+    }
+  })
+
+await page.waitForSelector('canvas', { timeout: 30000 })
+await page.waitForSelector('button[aria-label^="hex "]', { state: 'attached', timeout: 30000 })
+console.log(await measure())
+```
+
 #### 再レンダリング回数の計測
 
 「操作で無関係な component が再レンダリングされないか」を確認する場合に使う。
