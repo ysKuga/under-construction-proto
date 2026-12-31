@@ -6,6 +6,7 @@
   2. 上昇の演出を作る
      - [_pr/pr-518-rise-performance/design.md](_pr/pr-518-rise-performance/design.md)
   3. リセットの実行時に上昇させる
+     - [_pr/pr-519-rise-on-reset/design.md](_pr/pr-519-rise-on-reset/design.md)
   4. 常駐の選択肢を、選択肢パネルの自動の開閉の判定から除く
   5. 「リセット」を選択肢へ常駐させ、緊急時以外は確認ダイアログを出す
   - (decision-records.md 2026-12-31 リセットの見直し)
