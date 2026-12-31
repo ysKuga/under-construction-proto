@@ -201,7 +201,13 @@ Storybook + Playwright ヘッドレス Chromium 検証、端末に Chromium 本�
 - 検証完了後、`.claude/.scratch/verify.mjs` 削除する。放置禁止。
 - 実装途中の UI 確認も `story-verifier` サブエージェントへ委譲。メインで `.claude/.scratch/verify.mjs` 直接回さない。
   - 理由: 検証出力・スクリーンショット大量でメインのコンテキスト圧迫。使うのは OK/NG・観測値のみ
-- `story-verifier` へ、変更の影響する story 全て渡す(`Default`・`Debug` 等)。一部の story のみの確認禁止。
+- 見た目の調整中(大きさ・濃さ・位置等の値をユーザーと詰めている間)、`story-verifier` へは代表の story 1 つのみ渡す。
+  - 確認する内容も、変えた点のみに絞る
+    - 周辺要素の位置等([layout-change.md](.claude/rules/react/layout-change.md)「確認」)は最終確認で見る
+  - 調整中のコミットでは、全 story の確認は不要
+  - 値が固まった後、最終確認として下記の全 story の確認を 1 回行う
+  - 理由: PR #513 で調整のたび全 story の確認を頼み直し、結果が出る前に次の変更が入った
+- 調整中以外(値が固まった後の最終確認を含む)、`story-verifier` へ変更の影響する story 全て渡す(`Default`・`Debug` 等)。一部の story のみの確認禁止。
   - レイアウト変更時、変更対象に加え周辺要素の位置も観測値として返させる
   - 理由: PR #369
     - `Default` の確認漏れ(`Debug` のみ確認)
