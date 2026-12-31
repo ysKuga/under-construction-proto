@@ -3,6 +3,7 @@ import { renderHook } from '@testing-library/react'
 import {
   ACTION_ARM_TOGGLE,
   ARM_TOGGLE_DEFAULTS,
+  type ArmToggleConfig,
   type ArmToggleOverride,
 } from './config'
 import { useArmToggle } from './use-arm-toggle'
@@ -17,14 +18,14 @@ vi.mock('../../_hooks/use-scaled-frame', () => ({
   },
 }))
 
-const setup = () => {
+const setup = (config?: Partial<ArmToggleConfig>) => {
   const eventTarget = new EventTarget()
   const applyArmLift = vi.fn<(lift: { left: number; right: number }) => void>()
 
   renderHook(() =>
     useArmToggle({
       applyArmLift,
-      config: ARM_TOGGLE_DEFAULTS,
+      config: { ...ARM_TOGGLE_DEFAULTS, ...config },
       eventTarget,
       interactive: true,
       timeScale: 1,
@@ -64,6 +65,15 @@ describe('useArmToggle', () => {
     toggle({ isUp: true })
     toggle({ isUp: true })
     expect(advance(10)).toBeCloseTo(ARM_TOGGLE_DEFAULTS.upDelta)
+  })
+
+  it('initialUp なら、最初の描画から上げておき、下げられる', () => {
+    const { advance, toggle } = setup({ initialUp: true, upDelta: 2 })
+
+    expect(advance(0)).toBe(2)
+
+    toggle({ isUp: false })
+    expect(advance(10)).toBeCloseTo(0)
   })
 
   it('approachRate は指定した回のみ効く', () => {

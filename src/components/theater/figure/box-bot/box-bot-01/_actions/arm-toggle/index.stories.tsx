@@ -85,3 +85,10 @@ export const ArmToggle: Story = {
     )
   },
 }
+
+/** 両腕を上げた状態で始める（`initialUp`）。表示した時から上がっている */
+export const InitialUp: Story = {
+  args: {
+    actionConfig: { armToggle: { initialUp: true } },
+  },
+}
