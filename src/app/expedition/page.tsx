@@ -6,8 +6,9 @@ import Expedition from '@/components/pages/expedition'
 const createRandomSeed = () => Math.floor(Math.random() * 1_000_000)
 
 /**
- * `/expedition` のページ
+ * 探索ページ（`/expedition`）
  *
+ * - bot を操作し、hex グリッドの盤面でゴールを目指す
  * - アクセスのたびに seed を引き直し、別の盤面にする
  */
 const ExpeditionPage = async () => {
