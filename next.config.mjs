@@ -8,6 +8,8 @@ const withVanillaExtract = createVanillaExtractPlugin({
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // AI エージェントから next dev を起動した時に、CLAUDE.md へ案内が自動で追記されるのを止める
+  agentRules: false,
   reactStrictMode: true,
 }
 
