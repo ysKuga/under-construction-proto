@@ -225,6 +225,7 @@ Storybook + Playwright ヘッドレス Chromium 検証、端末に Chromium 本�
 
 ユーザーへ確認・判断を求めて止まる時、毎回 [status-note](.claude/skills/status-note/SKILL.md) で、対象の steering ディレクトリの `status.md`（untracked、コミットしない）へ概要と返答の仕方を書き出す。
 
+- 返答を受けて作業を再開する時、`status.md` の末尾へ作業中の行を足す。作業が終わったら消す
 - チャットの返答でも、確認事項は `## [確認]` の見出しの下へまとめる
   - 本文の途中・末尾の文章へ混ぜない
   - 番号付きにし、番号で返答を受けられるようにする
