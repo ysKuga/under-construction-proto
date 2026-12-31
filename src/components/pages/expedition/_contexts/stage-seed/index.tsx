@@ -1,6 +1,6 @@
 'use client'
 
-import { PropsWithChildren, useMemo, useState } from 'react'
+import { PropsWithChildren, useCallback, useMemo, useState } from 'react'
 
 import { createRequiredContext } from '@/utils/create-required-context'
 
@@ -8,10 +8,12 @@ import { generateStage } from '../../_lib/generate-stage'
 import { StageLayoutProvider } from '../stage-layout'
 import { DEFAULT_STAGE_LAYOUT } from '../stage-layout/constants'
 
-import { GENERATE_STAGE_PARAMS } from './constants'
+import { GENERATE_STAGE_PARAMS, RANDOM_SEED_LIMIT } from './constants'
 
 /** 盤面生成の seed とその更新 */
 export type StageSeed = {
+  /** 今と違う seed をランダムに選び、盤面を生成し直す */
+  regenerate: () => void
   /** 盤面生成の seed（未指定なら既定の固定配置） */
   seed: number | undefined
   /** seed を変更し、盤面を生成し直す */
@@ -47,7 +49,18 @@ export const StageSeedProvider = (props: StageSeedProviderProps) => {
         : generateStage(seed, GENERATE_STAGE_PARAMS)) ?? DEFAULT_STAGE_LAYOUT,
     [seed],
   )
-  const stageSeed = useMemo(() => ({ seed, setSeed }), [seed])
+  /** 今と違う seed をランダムに選び、盤面を生成し直す */
+  const regenerate = useCallback(() => {
+    /** ランダムに選んだ seed */
+    const nextSeed = Math.floor(Math.random() * RANDOM_SEED_LIMIT)
+
+    // 今と同じ seed では再マウントされないため、1 つずらす
+    setSeed((current) => (nextSeed === current ? nextSeed + 1 : nextSeed))
+  }, [])
+  const stageSeed = useMemo(
+    () => ({ regenerate, seed, setSeed }),
+    [regenerate, seed],
+  )
 
   return (
     <RequiredContext.Provider value={stageSeed}>

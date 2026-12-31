@@ -4,6 +4,9 @@ import { GenerateStageParams } from '../../_lib/generate-stage'
 import { CARRIED_ITEM_CAPACITY } from '../../_stores/carried-items/constants'
 import { GRID } from '../../constants'
 
+/** ランダムに選ぶ seed の上限（デバッグ要素の入力欄で扱いやすい桁数に収める） */
+export const RANDOM_SEED_LIMIT = 1_000_000
+
 /**
  * seed から盤面を生成する際の条件
  *
