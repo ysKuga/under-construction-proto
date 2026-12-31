@@ -55,6 +55,11 @@ export const ACTION_FALL = 'BoxBot-action-fall'
 /** 起き上がり action の発火イベント名 */
 export const ACTION_GET_UP = 'BoxBot-action-get-up'
 
+/** 落下(足元の穴から床の下へ落ちる) action の発火イベント名。転倒(`ACTION_FALL`)とは別 */
+export const ACTION_DROP = 'BoxBot-action-drop'
+/** 落下 action の、落ち終わりのイベント名 */
+export const ACTION_DROP_END = 'BoxBot-action-drop-end'
+
 /** 回転(加速→最大速度→減速して停止) action の発火イベント名 */
 export const ACTION_SPIN = 'BoxBot-action-spin'
 /**
@@ -117,6 +122,10 @@ export const WALK_APPROACH_RATE = 10
 export const FALL_DUR = 0.4
 /** 起き上がりの継続時間(秒) */
 export const GET_UP_DUR = 0.6
+/** 落下の継続時間(秒) */
+export const DROP_DUR = 0.7
+/** 落下で落ちる深さ(world)。頭の上端(床から約 3.4)まで床の下へ隠れる深さ */
+export const DROP_DEPTH = 5
 /** 回転の最大角速度(rad/s)。1秒あたり3回転 */
 export const SPIN_MAX_SPEED = Math.PI * 6
 /** 回転の加速フェーズの継続時間(秒)。0 から `SPIN_MAX_SPEED` まで加速するのにかける時間 */
