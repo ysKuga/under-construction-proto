@@ -32,7 +32,7 @@ git diff --name-status -M <base>...HEAD | grep -vcE '^(D|R100)'
 
 ### 3. 確認を実施する
 
-push 前に以下を通す。失敗した場合は PR 作成へ進まず報告する(ESLint の変更前からの違反のみの場合を除く)。
+push 前に以下を通す。失敗した場合は PR 作成へ進まず報告する。
 
 ```bash
 python3 -I -B .claude/scripts/check-changed.py --base <base> <変更箇所のテストのパス>
@@ -41,11 +41,12 @@ python3 -I -B .claude/scripts/check-changed.py --base <base> <変更箇所のテ
 - 型チェック・lint・ESLint・vitest を並列で行い、1 つでも失敗したら非 0 で終わる
   - 失敗した確認のみ、内容を出力する
   - `tail`・`grep` 等へ渡さない(終了コードが失われるため)
+- Bash の timeout を延ばして実行する(600000)
 
 - ESLint は変更したファイルのみに当てる
   - `yarn lint` は oxlint のみで、ESLint の規則(`import/order` 等)を検出しないため
-  - 変更で増えた違反は直す(スクリプトが失敗にするのは、変更前より増えた規則の違反のみ)
-  - 変更前からの違反は直さず、PR 本文の「補足」へ書いて進む([CLAUDE.md](../../../CLAUDE.md)「コード整形」)
+  - 変更で増えた違反は直す(スクリプトは規則ごとの件数で比べ、増えた規則の違反を失敗にする)
+  - 変更前からの違反は直さず、出力された件数を PR 本文の「補足」へ書いて進む([CLAUDE.md](../../../CLAUDE.md)「コード整形」)
     - 見分け方: [commit.md](../../rules/commit.md)「変更前からあるエラーか確かめる」
 
 - `rules-reviewer` サブエージェントで、ブランチの差分をプロジェクト規約に照らして確認する
@@ -165,7 +166,7 @@ label: `<ラベル>`, `<ラベル>`
 ```bash
 git worktree add --detach <一時ディレクトリ> <ブランチ>
 ln -s $PWD/node_modules <一時ディレクトリ>/node_modules
-(cd <一時ディレクトリ> && { yarn -s check-types >/dev/null 2>&1; echo "types: $?"; yarn -s lint >/dev/null 2>&1; echo "lint: $?"; git diff --name-only --diff-filter=d <base>...HEAD -- '*.ts' '*.tsx' | xargs -r npx eslint; echo "eslint: $?"; })
+(SCRIPT=$PWD/.claude/scripts/check-changed.py && cd <一時ディレクトリ> && python3 -I -B "$SCRIPT" --base <base>)
 git worktree remove --force <一時ディレクトリ>
 ```
 
