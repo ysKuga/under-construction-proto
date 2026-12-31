@@ -1,6 +1,7 @@
 'use client'
 
 import { BoxBot } from '@/components/samples/figure/box-bot'
+import { cn } from '@/utils/cn'
 
 import { FootRings } from './_components/foot-rings'
 import { CLICK_ACTION_MAP } from './index.constants'
@@ -13,7 +14,16 @@ const Home = () => {
   const { eventTarget, isOpen, ringCount } = useHome()
 
   return (
-    <div className="flex h-screen flex-col items-center justify-center gap-8 bg-white">
+    <div
+      className={cn(
+        // 共通（配置）: 画面の中央へ縦に並べる
+        'flex h-screen flex-col items-center justify-center gap-8',
+        // 共通（見た目）: 背景
+        'bg-white',
+        // 共通（はみ出し）: 狭い画面で、bot の Canvas（幅 480px）による横スクロールを防ぐ
+        'overflow-x-clip',
+      )}
+    >
       <h1 className="text-3xl font-extrabold tracking-tight text-gray-900">
         Under Construction Proto
       </h1>
