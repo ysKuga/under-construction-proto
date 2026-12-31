@@ -202,7 +202,7 @@ describe('useRescueChoice', () => {
     const { result } = renderRescueChoice(onResetToCheckpoint, onActionRejected)
 
     depleteEnergy(result)
-    expect(result.current.choices[0].label).toBe('チェックポイントへ戻る')
+    expect(result.current.choices[0].label).toBe('リセット')
 
     await selectRescue(result)
 

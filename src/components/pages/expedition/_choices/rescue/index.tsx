@@ -30,7 +30,7 @@ const canChargeEnergy = (item: ItemInstance) =>
  *   - 残量も見て、EN が戻ったらすぐ外す。予防姿勢へ移る途中は、EN が戻っても今のアクションが残るため
  * - 文言
  *   - 手持ち（EN 補給を許可された携行アイテム）あり: アイテムのアイコン + 「使う」
- *   - 手持ちなし: 「チェックポイントへ戻る」
+ *   - 手持ちなし: 「リセット」
  * - 選択時
  *   - 手持ちがあれば最古のものを使う（`Expedition-use-item`）
  *   - なければチェックポイントへのリセットを要求する（`Expedition-reset-to-checkpoint`）
@@ -97,7 +97,7 @@ export const useRescueChoice = (): void => {
               label: rescueItemKind ? (
                 <>{getCarriedItemPresentation(rescueItemKind).icon}使う</>
               ) : (
-                'チェックポイントへ戻る'
+                'リセット'
               ),
               order: 50,
             }
