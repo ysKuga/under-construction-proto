@@ -171,3 +171,5 @@
   - [_closed/pr-506-drop-arms/design.md](_closed/pr-506-drop-arms/design.md)
 - 2026-12-31（着地の速さに応じた弾み）: 高い所から落ちるほど大きく弾み、速い着地では 1 回小さく跳ねるようにした（PR #510）
   - [_closed/pr-510-drop-bounce-by-speed/design.md](_closed/pr-510-drop-bounce-by-speed/design.md)
+- 2026-12-31（bot の影）: 盤面の bot の影を床に残し、床からの高さに応じて変えるようにした。高さは CSS 変数 1 つにまとめた（PR #513）
+  - [_closed/pr-513-actor-shadow/design.md](_closed/pr-513-actor-shadow/design.md)
