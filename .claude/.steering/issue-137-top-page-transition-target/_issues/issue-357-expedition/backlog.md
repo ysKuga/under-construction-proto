@@ -6,7 +6,8 @@
     - [_pr/pr-544-camera-pan/design.md](_pr/pr-544-camera-pan/design.md)
   - 02: パネルのアイコンの列へ、パネルを持たないボタンを足す（PR #545）
     - [_pr/pr-545-panel-area-button/design.md](_pr/pr-545-panel-area-button/design.md)
-  - 03: expedition へ双眼鏡と矢印を足す
+  - 03: expedition へ双眼鏡と矢印を足す（PR #546）
+    - [_pr/pr-546-look-around/design.md](_pr/pr-546-look-around/design.md)
 - [ ] 系列外からの直接 import を共通置き場経由へ改める（任意、着手予定なし）
   - 現状: `expedition/_prototypes` の proto-01/02/03・`_stores` → stage-06/07・time-control-03、stage-07 → time-control-03/types
   - 昇格候補の筆頭: `time-control-03/types`（4 か所から参照）

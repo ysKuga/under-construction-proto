@@ -129,10 +129,11 @@ export const useEffectLiftOnDrag = (): void => {
       /** 今回の動きで持ち上げが始まったか */
       const isLiftStarted = !grip.isLifted && grip.height > LIFT_THRESHOLD_PX
 
-      // 持ち上げが始まった: 表示領域の上を開ける
+      // 持ち上げが始まった: 表示領域の上を開け、始まりを知らせる
       if (isLiftStarted) {
         grip.isLifted = true
         hexStageHandleRef.current?.setTopOpen(true)
+        void expeditionEventDispatcher['Expedition-bot-lifted'](undefined)
       }
 
       // 持ち上げている: bot を動かす
