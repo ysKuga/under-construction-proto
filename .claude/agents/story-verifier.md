@@ -120,6 +120,57 @@ await page.evaluate(() => { window.__renders = {} })
 console.log(await page.evaluate(() => window.__renders))
 ```
 
+#### canvas（three / r3f）の動きの確認
+
+bot の落下等、canvas 内の 3D の動きを数値で判定する場合に使う。
+
+- ヘッドレスの描画は約 80〜100ms 間隔と遅く、実時間で待つと途中経過を狙えない
+  - `page.clock` で時刻を止め、`runFor` で決まった幅ずつ進める（`performance.now`・`requestAnimationFrame`・`setTimeout` がそろって進む）
+- scene は `__THREE_DEVTOOLS__` の `observe` で取り、対象の `position`・`visible` を読む
+  - 影の group 等も並ぶため、動かして値が変わるものを対象とする
+- event は `dispatchEvent` を包み、発行された時刻付きで残す
+  - 例の接頭辞 `BoxBot-` は、対象の event に合わせて変える
+- `page.clock.install()`・`addInitScript` は `page.goto` より前に置く
+
+```js
+await page.clock.install()
+await page.addInitScript(() => {
+  window.__scenes = []
+  window.__THREE_DEVTOOLS__ = new EventTarget()
+  window.__THREE_DEVTOOLS__.addEventListener('observe', (e) => {
+    if (e.detail.isScene) window.__scenes.push(e.detail)
+  })
+  window.__events = []
+  const dispatch = EventTarget.prototype.dispatchEvent
+  EventTarget.prototype.dispatchEvent = function (event) {
+    if (event.type.startsWith('BoxBot-')) {
+      window.__events.push([Math.round(performance.now()), event.type])
+    }
+    return dispatch.call(this, event)
+  }
+})
+await page.goto('http://localhost:6006/iframe.html?id=<story-id>&viewMode=story')
+await page.waitForSelector('canvas')
+// 初回の描画を待ってから、時刻を止める
+await page.clock.runFor(1000)
+await page.waitForTimeout(1000)
+await page.clock.pauseAt(new Date(Date.now() + 60000))
+// ... 操作
+for (let i = 0; i < 40; i++) {
+  await page.clock.runFor(16)
+  console.log(
+    await page.evaluate(() =>
+      window.__scenes.flatMap((scene) =>
+        scene.children
+          .filter((child) => child.isGroup)
+          .map((child) => [child.position.y.toFixed(2), child.visible]),
+      ),
+    ),
+  )
+}
+console.log(await page.evaluate(() => window.__events))
+```
+
 ### 4. 後片付け
 
 ```bash
