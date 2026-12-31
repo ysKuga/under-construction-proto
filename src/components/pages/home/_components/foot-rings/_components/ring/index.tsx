@@ -1,14 +1,9 @@
 import { useRef } from 'react'
 import type { Mesh } from 'three'
 
-import { useSpread } from './_hooks/use-spread'
+import { CIRCLE_SEGMENTS, INK_COLOR, RING_WIDTH } from '../../index.constants'
 
-/** 輪の太さ（world） */
-const RING_WIDTH = 0.08
-/** 輪の円周の分割数 */
-const RING_SEGMENTS = 96
-/** 輪の色（bot の線と同じ） */
-const RING_COLOR = '#191B21'
+import { useSpread } from './_hooks/use-spread'
 
 type RingProps = {
   /** 外周の半径（world） */
@@ -24,8 +19,8 @@ export const Ring = ({ radius }: RingProps) => {
 
   return (
     <mesh ref={meshRef}>
-      <ringGeometry args={[radius - RING_WIDTH, radius, RING_SEGMENTS]} />
-      <meshBasicMaterial color={RING_COLOR} />
+      <ringGeometry args={[radius - RING_WIDTH, radius, CIRCLE_SEGMENTS]} />
+      <meshBasicMaterial color={INK_COLOR} />
     </mesh>
   )
 }

@@ -1,7 +1,11 @@
 import { Meta, StoryObj } from '@storybook/nextjs-vite'
 import { useState } from 'react'
 
-import { BoxBot } from '@/components/samples/figure/box-bot'
+import {
+  BoxBot,
+  useBoxBotActionDispatcher,
+} from '@/components/samples/figure/box-bot'
+import { Button } from '@/components/ui/button'
 
 import { FootRings as StoryComponent } from '.'
 
@@ -43,4 +47,40 @@ const ClickRender = () => {
 export const Click: Story = {
   args: { count: 0 },
   render: () => <ClickRender />,
+}
+
+/** 床を崩し、同時に bot を落とす */
+const OpenRender = () => {
+  /** bot と共有する EventTarget */
+  const [eventTarget] = useState(() => new EventTarget())
+  const { drop } = useBoxBotActionDispatcher(eventTarget)
+  /** 穴が開いているか */
+  const [isOpen, setIsOpen] = useState(false)
+
+  /** 床を崩し、bot を落とす */
+  const open = () => {
+    setIsOpen(true)
+    void drop()
+  }
+
+  return (
+    <div className="flex h-screen flex-col items-center justify-center">
+      <Button
+        className="absolute left-0 top-0 z-10"
+        onClick={open}
+        type="button"
+        variant="outline"
+      >
+        落とす
+      </Button>
+      <BoxBot canvasHeight={640} eventTarget={eventTarget} mode="3d">
+        <StoryComponent count={3} isOpen={isOpen} />
+      </BoxBot>
+    </div>
+  )
+}
+
+export const Open: Story = {
+  args: { count: 3 },
+  render: () => <OpenRender />,
 }
