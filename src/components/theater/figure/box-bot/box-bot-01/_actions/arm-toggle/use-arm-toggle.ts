@@ -32,6 +32,7 @@ type ArmToggleHost = Pick<
  *   (host は書くだけ)
  * - `detail.upDelta` 指定時は持ち上げ角を上書きする(以後のトグルにも引き継ぐ)。省略時は `config.upDelta`
  * - `detail.approachRate` 指定時は補間の速さをこの回だけ上書きする（以後のトグルへ引き継がない）
+ * - `config.initialUp` なら、両腕を `config.upDelta` まで上げた状態で始める
  * - fall の腕引き寄せ(`rotation.x`)とは軸が別なので、同時に適用されても破綻しない
  * - 上げ下げ状態(`*UpRef`)は `useState` でなく `useRef`。JSX 再レンダーに関与しないため\
  *   (r3f-state ルール)。両腕が下げきっている間は `useFrame` を早期 return する
@@ -41,14 +42,17 @@ type ArmToggleHost = Pick<
 export const useArmToggle = (host: ArmToggleHost): void => {
   const { applyArmLift, config, eventTarget, interactive, timeScale } = host
 
+  /** 最初の持ち上げ角 (rad、右腕の向き) */
+  const initialZ = config.initialUp ? config.upDelta : 0
+
   /** 左腕が上がっているか */
-  const leftUpRef = useRef(false)
+  const leftUpRef = useRef(config.initialUp)
   /** 右腕が上がっているか */
-  const rightUpRef = useRef(false)
+  const rightUpRef = useRef(config.initialUp)
   /** 左腕の現在の持ち上げ角 (rad) */
-  const leftZRef = useRef(0)
+  const leftZRef = useRef(-initialZ)
   /** 右腕の現在の持ち上げ角 (rad) */
-  const rightZRef = useRef(0)
+  const rightZRef = useRef(initialZ)
   /** dispatch で上書きされた持ち上げ角 (rad)。未指定なら `config.upDelta` */
   const upDeltaRef = useRef<number | undefined>(undefined)
   /** dispatch で上書きされた補間の減衰係数。未指定なら `config.approachRate` */

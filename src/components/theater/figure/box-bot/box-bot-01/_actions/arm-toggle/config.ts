@@ -8,6 +8,8 @@ export type ArmSide = 'both' | 'left' | 'right'
 export type ArmToggleConfig = {
   /** `approach` の減衰係数 (大きいほど速く目標角へ寄る) */
   approachRate: number
+  /** 両腕を上げた状態で始めるか（最初の描画から上げておく） */
+  initialUp: boolean
   /** 下げ位置からの持ち上げ角 (rad、肩を支点にした z 軸回転の絶対量) */
   upDelta: number
 }
@@ -34,5 +36,6 @@ export type ArmToggleOverride = {
 /** `host.config`(arm-toggle)の既定値。`actionConfig.armToggle` で部分上書きできる */
 export const ARM_TOGGLE_DEFAULTS: ArmToggleConfig = {
   approachRate: 9,
+  initialUp: false,
   upDelta: 1.75,
 }
