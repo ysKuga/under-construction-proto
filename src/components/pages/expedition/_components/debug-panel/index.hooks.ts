@@ -7,9 +7,6 @@ import { useFogStore, useFogStoreApi } from '../../_stores/fog'
 
 import { UseDebugPanelReturn } from './index.types'
 
-/** 「再生成」で選ぶ seed の上限（入力欄で扱いやすい桁数に収める） */
-const RANDOM_SEED_LIMIT = 1_000_000
-
 /** デバッグ要素の表示値・操作を各 store から集める */
 export const useDebugPanel = (): UseDebugPanelReturn => {
   const displayMode = useDisplaySettingsStore((state) => state.displayMode)
@@ -24,7 +21,7 @@ export const useDebugPanel = (): UseDebugPanelReturn => {
   const setFogMode = useFogStore((state) => state.setMode)
   const fogStoreApi = useFogStoreApi()
   const reset = useReset()
-  const { seed, setSeed } = useStageSeed()
+  const { regenerate, seed, setSeed } = useStageSeed()
   const seedInputRef = useRef<HTMLInputElement>(null)
 
   /** 入力欄の seed で盤面を生成する（数値でなければ何もしない） */
@@ -42,17 +39,12 @@ export const useDebugPanel = (): UseDebugPanelReturn => {
     setSeed(inputSeed)
   }, [setSeed])
 
-  /** 新しい seed をランダムに選んで盤面を生成する */
-  const handleRegenerateClick = useCallback(() => {
-    setSeed(Math.floor(Math.random() * RANDOM_SEED_LIMIT))
-  }, [setSeed])
-
   return {
     displayMode,
     enableWalking,
     fogModeDefault: fogStoreApi.getState().mode,
     handleGenerateClick,
-    handleRegenerateClick,
+    handleRegenerateClick: regenerate,
     handleReset: reset,
     seed,
     seedInputRef,

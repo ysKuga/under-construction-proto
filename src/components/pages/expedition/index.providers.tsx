@@ -58,6 +58,7 @@ type ExpeditionProvidersProps = PropsWithChildren<ExpeditionProps>
  * - リセット（境界値テスト用、issue #181。EN 切れ時のチェックポイントへのリセットも同じ、issue #315）: `StageSeedProvider` 直下の `ResetProvider`（`_contexts/reset`）が
  *   配下の Provider 群（position 含む）へ `key` を付け、`reset` で丸ごと再マウントする
  *   （proto-01 と同じ方式）。表示設定・霧のモード含め全 store が初期状態へ戻る。seed は保持されるため盤面は同じ配置
+ *   - ゴール後のリセットは、`ResetProvider` でなく seed の変更で行い、別の盤面にする
  * - 手数の履歴（issue #315）: `MoveHistoryStoreProvider` は `ResetProvider` の外側に置き、リセットをまたいで通算する。
  *   アイテム使用の listener が履歴へ記録するため、`ExpeditionEventProvider` の外側にもなる。
  *   `StageSeedProvider` の内側のため、seed 変更時は破棄される
