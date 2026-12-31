@@ -26,6 +26,12 @@ export type ActorElements = {
    *   `GeoLayer` のセルにクリックを奪われるため（issue #137）
    */
   container?: HTMLDivElement
+  /**
+   * 床に落ちる影
+   *
+   * - `body` を動かしても床に残る。演出（登場時の落下等）・持ち上げが大きさ・濃さを変える
+   */
+  shadow?: HTMLDivElement
 }
 
 /**
