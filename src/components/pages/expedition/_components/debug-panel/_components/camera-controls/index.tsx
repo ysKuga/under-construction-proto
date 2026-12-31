@@ -3,6 +3,7 @@
 import { CAMERA_SCALE } from '@/components/pages/expedition/_stage-components/hex-stage/constants'
 
 import { SLIDER_LABEL_CLASS_NAME } from '../../../../constants'
+import { DEBUG_CHECKBOX_LABEL_CLASS_NAME } from '../../index.constants'
 
 import { useCameraControls } from './index.hooks'
 
@@ -23,12 +24,12 @@ export const CameraControls = () => {
 
   return (
     <>
-      <label>
+      <label className={DEBUG_CHECKBOX_LABEL_CLASS_NAME}>
         <input
           checked={fitsFloor}
           onChange={(event) => handleFitsFloorChange(event.target.checked)}
           type="checkbox"
-        />{' '}
+        />
         全マップ表示
       </label>
       <label className={SLIDER_LABEL_CLASS_NAME}>

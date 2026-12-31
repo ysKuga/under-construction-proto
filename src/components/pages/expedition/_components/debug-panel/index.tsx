@@ -1,18 +1,27 @@
 'use client'
 
 import { Bug } from 'lucide-react'
+import { useId } from 'react'
 
 import { Panel } from '@/components/ui/panel'
+import { term } from '@/features/term-registry'
+import { cn } from '@/utils/cn'
 
 import { MoveTargetDisplayMode } from '../../_stores/display-settings/types'
 import { FogMode } from '../../_stores/fog/types'
 
 import { CameraControls } from './_components/camera-controls'
+import { DebugGroup } from './_components/debug-group'
 import { EnergySliders } from './_components/energy-sliders'
 import { MotionSliders } from './_components/motion-sliders'
 import { MoveTimingReadout } from './_components/move-timing-readout'
 import { SpotStockRestoreButton } from './_components/spot-stock-restore-button'
 import { TimeScaleSelect } from './_components/time-scale-select'
+import {
+  DEBUG_CHECKBOX_LABEL_CLASS_NAME,
+  DEBUG_CONTROL_CLASS_NAME,
+  DEBUG_ROW_CLASS_NAME,
+} from './index.constants'
 import { useDebugPanel } from './index.hooks'
 
 /** 「初期表示」select の選択肢 */
@@ -23,8 +32,9 @@ const FOG_MODE_OPTIONS: readonly { label: string; value: FogMode }[] = [
 ]
 
 /**
- * デバッグ要素（表示設定の切替・リセット・盤面生成・スポット残量の復元・進行速度・移動の終了時刻の比較・全マップ表示・縮尺・EN 調整・歩行モーション調整）
+ * デバッグ要素
  *
+ * - 見出し付きのグループ（盤面・カメラ・EN・動き）へ分けて並べる
  * - 本実装（`_contents/index.tsx`）には並べず、story で基本構成と組み合わせる
  * - 共通の部品 `Panel` へ入れ、設定・選択肢のパネルと同じアイコンの列へ並べる
  * - 霧・歩行モーション・移動可能マス表示は各 store へ書き込み、stage content が購読する
@@ -46,14 +56,16 @@ export const DebugPanel = () => {
     setFogMode,
     setShowVisited,
   } = useDebugPanel()
+  /** seed 入力欄の id（見出しの `htmlFor` から参照） */
+  const seedInputId = useId()
 
   return (
     <Panel icon={Bug} id="debug" label="デバッグ">
-      {/* スライダーは 1 行ずつ、他は横に並べて折り返す */}
-      <div className="flex flex-wrap items-center gap-3">
-        <label>
-          初期表示{' '}
+      <DebugGroup title="盤面">
+        <label className={DEBUG_ROW_CLASS_NAME}>
+          初期表示
           <select
+            className={DEBUG_CONTROL_CLASS_NAME}
             defaultValue={fogModeDefault}
             onChange={(event) => setFogMode(event.target.value as FogMode)}
           >
@@ -64,25 +76,10 @@ export const DebugPanel = () => {
             ))}
           </select>
         </label>
-        <label>
-          <input
-            defaultChecked
-            onChange={(event) => setShowVisited(event.target.checked)}
-            type="checkbox"
-          />{' '}
-          到達済みマスを表示する
-        </label>
-        <label>
-          <input
-            checked={enableWalking}
-            onChange={(event) => setEnableWalking(event.target.checked)}
-            type="checkbox"
-          />{' '}
-          歩行モーション
-        </label>
-        <label>
-          移動可能マス表示{' '}
+        <label className={DEBUG_ROW_CLASS_NAME}>
+          移動可能マス表示
           <select
+            className={DEBUG_CONTROL_CLASS_NAME}
             onChange={(event) =>
               setDisplayMode(event.target.value as MoveTargetDisplayMode)
             }
@@ -93,32 +90,69 @@ export const DebugPanel = () => {
             <option value="fade">フェード</option>
           </select>
         </label>
-        <button onClick={handleReset} type="button">
+        <div className={DEBUG_ROW_CLASS_NAME}>
+          <label htmlFor={seedInputId}>seed</label>
+          <div className="flex flex-wrap gap-2">
+            <input
+              className={cn(DEBUG_CONTROL_CLASS_NAME, 'w-24')}
+              defaultValue={seed}
+              id={seedInputId}
+              placeholder="既定"
+              ref={seedInputRef}
+              type="number"
+            />
+            <button
+              className={DEBUG_CONTROL_CLASS_NAME}
+              onClick={handleGenerateClick}
+              type="button"
+            >
+              生成
+            </button>
+            <button
+              className={DEBUG_CONTROL_CLASS_NAME}
+              onClick={handleRegenerateClick}
+              type="button"
+            >
+              再生成
+            </button>
+          </div>
+        </div>
+        <label className={DEBUG_CHECKBOX_LABEL_CLASS_NAME}>
+          <input
+            defaultChecked
+            onChange={(event) => setShowVisited(event.target.checked)}
+            type="checkbox"
+          />
+          到達済みマスを表示する
+        </label>
+        <button
+          className={DEBUG_CONTROL_CLASS_NAME}
+          onClick={handleReset}
+          type="button"
+        >
           リセット
         </button>
-        <SpotStockRestoreButton />
-        <label>
-          seed{' '}
-          <input
-            defaultValue={seed}
-            placeholder="既定"
-            ref={seedInputRef}
-            style={{ width: 80 }}
-            type="number"
-          />
-        </label>
-        <button onClick={handleGenerateClick} type="button">
-          生成
-        </button>
-        <button onClick={handleRegenerateClick} type="button">
-          再生成
-        </button>
-        <TimeScaleSelect />
-        <MoveTimingReadout />
+      </DebugGroup>
+      <DebugGroup title="カメラ">
         <CameraControls />
+      </DebugGroup>
+      <DebugGroup title={term.energy.abbreviation}>
         <EnergySliders />
+        <SpotStockRestoreButton />
+      </DebugGroup>
+      <DebugGroup title="動き">
+        <TimeScaleSelect />
+        <label className={DEBUG_CHECKBOX_LABEL_CLASS_NAME}>
+          <input
+            checked={enableWalking}
+            onChange={(event) => setEnableWalking(event.target.checked)}
+            type="checkbox"
+          />
+          歩行モーション
+        </label>
         <MotionSliders />
-      </div>
+        <MoveTimingReadout />
+      </DebugGroup>
     </Panel>
   )
 }

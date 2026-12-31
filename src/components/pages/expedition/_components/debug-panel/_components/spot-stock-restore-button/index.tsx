@@ -1,6 +1,7 @@
 'use client'
 
 import { useItemStore } from '../../../../_stores/items'
+import { DEBUG_CONTROL_CLASS_NAME } from '../../index.constants'
 
 /**
  * EN スポットの残量を初期値へ戻すボタン
@@ -12,7 +13,11 @@ export const SpotStockRestoreButton = () => {
   const restoreSpotStocks = useItemStore((state) => state.restoreSpotStocks)
 
   return (
-    <button onClick={restoreSpotStocks} type="button">
+    <button
+      className={DEBUG_CONTROL_CLASS_NAME}
+      onClick={restoreSpotStocks}
+      type="button"
+    >
       スポット残量を戻す
     </button>
   )
