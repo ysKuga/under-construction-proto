@@ -9,6 +9,7 @@ import { paths } from '@/config/paths'
 import { useEventListener } from '@/hooks/event'
 
 import { useClickCount } from './_hooks/use-click-count'
+import { useEffectPreloadExpedition } from './_hooks/use-effect-preload-expedition'
 import { useIsOpen } from './_hooks/use-is-open'
 import type { UseHomeReturn } from './index.types'
 
@@ -24,18 +25,19 @@ export const useHome = (): UseHomeReturn => {
   const [eventTarget] = useState(() => new EventTarget())
   const { drop, jump } = useBoxBotActionDispatcher(eventTarget)
 
-  // useEffect・event の購読のみ（戻り値なし）
-  useEventListener(
-    ACTION_DROP_END,
-    () => router.push(paths.expedition.getHref()),
-    { target: eventTarget },
-  )
-
   const { isReady, ringCount } = useClickCount({
     eventTarget,
     onJump: () => void jump(),
   })
   const isOpen = useIsOpen({ isReady, onOpen: () => void drop() })
+
+  // useEffect・event の購読のみ（戻り値なし）
+  useEffectPreloadExpedition({ ringCount })
+  useEventListener(
+    ACTION_DROP_END,
+    () => router.push(paths.expedition.getHref()),
+    { target: eventTarget },
+  )
 
   return { eventTarget, isOpen, ringCount }
 }
