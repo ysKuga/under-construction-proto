@@ -1,9 +1,7 @@
 'use client'
 
 import { Ring } from './_components/ring'
-
-/** 輪の外周の半径（world）。外側から順に重ねる */
-const RING_RADII = [2.4, 1.8, 1.2]
+import { RING_RADII } from './index.constants'
 
 /** 足元の床の位置（world）。接地影に写らないよう、影の面（y = -1.42）よりわずかに下げる */
 const FLOOR_POSITION: [number, number, number] = [0, -1.43, 0]
