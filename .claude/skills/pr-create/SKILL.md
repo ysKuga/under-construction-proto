@@ -35,19 +35,16 @@ git diff --name-status -M <base>...HEAD | grep -vcE '^(D|R100)'
 push 前に以下を通す。失敗した場合は PR 作成へ進まず報告する(ESLint の変更前からの違反のみの場合を除く)。
 
 ```bash
-yarn -s check-types >/dev/null 2>&1; echo "types: $?"
-yarn -s lint >/dev/null 2>&1; echo "lint: $?"
-git diff --name-only --diff-filter=d <base>...HEAD -- '*.ts' '*.tsx' | xargs -r npx eslint; echo "eslint: $?"
-NEXT_PUBLIC_API_URL=http://localhost:3000 npx vitest run <変更箇所>
+python3 -I -B .claude/scripts/check-changed.py --base <base> <変更箇所のテストのパス>
 ```
 
-- 型チェック・lint の成否は終了コードで判定する
-  - 成功時は無出力のため、`tail` 等で出力を切り詰めると成否が分からない
-  - 非 0 の場合のみ、リダイレクトを外して再実行しエラー内容を確認する
+- 型チェック・lint・ESLint・vitest を並列で行い、1 つでも失敗したら非 0 で終わる
+  - 失敗した確認のみ、内容を出力する
+  - `tail`・`grep` 等へ渡さない(終了コードが失われるため)
 
 - ESLint は変更したファイルのみに当てる
   - `yarn lint` は oxlint のみで、ESLint の規則(`import/order` 等)を検出しないため
-  - 変更で増えた違反は直す
+  - 変更で増えた違反は直す(スクリプトが失敗にするのは、変更前より増えた規則の違反のみ)
   - 変更前からの違反は直さず、PR 本文の「補足」へ書いて進む([CLAUDE.md](../../../CLAUDE.md)「コード整形」)
     - 見分け方: [commit.md](../../rules/commit.md)「変更前からあるエラーか確かめる」
 
