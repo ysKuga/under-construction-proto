@@ -41,7 +41,7 @@ description: 対応完了した steering ディレクトリを `_closed/` へ移
 
 ### 3. 移動とリンク書換
 
-リポジトリルートで同梱スクリプトを実行する。先に `--dry-run` で書換内容を確認する(省略しない)。
+リポジトリルートで同梱スクリプトを実行する。先に `--dry-run` で書換内容を確認する(省略しない、本実行と `&&` でつながない)。
 
 ```bash
 python3 -I .claude/skills/steering-close/scripts/move-and-relink.py <移動元> <移動先> --dry-run
@@ -70,6 +70,7 @@ python3 -I .claude/skills/steering-close/scripts/move-and-relink.py <移動元> 
   - `2.` から始まるリストは oxfmt が親の行へつなげてしまう(1 以外から始まる番号付きリストは段落に割り込めない)
 - oxfmt の後、表示して崩れが無いことを確かめてからコミットする
   - 整形・確認・コミットを 1 つのコマンドにつながない
+  - oxfmt の出力を `head`・`tail` へ渡さない(失敗しても後続のコマンドが止まらない)
 
 ```markdown
 <!-- 前 -->
@@ -113,6 +114,20 @@ EOF
     - 理由: PR #439 の close で `git add -A <親>/_pr` が失敗した
 - backlog の完了反映など中身の変更 → `docs(steering): ... を完了にする`
 - 部品側(移動)を先にコミットする
+
+## 続けて次の PR へ進む時
+
+積んだ PR で、close の承認を受けて次の連番の PR へ着手する場合、以下の順で進める。
+
+1. 手順 3（移動とリンク書換）→ 移動のコミット
+2. 手順 4（完了反映）→ コミット・push
+3. PR の仕上げ: [pr-create](../pr-create/SKILL.md) の手順 6（本文・ラベルの更新と `gh pr ready`）
+   - 同スキルの手順 3・4（確認・本文）が済んでいることが前提
+4. 次の PR の作成: [steering-start-pr](../steering-start-pr/SKILL.md)
+
+上記を 1 つのコマンドにまとめない。
+
+- 理由: PR #525〜#527 の close で 1 つの長いコマンドにまとめ、書換内容・整形の結果を見ずに進めた
 
 ## PR をマージせず閉じる時
 
