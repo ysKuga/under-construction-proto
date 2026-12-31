@@ -6,7 +6,7 @@
 export type ActorPerformance = {
   /** 所要時間（ゲーム内の ms） */
   durationMs: number
-  /** 終わった時に、見た目を元へ戻す */
+  /** 終わった時の見た目にする（落下は元へ戻し、上昇は画面の上へ置いたままにする） */
   finish: (elements: PerformanceElements) => void
   /** 識別子。同じ識別子の演出は、ステージのリセットまで 1 回だけ行う */
   id: string
