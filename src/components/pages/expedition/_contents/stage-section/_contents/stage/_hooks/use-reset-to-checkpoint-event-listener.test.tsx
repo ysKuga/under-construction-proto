@@ -7,10 +7,7 @@ import {
 } from '@/components/pages/expedition/_stores/energy'
 import { PLAYER_ACTOR_ID } from '@/components/pages/expedition/_stage-components/hex-stage/constants'
 import { HexStageHandleProvider } from '@/components/pages/expedition/_stage-components/hex-stage/_contexts/hex-stage-handle'
-import {
-  HexStageEventProvider,
-  useHexStageEventDispatcher,
-} from '@/components/pages/expedition/_stage-components/hex-stage/_events'
+import { HexStageEventProvider } from '@/components/pages/expedition/_stage-components/hex-stage/_events'
 import { ActorElementsStoreProvider } from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actor-elements'
 
 import { ResetProvider } from '../../../../../_contexts/reset'
@@ -20,6 +17,7 @@ import {
   ExpeditionEventProvider,
   useExpeditionEventDispatcher,
 } from '../../../../../_events'
+import { PERFORMANCE_KIND } from '../../../../../_lib/is-performing'
 import { CarriedItemStoreProvider } from '../../../../../_stores/carried-items'
 import {
   FogStoreProvider,
@@ -30,8 +28,14 @@ import {
   MoveHistoryStoreProvider,
   useMoveHistoryStoreApi,
 } from '../../../../../_stores/move-history'
-import { PlayerActivityStoreProvider } from '../../../../../_stores/player-activity'
-import { TimelineStoreProvider } from '../../../../../_stores/timeline'
+import {
+  PlayerActivityStoreProvider,
+  usePlayerActivityStoreApi,
+} from '../../../../../_stores/player-activity'
+import {
+  TimelineStoreProvider,
+  useTimelineStoreApi,
+} from '../../../../../_stores/timeline'
 
 import { useResetToCheckpointEventListener } from './use-reset-to-checkpoint-event-listener'
 
@@ -77,19 +81,20 @@ const setupResetToCheckpoint = () =>
         expeditionDispatch: useExpeditionEventDispatcher(),
         fog: useFogStoreApi(),
         moveHistory: useMoveHistoryStoreApi(),
-        hexStageDispatch: useHexStageEventDispatcher(),
+        playerActivity: usePlayerActivityStoreApi(),
+        timeline: useTimelineStoreApi(),
       }
     },
     { wrapper: Wrapper },
   ).result
 
 describe('useResetToCheckpointEventListener', () => {
-  it('EN 切れ中かつ停止中なら、上昇の後に配下を再マウントして盤面ごと初期状態へ戻す', async () => {
+  it('停止中なら、上昇の後に配下を再マウントして盤面ごと初期状態へ戻す', async () => {
     const result = setupResetToCheckpoint()
     const { energy, expeditionDispatch, fog } = result.current
     const { max } = energy.getState().getEnergyInfo(PLAYER_ACTOR_ID)
 
-    energy.getState().consume(PLAYER_ACTOR_ID, max)
+    energy.getState().consume(PLAYER_ACTOR_ID, 1)
     fog.getState().markVisited({ q: 2, r: 3 })
 
     await act(async () => {
@@ -120,39 +125,43 @@ describe('useResetToCheckpointEventListener', () => {
     ])
   })
 
-  it('EN が残っていれば拒否する', async () => {
-    const result = setupResetToCheckpoint()
-    const { energy, expeditionDispatch } = result.current
+  it('演出の最中は拒否する', async () => {
+    const { expeditionDispatch, timeline } = setupResetToCheckpoint().current
+
+    timeline.getState().add(
+      {
+        action: { kind: PERFORMANCE_KIND },
+        actorId: PLAYER_ACTOR_ID,
+        id: 'performance',
+        phases: [{ duration: 60_000, phase: 'execution' }],
+      },
+      0,
+    )
 
     await expect(
       expeditionDispatch['Expedition-reset-to-checkpoint'](undefined),
     ).resolves.toBe(false)
-    expect(result.current.energy).toBe(energy)
-    expect(result.current.moveHistory.getState().entries).toEqual([])
   })
 
-  it('移動中は拒否し、停止後は受理する', async () => {
-    const result = setupResetToCheckpoint()
-    const { energy, expeditionDispatch, hexStageDispatch } = result.current
-    const { max } = energy.getState().getEnergyInfo(PLAYER_ACTOR_ID)
+  it.each(['moving', 'charging'] as const)(
+    '%s の間は拒否し、停止後は受理する',
+    async (activity) => {
+      const result = setupResetToCheckpoint()
+      const { expeditionDispatch, moveHistory, playerActivity } = result.current
 
-    energy.getState().consume(PLAYER_ACTOR_ID, max)
-    await hexStageDispatch['HexStage-move-start']({ actorId: PLAYER_ACTOR_ID })
-
-    await expect(
-      expeditionDispatch['Expedition-reset-to-checkpoint'](undefined),
-    ).resolves.toBe(false)
-    expect(result.current.energy).toBe(energy)
-
-    await hexStageDispatch['HexStage-move-stop']({ actorId: PLAYER_ACTOR_ID })
-
-    await act(async () => {
+      playerActivity.getState().setActivity(activity)
       await expect(
         expeditionDispatch['Expedition-reset-to-checkpoint'](undefined),
-      ).resolves.toBe(true)
-    })
-    expect(result.current.moveHistory.getState().entries).toEqual([
-      { kind: 'reset' },
-    ])
-  })
+      ).resolves.toBe(false)
+      expect(moveHistory.getState().entries).toEqual([])
+
+      playerActivity.getState().setActivity('idle')
+      await act(async () => {
+        await expect(
+          expeditionDispatch['Expedition-reset-to-checkpoint'](undefined),
+        ).resolves.toBe(true)
+      })
+      expect(moveHistory.getState().entries).toEqual([{ kind: 'reset' }])
+    },
+  )
 })

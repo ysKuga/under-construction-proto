@@ -180,3 +180,10 @@
   - 確認: 手持ちのない EN 切れのみ省く。手持ちのある EN 切れ・ゴール到達後は確認する
   - 移動中・補給中: 選んでも拒否する
   - PR の分割: 常駐の PR が 10 ファイルを超えるため、受付を緩める部分を別の PR に分ける（計 6 本）
+  - 完了（PR #517〜#522）
+    - [_closed/pr-517-reset-label/design.md](_closed/pr-517-reset-label/design.md)
+    - [_closed/pr-518-rise-performance/design.md](_closed/pr-518-rise-performance/design.md)
+    - [_closed/pr-519-rise-on-reset/design.md](_closed/pr-519-rise-on-reset/design.md)
+    - [_closed/pr-520-resident-choice/design.md](_closed/pr-520-resident-choice/design.md)
+    - [_closed/pr-521-accept-reset/design.md](_closed/pr-521-accept-reset/design.md)
+    - [_closed/pr-522-reset-choice/design.md](_closed/pr-522-reset-choice/design.md)
