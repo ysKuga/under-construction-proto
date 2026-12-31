@@ -6,6 +6,8 @@ import { createPortal } from 'react-dom'
 
 import { cn } from '@/utils/cn'
 
+import { AreaIconButton } from '../area-icon-button'
+
 import { usePanel } from './index.hooks'
 import { PanelProps } from './index.types'
 
@@ -22,7 +24,7 @@ import { PanelProps } from './index.types'
  * - 重なり順が変わった時は滑らせる。OS の「動きを減らす」設定では即時に切り替える
  */
 export const Panel = (props: PanelProps) => {
-  const { children, icon: Icon, label } = props
+  const { children, icon, label } = props
   const {
     areaElement,
     handleCloseClick,
@@ -41,25 +43,14 @@ export const Panel = (props: PanelProps) => {
 
   return createPortal(
     <>
-      <button
+      <AreaIconButton
         aria-controls={panelId}
         aria-expanded={false}
-        aria-label={label}
-        className={cn(
-          // 共通: 丸いアイコンボタン
-          'rounded-full border border-gray-300 bg-white p-1.5 text-gray-600',
-          // hover: 背景を薄い灰色に
-          'hover:bg-gray-100',
-          // 開いている間: 背景を灰色に
-          'aria-expanded:bg-gray-200',
-        )}
+        icon={icon}
+        label={label}
         onClick={handleIconClick}
         ref={iconButtonRef}
-        title={label}
-        type="button"
-      >
-        <Icon size={16} />
-      </button>
+      />
       {/* クリックで最前面へ出す。キーボードでは呼び出しボタンで同じ操作ができる */}
       {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
       <section
