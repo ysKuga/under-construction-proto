@@ -95,7 +95,7 @@ describe('ChoicePanelContent', () => {
     expect(isOpen()).toBe(true)
   })
 
-  it('ピン留め中は、選択肢が無くなっても閉じない', () => {
+  it('ピン留め中は、常駐以外の選択肢が無くなっても閉じない', () => {
     const { register, unregister } = renderChoicePanel()
 
     register('execute')
@@ -103,7 +103,9 @@ describe('ChoicePanelContent', () => {
     unregister('execute')
 
     expect(isOpen()).toBe(true)
-    expect(screen.getByText('選択肢なし')).toBeInTheDocument()
+    // 常駐の選択肢だけが残る
+    expect(screen.queryByText('execute')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'リセット' })).toBeVisible()
   })
 
   it('bot のいるマスのクリックで開閉する', async () => {
