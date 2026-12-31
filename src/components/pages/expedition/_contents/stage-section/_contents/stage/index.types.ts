@@ -71,7 +71,7 @@ export type UseStageReturn = {
   previewPath: HexCell[]
   /** `HexStage`（hex タイル）の DOM を visibility registry へ登録する（`kind: 'floor'` 固定） */
   registerFloorVisibilityNode: RegisterCellVisibilityNode
-  /** `GoalMarkerLayer`/`ObstacleLayer`/`OneWayLayer`/`ItemLayer` の DOM を visibility registry へ登録する（`kind: 'marker'` 固定） */
+  /** `BorderLayer`/`GoalMarkerLayer`/`ObstacleLayer`/`OneWayLayer`/`ItemLayer` の DOM を visibility registry へ登録する（`kind: 'marker'` 固定） */
   registerMarkerVisibilityNode: RegisterCellVisibilityNode
   /**
    * `WaypointSelectLayer` の DOM を visibility registry へ登録する（`kind: 'waypoint'` 固定）

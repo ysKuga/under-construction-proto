@@ -173,3 +173,5 @@
   - [_closed/pr-510-drop-bounce-by-speed/design.md](_closed/pr-510-drop-bounce-by-speed/design.md)
 - 2026-12-31（bot の影）: 盤面の bot の影を床に残し、床からの高さに応じて変えるようにした。高さは CSS 変数 1 つにまとめた（PR #513）
   - [_closed/pr-513-actor-shadow/design.md](_closed/pr-513-actor-shadow/design.md)
+- 2026-12-31（マップの外周）: 盤面の外側へ黒塗り（グラデーション付き）のマスを 1 周表示し、霧に従って隠すようにした（PR #515）
+  - [_closed/pr-515-map-border/design.md](_closed/pr-515-map-border/design.md)
