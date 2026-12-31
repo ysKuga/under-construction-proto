@@ -36,7 +36,7 @@ const measureVisibleCells = (geoLayer: Element | null): DOMRect[] =>
  * - bot を映す時（視点をずらしていない時）は盤面の端でも止めず、常に bot を中心へ置く（吹き出しを表示領域の外へ出さないため）
  * - 視点をずらす時（`pan`）は、視点を表示中のマスの中に留め、滑らかに動かす。\
  *   表示中のマスが減って外れた時は、最寄りの表示中のマスへ動かす。\
- *   OS の「動きを減らす」設定では即時に動かす
+ *   OS の「動きを減らす」設定でも動かす（どこを映しているかを見失わないため）
  * - 盤面全体を映す時は、視点をずらさない。収まる縮尺を床の実測から求める。奥のマスの bot の頭が切れないよう、床の上へ bot の半分の余白を足す
  * - 拡縮は perspective を持つ scene ごと掛けるため、遠近の見え方は変わらない
  * - 差が 0.5px 未満・縮尺の差が 0.001 未満なら書込みをスキップする
@@ -68,8 +68,6 @@ export const useEffectFollowCamera = (
     let panMotion: PanMotion = { pan: NO_PAN, velocity: NO_PAN }
     /** 前のフレームの時刻 (ms) */
     let lastTime = performance.now()
-    /** OS の「動きを減らす」設定 */
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
     /** rAF の ID */
     let handle = 0
 
@@ -133,9 +131,11 @@ export const useEffectFollowCamera = (
               measureVisibleCells(floor.firstElementChild),
             )
           : NO_PAN
-        panMotion = reducedMotion.matches
-          ? { pan: cameraSettingsRef.current.pan, velocity: NO_PAN }
-          : approachPan(panMotion, cameraSettingsRef.current.pan, elapsedMs)
+        panMotion = approachPan(
+          panMotion,
+          cameraSettingsRef.current.pan,
+          elapsedMs,
+        )
 
         /** 映す対象の上へ足す余白 (px) */
         const topSpace = fitsFloor ? headroom * appliedScale : 0
