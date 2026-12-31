@@ -78,10 +78,13 @@ find-path proto-03 等、`Stage07` を使う story が対象。
 - マスは `button[aria-label="hex <q>-<r>"]` で取る（座標は上記 stage-07 系と同じ）
   - 操作できない間（登場の演出・自動移動・補給の最中等）は `button` でなく `div` になる
   - expedition を開いた直後は bot の登場の演出がある。`button` が現れるまで待ってから操作する
-  - 霧で隠れたマスは `style.visibility` が `hidden`。Debug は「デバッグ」パネルの「初期表示」で切り替える。全て表示で足りる確認は `all-visible` を使う
-- 表示領域（盤面の一部を映す枠）は、計算済みの `overflow` が `clip`・`aspect-ratio` が `4 / 3` の要素
+  - 霧で隠れたマスは `style.visibility` が `hidden`
+    - 全て表示で足りる確認は、story `components-pages-expedition--all-visible` を使う
+    - 途中で切り替える確認は、Debug の「デバッグ」パネルの「初期表示」を使う
+- 表示領域（盤面の一部を映す枠）は、計算済みの `overflow-x` が `clip`・`aspect-ratio` が `4 / 3` の要素
   - 最初の子が scene。カメラの移動・拡縮は scene の `style.transform`
   - bot の状態表示にも `canvas` があるため、盤面の bot は表示領域の中の `canvas` で取る
+  - mob がいる story では `canvas` が複数ある。下の例は最初の 1 つを測るため、対象を選び直す
 - 開いたパネルは、外側のクリックで閉じる。続けて操作する時は、都度開くかピン留めする
 
 ```js
