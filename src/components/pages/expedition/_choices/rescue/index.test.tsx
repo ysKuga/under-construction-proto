@@ -67,20 +67,12 @@ const chargeItem: ItemInstance = {
 /**
  * 救助の選択肢と、状態を変える store api・event を描画する
  *
- * @param onResetToCheckpoint チェックポイントへのリセットの listener
  * @param onActionRejected `Expedition-action-rejected` の listener
  */
-const renderRescueChoice = (
-  onResetToCheckpoint: (event: Event) => void = () => {},
-  onActionRejected: () => void = () => {},
-) =>
+const renderRescueChoice = (onActionRejected: () => void = () => {}) =>
   renderHook(
     () => {
       useRescueChoice()
-      useExpeditionEventListener(
-        'Expedition-reset-to-checkpoint',
-        onResetToCheckpoint,
-      )
       useExpeditionEventListener('Expedition-action-rejected', onActionRejected)
 
       return {
@@ -130,12 +122,15 @@ const selectRescue = (
 describe('useRescueChoice', () => {
   it('EN が尽きただけでは登録せず、予防姿勢の間だけ登録する', () => {
     const { result } = renderRescueChoice()
-    const { actors, energy } = result.current
+    const { actors, carriedItems, energy } = result.current
     /** EN の上限 */
     const { max } = energy.getState().getEnergyInfo(PLAYER_ACTOR_ID)
     const { setCurrentAction } = actors.getState()
 
-    act(() => energy.getState().consume(PLAYER_ACTOR_ID, max))
+    act(() => {
+      carriedItems.getState().pickUp(chargeItem)
+      energy.getState().consume(PLAYER_ACTOR_ID, max)
+    })
     expect(result.current.choices).toEqual([])
 
     act(() => setCurrentAction(PLAYER_ACTOR_ID, 'energy-out'))
@@ -148,6 +143,7 @@ describe('useRescueChoice', () => {
   it('EN 切れでも、補給中は外す', () => {
     const { result } = renderRescueChoice()
 
+    act(() => result.current.carriedItems.getState().pickUp(chargeItem))
     expect(result.current.choices).toEqual([])
 
     depleteEnergy(result)
@@ -158,8 +154,7 @@ describe('useRescueChoice', () => {
   })
 
   it('手持ちがあれば、そのアイテムを救済手段として使う', async () => {
-    const onResetToCheckpoint = vi.fn<(event: Event) => void>()
-    const { result } = renderRescueChoice(onResetToCheckpoint)
+    const { result } = renderRescueChoice()
 
     depleteEnergy(result)
     act(() => result.current.carriedItems.getState().pickUp(chargeItem))
@@ -169,7 +164,6 @@ describe('useRescueChoice', () => {
     expect(
       result.current.energy.getState().getEnergyInfo(PLAYER_ACTOR_ID).current,
     ).toBe(chargeItem.amount)
-    expect(onResetToCheckpoint).not.toHaveBeenCalled()
   })
 
   it('予防姿勢へ移る途中に使ったら、選択肢を外し、2 個目を使わせない', async () => {
@@ -196,28 +190,23 @@ describe('useRescueChoice', () => {
     ])
   })
 
-  it('手持ちがなければ、チェックポイントへのリセットを要求する', async () => {
-    const onResetToCheckpoint = vi.fn<(event: Event) => void>()
-    const onActionRejected = vi.fn<() => void>()
-    const { result } = renderRescueChoice(onResetToCheckpoint, onActionRejected)
+  it('手持ちがなければ登録しない', () => {
+    const { result } = renderRescueChoice()
 
     depleteEnergy(result)
-    expect(result.current.choices[0].label).toBe('リセット')
-
-    await selectRescue(result)
-
-    expect(onResetToCheckpoint).toHaveBeenCalledTimes(1)
-    expect(onActionRejected).not.toHaveBeenCalled()
+    expect(result.current.choices).toEqual([])
   })
 
-  it('救済手段を拒否されたら拒否を通知する', async () => {
+  it('使用を拒否されたら拒否を通知する', async () => {
     const onActionRejected = vi.fn<() => void>()
-    const { result } = renderRescueChoice(
-      (event) => event.preventDefault(),
-      onActionRejected,
-    )
+    const { result } = renderRescueChoice(onActionRejected)
 
     depleteEnergy(result)
+    act(() => {
+      result.current.carriedItems.getState().pickUp(chargeItem)
+      // 補給中は、アイテムの使用が拒否される
+      result.current.activity.getState().setActivity('charging')
+    })
     await selectRescue(result)
 
     expect(onActionRejected).toHaveBeenCalledTimes(1)
