@@ -17,6 +17,7 @@ import type { BoxBotModelProps } from '../index.types'
  *
  * - 足元の穴へ落ちるように、重力で加速しながら床の下へ落ちる。転倒(`useFallAction`)とは別 action
  * - 落ち終わると bot を隠し、`ACTION_DROP_END` を発行する。元の位置へは戻らない
+ * - 落ちる間の腕上げは `useArmToggle` が行う
  * - `rootRef` の高さは `useJumpAction` が毎フレーム書き直すため、その後に呼び出し、\
  *   落ちた距離を差し引く(ジャンプ中に始めても、跳ねた高さから続けて落ちる)
  *
@@ -44,7 +45,11 @@ export const useDropAction = (
     dropRef.current = 0
   }
 
-  useEventListener(ACTION_DROP, dropAction, { target: eventTarget })
+  // 腕を上げる処理(`useArmToggle`)と同じイベントを購読する
+  useEventListener(ACTION_DROP, dropAction, {
+    allowMultiple: true,
+    target: eventTarget,
+  })
 
   // 経過時間に応じて rootRef を下げ、落ち終わりを伝える
   useFrame((_, dt) => {
