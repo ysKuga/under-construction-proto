@@ -91,6 +91,35 @@ const WALK_CADENCE_EXPONENT = 1.5
  */
 const BASE_SPEED_APPROACH_RATE = 10
 
+/** 本体を包む要素のスタイル。床からの高さ（`setActorHeight`）だけ持ち上げる */
+const BODY_STYLE: CSSProperties = {
+  translate: '0 calc(var(--actor-height, 0) * -1px)',
+}
+
+/** 影の大きさ・濃さの割合。床で 1、高さ 200px（拡縮前）以上で 0 */
+const SHADOW_RATIO = 'clamp(0, 1 - var(--actor-height, 0) / 200, 1)'
+
+/**
+ * 床に落ちる影のスタイル
+ *
+ * - bot の canvas 内の接地影は、本体を持ち上げると一緒に浮くため使わない（`shadowOpacity={0}`）
+ * - 中心を足元（上端から 88%、落下の演出の `FOOT_ORIGIN` と同じ）に合わせる
+ * - 直立した面へ描くため、床の傾きの分だけ縦に潰し、床に寝ているように見せる
+ */
+const SHADOW_STYLE: CSSProperties = {
+  backgroundColor: 'rgba(15, 23, 42, 0.3)',
+  borderRadius: '50%',
+  height: '38%',
+  left: '31%',
+  opacity: SHADOW_RATIO,
+  pointerEvents: 'none',
+  position: 'absolute',
+  scale: SHADOW_RATIO,
+  top: '69%',
+  transform: 'scaleY(cos(var(--floor-tilt)))',
+  width: '40%',
+}
+
 /**
  * hex グリッド上の actor 1 体 (box-bot-01)
  *
@@ -111,7 +140,9 @@ const BASE_SPEED_APPROACH_RATE = 10
  * - 描画位置がセル中心に到達したら `HexStage-cell-reach` を発行する（`useEffectCellReach`）
  * - 位置決め div 内にオーバーレイ追従先(アンカー) DOM を用意し、
  *   actor-elements store へ登録する（issue #137）。注入用コンテナは floor の 3D 空間外の `ActorOverlayLayer` が持つ
- * - 本体を包む DOM も actor-elements store へ登録する。演出はこの DOM を動かす
+ * - 本体を包む DOM も actor-elements store へ登録する。演出はこの DOM を伸び縮みさせる（着地の弾み）
+ * - 床からの高さ（CSS 変数 `--actor-height`）から、本体の位置と影の大きさ・濃さを決める。
+ *   高さは演出・持ち上げが `setActorHeight` で書く
  * - `React.memo` 化済み
  */
 export const Actor = memo((props: ActorProps) => {
@@ -222,7 +253,9 @@ export const Actor = memo((props: ActorProps) => {
 
   return (
     <div ref={positionRef} style={style}>
-      <div ref={registerBody}>
+      {/* 本体より先に置き、本体の後ろに描く */}
+      <div style={SHADOW_STYLE} />
+      <div ref={registerBody} style={BODY_STYLE}>
         <BoxBot01
           actionConfig={{
             bodyBobbing: {
@@ -242,6 +275,7 @@ export const Actor = memo((props: ActorProps) => {
           actions={ACTIONS}
           eventTarget={eventTarget}
           orbit={false}
+          shadowOpacity={0}
           style={{ height: size, width: size }}
           timeScale={timeScale}
         />

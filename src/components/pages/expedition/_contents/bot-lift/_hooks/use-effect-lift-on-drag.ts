@@ -5,6 +5,7 @@ import { useHexStageHandleRef } from '@/components/pages/expedition/_stage-compo
 import { useActorElementsStoreApi } from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actor-elements'
 
 import { useExpeditionEventDispatcher } from '../../../_events'
+import { setActorHeight } from '../../../_lib/set-actor-height'
 import { usePlayDrop } from '../../../_performances/drop'
 
 /** 持ち上げとみなす高さ（px、拡縮前）。これより小さい動きはクリックとして扱う */
@@ -47,7 +48,7 @@ const suppressNextClick = (): void => {
  *
  * - つかめるかは `Expedition-lift-bot` の listener が決める
  * - 床の傾きのため、bot の胴体を押してもマスが反応する。bot の要素でなく window で受け、画面上の位置で判定する
- * - 位置は DOM へ直接書く（再レンダリングしない）
+ * - 高さは `setActorHeight` で DOM へ書く（再レンダリングしない）
  */
 export const useEffectLiftOnDrag = (): void => {
   const actorElementsStoreApi = useActorElementsStoreApi()
@@ -136,7 +137,7 @@ export const useEffectLiftOnDrag = (): void => {
 
       // 持ち上げている: bot を動かす
       if (grip.isLifted) {
-        body.style.transform = `translateY(${-grip.height}px)`
+        setActorHeight(body, grip.height)
       }
     }
 
@@ -145,7 +146,7 @@ export const useEffectLiftOnDrag = (): void => {
       // 別のポインタ: 何もしない
       if (grip?.pointerId !== event.pointerId) return
 
-      const { body, height, isLifted } = grip
+      const { height, isLifted } = grip
       grip = undefined
 
       // 持ち上げていない: クリックに任せる
@@ -153,9 +154,8 @@ export const useEffectLiftOnDrag = (): void => {
 
       suppressNextClick()
 
-      // 床まで下ろしてから離した: 落とさずに元へ戻す
+      // 床まで下ろしてから離した: 落とさない
       if (height === 0) {
-        body.style.transform = ''
         hexStageHandleRef.current?.setTopOpen(false)
 
         return

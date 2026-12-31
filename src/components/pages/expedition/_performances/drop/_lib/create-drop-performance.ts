@@ -1,3 +1,4 @@
+import { setActorHeight } from '../../../_lib/set-actor-height'
 import { ActorPerformance } from '../../types'
 
 /** 落ち始めるまでの間（ms、bot の 3D の初回描画を待つ） */
@@ -126,6 +127,7 @@ export const createDropPerformance = (
   return {
     durationMs: delayMs + fallMs + SQUASH_MS + hopMs + SETTLE_MS,
     finish: ({ body }) => {
+      setActorHeight(body, 0)
       body.style.transform = ''
       body.style.transformOrigin = ''
       setTopOpen(false)
@@ -136,7 +138,7 @@ export const createDropPerformance = (
     render: (elapsedMs, { anchor, body }) => {
       // 落ち始める前: 画面の外で待つ（カメラの位置が決まる前のため、距離は測らない）
       if (elapsedMs < delayMs) {
-        body.style.transform = 'translateY(-200vh)'
+        setActorHeight(body, 2 * window.innerHeight)
 
         return
       }
@@ -178,7 +180,8 @@ export const createDropPerformance = (
           /** 跳ねの割合（0〜1） */
           const hopProgress = hopElapsedMs / hopMs
 
-          body.style.transform = `translateY(${-4 * hopHeight * hopProgress * (1 - hopProgress)}px)`
+          body.style.transform = ''
+          setActorHeight(body, 4 * hopHeight * hopProgress * (1 - hopProgress))
 
           return
         }
@@ -190,6 +193,7 @@ export const createDropPerformance = (
           ? getStretch(hopElapsedMs - hopMs, SETTLE_MS, hopHeight)
           : getStretch(landedMs, SQUASH_MS + SETTLE_MS, impactHeight)
 
+        setActorHeight(body, 0)
         body.style.transformOrigin = FOOT_ORIGIN
         // 横は縦の逆へ半分だけ変え、体積を保つように見せる
         body.style.transform = `scale(${1 - stretch / 2}, ${1 + stretch})`
@@ -198,7 +202,7 @@ export const createDropPerformance = (
       }
 
       // 重力による加速: 落ちた距離は時間の 2 乗に比例する
-      body.style.transform = `translateY(${-distance * (1 - progress ** 2)}px)`
+      setActorHeight(body, distance * (1 - progress ** 2))
     },
   }
 }

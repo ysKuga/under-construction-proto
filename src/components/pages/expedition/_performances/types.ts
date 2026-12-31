@@ -18,6 +18,6 @@ export type ActorPerformance = {
 export type PerformanceElements = {
   /** actor の位置を測る要素（演出で動かさない。カメラ・吹き出しが追う） */
   anchor: HTMLElement
-  /** actor の本体を包む要素（演出で動かす） */
+  /** actor の本体を包む要素（床からの高さは `setActorHeight` で変え、伸び縮みは直接書く） */
   body: HTMLElement
 }
