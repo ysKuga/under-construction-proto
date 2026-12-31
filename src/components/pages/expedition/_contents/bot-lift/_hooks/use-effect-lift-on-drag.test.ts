@@ -3,6 +3,7 @@ import { renderHook } from '@testing-library/react'
 import { useEffectLiftOnDrag } from './use-effect-lift-on-drag'
 
 const mocks = vi.hoisted(() => ({
+  botLifted: vi.fn<() => Promise<boolean>>(),
   elements: {} as Record<string, unknown>,
   liftBot: vi.fn<() => Promise<boolean>>(),
   playDrop: vi.fn<(actorId: string, options: { height: number }) => void>(),
@@ -26,7 +27,10 @@ vi.mock(
   },
 )
 vi.mock('../../../_events', () => {
-  const dispatcher = { 'Expedition-lift-bot': mocks.liftBot }
+  const dispatcher = {
+    'Expedition-bot-lifted': mocks.botLifted,
+    'Expedition-lift-bot': mocks.liftBot,
+  }
 
   return { useExpeditionEventDispatcher: () => dispatcher }
 })
@@ -72,6 +76,7 @@ const setup = (isAllowed = true) => {
     top: 200,
   } as DOMRect)
   mocks.elements = { player: { anchor, body } }
+  mocks.botLifted.mockReset()
   mocks.liftBot.mockReset().mockResolvedValue(isAllowed)
   mocks.playDrop.mockReset()
   mocks.setTopOpen.mockReset()
@@ -102,6 +107,10 @@ describe('useEffectLiftOnDrag', () => {
     expect(getHeight()).toBe('100')
     expect(mocks.setTopOpen).toHaveBeenLastCalledWith(true)
 
+    await firePointer('pointermove', 150)
+    await firePointer('pointermove', 160)
+    expect(mocks.botLifted).toHaveBeenCalledTimes(1)
+
     await firePointer('pointerup', 160)
     cell.click()
     expect(mocks.playDrop).toHaveBeenCalledWith('player', { height: 100 })
@@ -128,6 +137,7 @@ describe('useEffectLiftOnDrag', () => {
     await firePointer('pointerdown', 210, cell)
     await firePointer('pointermove', 209)
     await firePointer('pointerup', 209)
+    expect(mocks.botLifted).not.toHaveBeenCalled()
     cell.click()
     expect(getHeight()).toBe('')
     expect(onCellClick).toHaveBeenCalledTimes(1)

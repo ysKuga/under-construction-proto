@@ -18,6 +18,12 @@ export type ExpeditionEventMap = {
    */
   'Expedition-action-rejected': undefined
   /**
+   * player の bot が持ち上がり始めた（`Expedition-lift-bot` の受理後、上へ動かした時に通知する）
+   *
+   * - 見回す UI が購読して視点を bot へ戻す。購読がなければ何も起きない
+   */
+  'Expedition-bot-lifted': undefined
+  /**
    * 選択肢パネルで選択肢が選ばれた
    *
    * - 選択肢を登録した機能が、自分の id の時のみ処理する（`useChoiceSelectEventListener`）
