@@ -1,4 +1,4 @@
-import { act, renderHook } from '@testing-library/react'
+import { act, renderHook, waitFor } from '@testing-library/react'
 import { PropsWithChildren } from 'react'
 
 import {
@@ -6,10 +6,12 @@ import {
   useEnergyStoreApi,
 } from '@/components/pages/expedition/_stores/energy'
 import { PLAYER_ACTOR_ID } from '@/components/pages/expedition/_stage-components/hex-stage/constants'
+import { HexStageHandleProvider } from '@/components/pages/expedition/_stage-components/hex-stage/_contexts/hex-stage-handle'
 import {
   HexStageEventProvider,
   useHexStageEventDispatcher,
 } from '@/components/pages/expedition/_stage-components/hex-stage/_events'
+import { ActorElementsStoreProvider } from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actor-elements'
 
 import { ResetProvider } from '../../../../../_contexts/reset'
 import { StageLayoutProvider } from '../../../../../_contexts/stage-layout'
@@ -23,11 +25,13 @@ import {
   FogStoreProvider,
   useFogStoreApi,
 } from '../../../../../_stores/fog'
+import { GameClockStoreProvider } from '../../../../../_stores/game-clock'
 import {
   MoveHistoryStoreProvider,
   useMoveHistoryStoreApi,
 } from '../../../../../_stores/move-history'
 import { PlayerActivityStoreProvider } from '../../../../../_stores/player-activity'
+import { TimelineStoreProvider } from '../../../../../_stores/timeline'
 
 import { useResetToCheckpointEventListener } from './use-reset-to-checkpoint-event-listener'
 
@@ -43,7 +47,15 @@ const Wrapper = (props: PropsWithChildren) => (
               <ExpeditionEventProvider>
                 <HexStageEventProvider>
                   <FogStoreProvider initialMode="all-hidden">
-                    {props.children}
+                    <HexStageHandleProvider>
+                      <ActorElementsStoreProvider>
+                        <GameClockStoreProvider>
+                          <TimelineStoreProvider>
+                            {props.children}
+                          </TimelineStoreProvider>
+                        </GameClockStoreProvider>
+                      </ActorElementsStoreProvider>
+                    </HexStageHandleProvider>
                   </FogStoreProvider>
                 </HexStageEventProvider>
               </ExpeditionEventProvider>
@@ -72,7 +84,7 @@ const setupResetToCheckpoint = () =>
   ).result
 
 describe('useResetToCheckpointEventListener', () => {
-  it('EN 切れ中かつ停止中なら、配下を再マウントして盤面ごと初期状態へ戻す', async () => {
+  it('EN 切れ中かつ停止中なら、上昇の後に配下を再マウントして盤面ごと初期状態へ戻す', async () => {
     const result = setupResetToCheckpoint()
     const { energy, expeditionDispatch, fog } = result.current
     const { max } = energy.getState().getEnergyInfo(PLAYER_ACTOR_ID)
@@ -86,7 +98,15 @@ describe('useResetToCheckpointEventListener', () => {
       ).resolves.toBe(true)
     })
 
-    expect(result.current.energy).not.toBe(energy)
+    // 上昇の間は再マウントせず、再度の要求を拒否する
+    expect(result.current.energy).toBe(energy)
+    await expect(
+      expeditionDispatch['Expedition-reset-to-checkpoint'](undefined),
+    ).resolves.toBe(false)
+
+    await waitFor(() => expect(result.current.energy).not.toBe(energy), {
+      timeout: 3000,
+    })
     expect(
       result.current.energy.getState().getEnergyInfo(PLAYER_ACTOR_ID).current,
     ).toBe(max)
@@ -131,6 +151,8 @@ describe('useResetToCheckpointEventListener', () => {
         expeditionDispatch['Expedition-reset-to-checkpoint'](undefined),
       ).resolves.toBe(true)
     })
-    expect(result.current.energy).not.toBe(energy)
+    expect(result.current.moveHistory.getState().entries).toEqual([
+      { kind: 'reset' },
+    ])
   })
 })
