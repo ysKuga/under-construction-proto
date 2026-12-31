@@ -13,6 +13,7 @@ import { FogMode } from '../../_stores/fog/types'
 import { CameraControls } from './_components/camera-controls'
 import { DebugGroup } from './_components/debug-group'
 import { EnergySliders } from './_components/energy-sliders'
+import { GoalButton } from './_components/goal-button'
 import { MotionSliders } from './_components/motion-sliders'
 import { MoveTimingReadout } from './_components/move-timing-readout'
 import { SpotStockRestoreButton } from './_components/spot-stock-restore-button'
@@ -132,6 +133,7 @@ export const DebugPanel = () => {
         >
           リセット
         </button>
+        <GoalButton />
       </DebugGroup>
       <DebugGroup title="カメラ">
         <CameraControls />
