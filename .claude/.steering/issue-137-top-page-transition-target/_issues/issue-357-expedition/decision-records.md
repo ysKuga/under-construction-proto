@@ -187,3 +187,6 @@
     - [_closed/pr-520-resident-choice/design.md](_closed/pr-520-resident-choice/design.md)
     - [_closed/pr-521-accept-reset/design.md](_closed/pr-521-accept-reset/design.md)
     - [_closed/pr-522-reset-choice/design.md](_closed/pr-522-reset-choice/design.md)
+- 2026-12-31（ゴール後のリセット）: 確認を省き、seed を変えて別の盤面で始めるようにした（PR #536）
+  - 上記「リセットの見直し」の「ゴール到達後は確認する」から変更
+  - [_closed/pr-536-goal-reset/design.md](_closed/pr-536-goal-reset/design.md)
