@@ -1,7 +1,7 @@
 # 実装計画（issue #524）
 
 - [ ] 輪の表示（story のみ）
-  - [_pr/pr-525-foot-rings/design.md](_pr/pr-525-foot-rings/design.md)
+  - [_closed/pr-525-foot-rings/design.md](_closed/pr-525-foot-rings/design.md)
   - (decision-records.md 2026-12-31)
 - [ ] bot が床の下へ落ちる動き（story のみ）
   - samples の box-bot へ action を追加する
