@@ -185,6 +185,9 @@ EOF
 
 - `__mocks__/zustand.ts` は `create`/`createStore` のみモック対象、`useStore` 未対応。\
   zustand vanilla store + `useStore` パターンのテストは `vi.unmock('zustand')` 要。
+- `vi.fn()` へ型引数付ける(例: `vi.fn<HexStageHandle['warp']>()`)
+  - 理由: 型引数なし、`yarn lint`(oxlint の `vitest/require-mock-type-parameters`)でエラー
+    - PR #542 等で書き直し発生
 - `npx vitest run`、`timeout` で上限付けて実行(`timeout 200 npx vitest run ...`)
   - Bash 側の timeout も合わせて延ばす
   - 理由: 型チェック・lint とまとめた実行が 120 秒で終わらずバックグラウンドへ移り、止めるのに手間取った(PR #411)
