@@ -24,7 +24,7 @@ const Home = () => {
         'overflow-x-clip',
       )}
     >
-      <h1 className="text-3xl font-extrabold tracking-tight text-gray-900">
+      <h1 className="text-center text-3xl font-extrabold tracking-tight text-gray-900">
         Under Construction Proto
       </h1>
       {/* canvasHeight: 最大ズームイン時に頭が Canvas 上端で見切れないよう縦の可動域を足す。
