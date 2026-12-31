@@ -9,8 +9,8 @@ PR: #528（親: #524）
 ## 背景・制約
 
 - 部品は作成済み
-  - 輪と穴: [../../_closed/pr-527-foot-hole/design.md](../../_closed/pr-527-foot-hole/design.md)
-  - bot の落下: [../../_closed/pr-526-bot-drop/design.md](../../_closed/pr-526-bot-drop/design.md)
+  - 輪と穴: [../pr-527-foot-hole/design.md](../pr-527-foot-hole/design.md)
+  - bot の落下: [../pr-526-bot-drop/design.md](../pr-526-bot-drop/design.md)
 - 必要な回数・穴が開くまでの間は定数にする
 
 ## 懸念・リスク
