@@ -15,6 +15,7 @@ import { useHoppingAction } from './_action-hooks/use-hopping-action'
 import { useJumpAction } from './_action-hooks/use-jump-action'
 import { useSpinAction } from './_action-hooks/use-spin-action'
 import { useClickActions } from './_hooks/use-click-actions'
+import { useEffectResetCursorOnUnmount } from './_hooks/use-effect-reset-cursor-on-unmount'
 import {
   ACTION_SPIN_STOP,
   DEFAULTS,
@@ -119,6 +120,7 @@ export function useBoxBotModel(
   const { walkingRef } = useWalkingAction(props)
   const { marchingRef } = useMarchingAction(props, legY)
   useBodyBobbingAction(props, legY)
+  useEffectResetCursorOnUnmount()
 
   // マウント時に autoWalk の歩き方で歩き始める・hopping を開始する。
   // useBoxBotActionDispatcher 経由の toggle は Canvas 外部からの発行になり、
