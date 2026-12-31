@@ -4,6 +4,7 @@ import { useDisclosure } from '@/hooks/use-disclosure'
 
 import { useExpeditionEventDispatcher } from '../../../_events'
 import { useCanReset } from '../../../_hooks/use-can-reset'
+import { useGamePhaseStoreApi } from '../../../_stores/game-phase'
 import { UseResetChoiceReturn } from '../index.types'
 
 /** `useConfirmReset` の引数 */
@@ -21,7 +22,7 @@ type UseConfirmResetReturn = {
 /**
  * 確認ダイアログの開閉と、リセットの要求を行う
  *
- * - 緊急時: 確認せずに要求する
+ * - 緊急時・ゴール後: 確認せずに要求する
  * - それ以外: 確認ダイアログを開き、確認後に要求する
  *   - リセットできない時（移動中等）は、ダイアログを開かずに拒否を通知する（`Expedition-action-rejected`）
  *
@@ -32,6 +33,7 @@ export const useConfirmReset = ({
 }: UseConfirmResetOptions): UseConfirmResetReturn => {
   /** 今リセットできるかを調べる関数 */
   const canReset = useCanReset()
+  const gamePhaseStoreApi = useGamePhaseStoreApi()
   const { close, isOpen, open } = useDisclosure()
   /** リセット・拒否の通知の event の発行に使う */
   const expeditionEventDispatcher = useExpeditionEventDispatcher()
@@ -52,19 +54,21 @@ export const useConfirmReset = ({
 
   /** 選択時の処理 */
   const handleSelect = useCallback(() => {
+    /** ゴール後か */
+    const isGoalReached = gamePhaseStoreApi.getState().isGoalReached()
     /** 確認ダイアログを開くか */
-    const needsConfirmation = !isEmergency && canReset()
+    const needsConfirmation = !isEmergency && !isGoalReached && canReset()
 
-    // 緊急時でなく、リセットできる: 確認する
+    // 緊急時・ゴール後でなく、リセットできる: 確認する
     if (needsConfirmation) {
       open()
 
       return
     }
 
-    // 緊急時、またはリセットできない: そのまま要求する（できない時は listener が拒否する）
+    // 緊急時・ゴール後、またはリセットできない: そのまま要求する（できない時は listener が拒否する）
     void requestReset()
-  }, [canReset, isEmergency, open, requestReset])
+  }, [canReset, gamePhaseStoreApi, isEmergency, open, requestReset])
 
   /** 確認後の処理 */
   const handleConfirmClick = useCallback(() => {

@@ -19,7 +19,10 @@ import {
 import { CarriedItemStoreProvider } from '../../_stores/carried-items'
 import { ChoicesStoreProvider, useChoicesStore } from '../../_stores/choices'
 import { GameClockStoreProvider } from '../../_stores/game-clock'
-import { GamePhaseStoreProvider } from '../../_stores/game-phase'
+import {
+  GamePhaseStoreProvider,
+  useGamePhaseStoreApi,
+} from '../../_stores/game-phase'
 import { MoveHistoryStoreProvider } from '../../_stores/move-history'
 import {
   PlayerActivityStoreProvider,
@@ -76,6 +79,8 @@ const setup = () => {
     dispatcher: ReturnType<typeof useExpeditionEventDispatcher>
     /** EN の store */
     energy: ReturnType<typeof useEnergyStoreApi>
+    /** ゲームのフェーズの store */
+    gamePhase: ReturnType<typeof useGamePhaseStoreApi>
   }
 
   /** event を購読し、store api を `current` へ写す */
@@ -88,6 +93,7 @@ const setup = () => {
       choices: useChoicesStore((state) => state.choices),
       dispatcher: useExpeditionEventDispatcher(),
       energy: useEnergyStoreApi(),
+      gamePhase: useGamePhaseStoreApi(),
     })
 
     return null
@@ -155,6 +161,19 @@ describe('ResetChoice', () => {
       actors.getState().setCurrentAction(PLAYER_ACTOR_ID, 'energy-out')
     })
     expect(current.choices).toMatchObject([{ id: 'reset', resident: false }])
+
+    await select()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(onReset).toHaveBeenCalledTimes(1)
+  })
+
+  it('ゴール後は、確認せずに要求する', async () => {
+    const { current, onReset, select } = setup()
+
+    act(() => {
+      current.gamePhase.getState().reachGoal()
+      current.gamePhase.getState().arriveAtGoal()
+    })
 
     await select()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
