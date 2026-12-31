@@ -1,7 +1,7 @@
 # 実装計画（issue #524）
 
 - [ ] 穴の表示と、輪の崩れ（story のみ）
-  - [_pr/pr-527-foot-hole/design.md](_pr/pr-527-foot-hole/design.md)
+  - [_closed/pr-527-foot-hole/design.md](_closed/pr-527-foot-hole/design.md)
   - 輪は内側から崩れ、bot と同時に落ちる
   - (decision-records.md 2026-12-31)
 - [ ] トップページへの適用
