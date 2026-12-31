@@ -1,7 +1,13 @@
 import { Meta, StoryObj } from '@storybook/nextjs-vite'
-import { Bug, ListChecks, Settings } from 'lucide-react'
+import { Binoculars, Bug, ListChecks, Settings } from 'lucide-react'
+import { useState } from 'react'
 
-import { PanelArea, PanelsStoreProvider, Panel as StoryComponent } from '.'
+import {
+  PanelArea,
+  PanelAreaButton,
+  PanelsStoreProvider,
+  Panel as StoryComponent,
+} from '.'
 
 const meta: Meta<typeof StoryComponent> = {
   component: StoryComponent,
@@ -27,6 +33,32 @@ export const Default: Story = {
     id: 'settings',
     label: '設定',
   },
+}
+
+/** 押すたびにオン・オフが切り替わるボタン */
+const ToggleButton = () => {
+  /** 押された状態か */
+  const [pressed, setPressed] = useState(false)
+
+  return (
+    <PanelAreaButton
+      icon={Binoculars}
+      label="見回す"
+      onClick={() => setPressed(!pressed)}
+      pressed={pressed}
+    />
+  )
+}
+
+/** パネルを持たないボタンを列へ並べる */
+export const WithButton: Story = {
+  args: Default.args,
+  render: (args) => (
+    <>
+      <StoryComponent {...args} />
+      <ToggleButton />
+    </>
+  ),
 }
 
 /** 大きさの違うパネルを重ねる。デバッグは画面の高さを超え、中身がスクロールする */
