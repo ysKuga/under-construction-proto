@@ -108,7 +108,7 @@ const SHADOW_STYLE: CSSProperties = {
   position: 'absolute',
   top: '69%',
   transform: 'scaleY(cos(var(--floor-tilt)))',
-  width: '38%',
+  width: '40%',
 }
 
 /**
