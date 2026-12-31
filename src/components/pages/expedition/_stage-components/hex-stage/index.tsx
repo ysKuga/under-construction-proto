@@ -21,10 +21,22 @@ import { MOTION_DEFAULTS, PLAYER_ACTOR_ID } from './constants'
 import { ActorOverlayLayer } from './_components/actor-overlay-layer'
 import { ActorsLayer } from './_components/actors-layer'
 import { GeoLayer } from './_components/geo-layer'
+import { Offset } from './_lib/camera-fit'
 import { HexCell } from './_lib/hex'
 
 /** `HexStage` が呼び出し元へ公開する imperative API */
 export type HexStageHandle = {
+  /**
+   * 視点を、表示領域の大きさに対する割合（横は幅、縦は高さ）だけずらす
+   *
+   * - 呼ぶたびに積み重なる。盤面の端で止まる
+   * - ずれは bot の中心から測るため、bot が動くと視点も共に動く
+   * - `setFitsFloor(true)` にするとずれは消え、その間は動かない
+   * - 再レンダリングを起こさない（`useCameraControl`）
+   */
+  panCamera: (ratio: Offset) => void
+  /** `panCamera` でずらした視点を bot の中心へ戻す */
+  resetCameraPan: () => void
   /**
    * bot を中心に映す時の縮尺（1: 等倍）を設定する
    *
@@ -159,7 +171,7 @@ const createTopOpenClipPath = (botSize: number) => {
  *   `usePerspectiveControl`（stage-05 からコピー）が `--floor-tilt` を ref 直書き
  * - scene は表示領域で包む（issue #393）。表示領域の大きさは中身で変わらず、幅は画面幅基準・縦横比 4:3。
  *   はみ出しは切る。`useEffectFollowCamera` が player bot（`setFitsFloor` 中は盤面全体）を
- *   表示領域の中心へ合わせる（カメラの追従）。縮尺は `ref`（`HexStageHandle.setCameraScale`）で変える。
+ *   表示領域の中心へ合わせる（カメラの追従）。縮尺は `ref`（`HexStageHandle.setCameraScale`）、視点は `panCamera` で変える。
  *   吹き出し(`ActorOverlayLayer`)は表示領域の外に置く。bot へ追従するため、カメラと共に動く
  * - actor(player・mob 共通)の位置は外側の `ActorsStoreProvider`（zustand store）が
  *   `actorId` ごとに保持する。移動の判定・位置の更新は呼び出し側が行い
@@ -222,12 +234,19 @@ export const HexStage = (props: HexStageProps) => {
   const moveActorTo = useActorsStore((state) => state.moveActor)
 
   const { floorRef, setTilt } = usePerspectiveControl()
-  const { cameraSettingsRef, setCameraScale, setFitsFloor } = useCameraControl()
 
   /** 表示領域の要素 */
   const viewportRef = useRef<HTMLDivElement>(null)
   /** カメラの追従で平行移動・拡縮させる scene の要素 */
   const sceneRef = useRef<HTMLDivElement>(null)
+
+  const {
+    cameraSettingsRef,
+    panCamera,
+    resetCameraPan,
+    setCameraScale,
+    setFitsFloor,
+  } = useCameraControl(viewportRef)
 
   useEffectFollowCamera(
     viewportRef,
@@ -259,8 +278,24 @@ export const HexStage = (props: HexStageProps) => {
 
   useImperativeHandle(
     ref,
-    () => ({ setCameraScale, setFitsFloor, setTilt, setTopOpen, warp }),
-    [setCameraScale, setFitsFloor, setTilt, setTopOpen, warp],
+    () => ({
+      panCamera,
+      resetCameraPan,
+      setCameraScale,
+      setFitsFloor,
+      setTilt,
+      setTopOpen,
+      warp,
+    }),
+    [
+      panCamera,
+      resetCameraPan,
+      setCameraScale,
+      setFitsFloor,
+      setTilt,
+      setTopOpen,
+      warp,
+    ],
   )
 
   /**

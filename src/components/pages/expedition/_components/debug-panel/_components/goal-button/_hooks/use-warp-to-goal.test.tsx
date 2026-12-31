@@ -30,6 +30,8 @@ const renderWarpToGoal = () => {
   const warp = vi.fn<HexStageHandle['warp']>()
 
   result.current.handleRef.current = {
+    panCamera: vi.fn<HexStageHandle['panCamera']>(),
+    resetCameraPan: vi.fn<HexStageHandle['resetCameraPan']>(),
     setCameraScale: vi.fn<HexStageHandle['setCameraScale']>(),
     setFitsFloor: vi.fn<HexStageHandle['setFitsFloor']>(),
     setTilt: vi.fn<HexStageHandle['setTilt']>(),

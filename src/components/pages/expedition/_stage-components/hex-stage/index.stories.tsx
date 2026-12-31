@@ -221,7 +221,15 @@ const OverlayMark = () => {
   )
 }
 
-/** カメラの縮尺・盤面全体の表示を変えられる story 用 render */
+/** 視点をずらすボタン（表示領域の 1/4 ずつ） */
+const PAN_BUTTONS = [
+  { label: '左へ', ratio: { x: -0.25, y: 0 } },
+  { label: '右へ', ratio: { x: 0.25, y: 0 } },
+  { label: '上へ', ratio: { x: 0, y: -0.25 } },
+  { label: '下へ', ratio: { x: 0, y: 0.25 } },
+]
+
+/** カメラの縮尺・盤面全体の表示・視点を変えられる story 用 render */
 const CameraRender = (args: Story['args']) => {
   /** `HexStage` の imperative API */
   const hexStageHandleRef = useHexStageHandleRef()
@@ -250,6 +258,21 @@ const CameraRender = (args: Story['args']) => {
         />
         盤面全体
       </label>
+      {PAN_BUTTONS.map(({ label, ratio }) => (
+        <button
+          key={label}
+          onClick={() => hexStageHandleRef.current?.panCamera(ratio)}
+          type="button"
+        >
+          {label}
+        </button>
+      ))}
+      <button
+        onClick={() => hexStageHandleRef.current?.resetCameraPan()}
+        type="button"
+      >
+        bot へ戻す
+      </button>
       <MoveOnAdjacentCellClick />
       <StoryComponent {...DEFAULT_ARGS} {...args} ref={hexStageHandleRef} />
       <OverlayMark />
