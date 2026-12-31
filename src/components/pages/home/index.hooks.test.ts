@@ -23,7 +23,7 @@ afterEach(() => {
   push.mockClear()
 })
 
-test('2 回目までは跳ね、3 回目で間をおいて落ち、落ち終わると遷移する', () => {
+test('クリックの度に跳ね、3 回目は間をおいて落ち、落ち終わると遷移する', () => {
   const { result } = renderHook(() => useHome())
   const { eventTarget } = result.current
   const onJump = vi.fn<() => void>()
@@ -37,14 +37,11 @@ test('2 回目までは跳ね、3 回目で間をおいて落ち、落ち終わ�
 
   send(BOT_CLICK)
   send(BOT_CLICK)
-  expect(result.current.ringCount).toBe(2)
-  expect(onJump).toHaveBeenCalledTimes(2)
-
   send(BOT_CLICK)
-  // 落ちるのを待つ間のクリックは数えない
+  // 落ちるのを待つ間のクリックは数えず、跳ねない
   send(BOT_CLICK)
   expect(result.current.ringCount).toBe(3)
-  expect(onJump).toHaveBeenCalledTimes(2)
+  expect(onJump).toHaveBeenCalledTimes(3)
   expect(result.current.isOpen).toBe(false)
 
   act(() => {

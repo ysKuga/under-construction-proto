@@ -7,7 +7,7 @@ import type { UseHomeReturn } from '../index.types'
 
 /** `useClickCount` の引数 */
 type UseClickCountOptions = {
-  /** 最後のクリックでない時に、bot を跳ねさせる処理 */
+  /** bot を跳ねさせる処理 */
   onJump: () => void
 } & Pick<UseHomeReturn, 'eventTarget'>
 
@@ -37,15 +37,8 @@ export const useClickCount = ({
       // クリックが済んでいる: 落ちるのを待つ間のため、何もしない
       if (isReady) return
 
-      /** このクリックを含めた回数 */
-      const nextCount = ringCount + 1
-      /** 最後のクリックか */
-      const isLast = nextCount >= CLICKS_TO_DROP
-
-      setRingCount(nextCount)
-
-      // 最後のクリックでない: 跳ねる
-      if (!isLast) onJump()
+      setRingCount(ringCount + 1)
+      onJump()
     },
     { target: eventTarget },
   )

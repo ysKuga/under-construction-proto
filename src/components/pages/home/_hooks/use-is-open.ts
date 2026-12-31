@@ -29,7 +29,7 @@ export const useIsOpen = ({
     onOpen()
   })
 
-  // クリックが済んだら、最後の輪が広がり切るのを待って穴を開ける
+  // クリックが済んだら、bot が着地するのを待って穴を開ける
   useEffect(() => {
     // クリックが済んでいない: 何もしない
     if (!isReady) return

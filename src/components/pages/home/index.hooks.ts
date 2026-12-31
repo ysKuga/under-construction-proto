@@ -15,7 +15,7 @@ import type { UseHomeReturn } from './index.types'
 /**
  * Home の挙動
  *
- * - bot のクリックの度に輪を増やして跳ねさせ、最後のクリックでは跳ねずに穴へ落とす
+ * - bot のクリックの度に輪を増やして跳ねさせ、最後のクリックでは着地したところで穴へ落とす
  * - bot が落ち終わったら `/expedition` へ遷移する
  */
 export const useHome = (): UseHomeReturn => {
