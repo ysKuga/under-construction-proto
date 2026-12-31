@@ -1,4 +1,5 @@
 import { setActorHeight } from '../../../_lib/set-actor-height'
+import { getDistanceToWindowTop } from '../../_lib/get-distance-to-window-top'
 import { ActorPerformance } from '../../types'
 
 /** 落ち始めるまでの間（ms、bot の 3D の初回描画を待つ） */
@@ -151,12 +152,8 @@ export const createDropPerformance = (
         setArmsUp(true)
       }
 
-      // 距離が決まっていない（登場時）: 画面の上端のすぐ外までの距離を、画面上の拡縮を除いて測る
-      if (distance === undefined) {
-        const { bottom, height: anchorHeight } = anchor.getBoundingClientRect()
-
-        distance = bottom / (anchorHeight / anchor.offsetHeight)
-      }
+      // 距離が決まっていない（登場時）: 画面の上端のすぐ外までの距離を測る
+      if (distance === undefined) distance = getDistanceToWindowTop(anchor)
 
       /** 落ち始めてからの割合（0〜1） */
       const progress = (elapsedMs - delayMs) / fallMs
