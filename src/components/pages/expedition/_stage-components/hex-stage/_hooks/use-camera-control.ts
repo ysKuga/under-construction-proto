@@ -21,7 +21,7 @@ type UseCameraControlReturn = {
  *
  * - React state を持たないため、変更でセル群は再レンダリングされない
  * - 縮尺は `CAMERA_SCALE` の範囲にクランプする
- * - 視点のずれは `useEffectFollowCamera` が盤面の端で止める
+ * - 視点のずれは `useEffectFollowCamera` が表示中のマスの中に留める
  *
  * @param viewportRef 表示領域の要素の ref
  */
