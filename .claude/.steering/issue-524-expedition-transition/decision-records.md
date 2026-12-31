@@ -7,3 +7,5 @@
   - 遷移のつなぎ: bot が穴へ消えたら、そのまま遷移する
 - 2026-12-31: 輪・穴は bot と同じ 3D 空間（`BoxBot` の children）に描く
   - 理由: DOM で重ねると、bot の回転・拡大で足元からずれる
+- 2026-12-31（輪の表示）: 足元に重ねる輪を追加した（PR #525）
+  - [_closed/pr-525-foot-rings/design.md](_closed/pr-525-foot-rings/design.md)
