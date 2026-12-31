@@ -5,8 +5,8 @@ import {
   ACTION_DROP_END,
   useBoxBotActionDispatcher,
 } from '@/components/samples/figure/box-bot'
-import { paths } from '@/config/paths'
 import { useEventListener } from '@/hooks/event'
+import { pagesPath } from '@/utils/$path'
 
 import { useClickCount } from './_hooks/use-click-count'
 import { useEffectPreloadExpedition } from './_hooks/use-effect-preload-expedition'
@@ -35,7 +35,7 @@ export const useHome = (): UseHomeReturn => {
   useEffectPreloadExpedition({ ringCount })
   useEventListener(
     ACTION_DROP_END,
-    () => router.push(paths.expedition.getHref()),
+    () => router.push(pagesPath.expedition.$url().path),
     { target: eventTarget },
   )
 

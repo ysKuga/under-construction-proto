@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 
 import { ACTION_SPIN, BoxBot } from '@/components/samples/figure/box-bot'
 import { Link } from '@/components/ui/link'
-import { paths } from '@/config/paths'
+import { pagesPath } from '@/utils/$path'
 
 /**
  * NotFound — 404 ページ
@@ -25,7 +25,7 @@ const NotFound = () => {
             // * BoxBot の表示領域を広くしているためこのリンクが下にならないように
             'relative z-10',
           )}
-          href={paths.home.getHref()}
+          href={pagesPath.$url().path}
         >
           404
         </Link>
@@ -36,7 +36,7 @@ const NotFound = () => {
         hopping
         lightPosition={[0, 1.5, 6]}
         mode="3d"
-        onClick={() => router.push(paths.home.getHref())}
+        onClick={() => router.push(pagesPath.$url().path)}
         orbit={false}
         rotationY={Math.PI}
         shadowVariant="cast"
