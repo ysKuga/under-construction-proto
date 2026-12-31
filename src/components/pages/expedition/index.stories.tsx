@@ -52,3 +52,11 @@ export const Generated: Story = {
     initialSeed: 1,
   },
 }
+
+/** ページを開くたびに盤面が変わる（再読込で seed を引き直す） */
+export const RandomSeed: Story = {
+  args: {
+    initialSeed: Math.floor(Math.random() * 1_000_000),
+  },
+  name: 'expedition (/expedition)',
+}

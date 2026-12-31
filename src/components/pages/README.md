@@ -8,7 +8,9 @@
   - `home/`
   - トップページ
   - `home/_prototypes/` — トップページの試作。採用中のものを `home/index.tsx` が描画する
-- `expedition/` — 遷移先ページ (issue #137)。route は未設置
+- `/expedition`
+  - `expedition/`
+  - 遷移先ページ (issue #137)。アクセスのたびに盤面が変わる
   - `expedition/_prototypes/` — 試作。旧 find-path ページから移動 (issue #357)
 - `/_not-found`
   - `not-found/`
