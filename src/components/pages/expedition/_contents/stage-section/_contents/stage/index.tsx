@@ -4,6 +4,7 @@ import { HexStage } from '@/components/pages/expedition/_stage-components/hex-st
 import { PanelArea } from '@/components/ui/panel'
 import { cn } from '@/utils/cn'
 
+import { BorderLayer } from '../../../../_layers/border-layer'
 import { GoalMarkerLayer } from '../../../../_layers/goal-marker-layer'
 import { ItemLayer } from '../../../../_layers/item-layer'
 import { MoveTargetLayer } from '../../../../_layers/move-target-layer'
@@ -94,6 +95,12 @@ export const Stage = () => {
         rows={GRID.rows}
         timeScale={timeScale}
       >
+        <BorderLayer
+          cols={GRID.cols}
+          hexSize={HEX_SIZE}
+          registerVisibilityNode={registerMarkerVisibilityNode}
+          rows={GRID.rows}
+        />
         <GoalMarkerLayer
           cols={GRID.cols}
           hexSize={HEX_SIZE}
