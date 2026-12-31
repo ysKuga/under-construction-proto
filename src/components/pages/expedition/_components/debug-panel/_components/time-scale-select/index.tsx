@@ -3,6 +3,10 @@
 import { TIME_SCALE_OPTIONS } from '@/features/action-timeline'
 
 import { useGameClockStore } from '../../../../_stores/game-clock'
+import {
+  DEBUG_CONTROL_CLASS_NAME,
+  DEBUG_ROW_CLASS_NAME,
+} from '../../index.constants'
 
 /**
  * ゲーム内の時計の進行速度の切替（停止・スロー・等倍・加速）
@@ -17,9 +21,10 @@ export const TimeScaleSelect = () => {
   const setTimeScale = useGameClockStore((state) => state.setTimeScale)
 
   return (
-    <label>
-      進行速度{' '}
+    <label className={DEBUG_ROW_CLASS_NAME}>
+      進行速度
       <select
+        className={DEBUG_CONTROL_CLASS_NAME}
         onChange={(event) => setTimeScale(Number(event.target.value))}
         value={timeScale}
       >

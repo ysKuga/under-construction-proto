@@ -12,12 +12,14 @@ import { useMoveTimingReadout } from './index.hooks'
 export const MoveTimingReadout = () => {
   const moveTimingReadout = useMoveTimingReadout()
 
-  if (!moveTimingReadout) return <span>移動の終了 未計測</span>
+  if (!moveTimingReadout) {
+    return <span className="text-xs text-gray-500">移動の終了 未計測</span>
+  }
 
   const { arrivedAt, gmEndsAt } = moveTimingReadout
 
   return (
-    <span className="tabular-nums">
+    <span className="text-xs tabular-nums text-gray-500">
       移動の終了 GM {Math.round(gmEndsAt)} / 到達 {Math.round(arrivedAt)}（差{' '}
       {Math.round(arrivedAt - gmEndsAt)}）
     </span>
