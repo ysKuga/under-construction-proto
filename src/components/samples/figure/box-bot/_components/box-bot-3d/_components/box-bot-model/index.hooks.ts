@@ -8,6 +8,7 @@ import { useArmAction } from './_action-hooks/arm-action'
 import { useMarchingAction, useWalkingAction } from './_action-hooks/leg-action'
 import { useAutoRotateAction } from './_action-hooks/use-auto-rotate-action'
 import { useBodyBobbingAction } from './_action-hooks/use-body-bobbing-action'
+import { useDropAction } from './_action-hooks/use-drop-action'
 import { useFallAction } from './_action-hooks/use-fall-action'
 import { useGetUpAction } from './_action-hooks/use-get-up-action'
 import { useHoppingAction } from './_action-hooks/use-hopping-action'
@@ -100,6 +101,7 @@ export function useBoxBotModel(
     : {}
 
   useJumpAction(props)
+  useDropAction(props)
   useSpinAction(props)
   useHoppingAction(props)
   const {

@@ -12,6 +12,8 @@ import { ContactShadow } from './_components/contact-shadow'
 import type { BoxBot3DProps, Vec3 } from './index.types'
 
 export {
+  ACTION_DROP,
+  ACTION_DROP_END,
   ACTION_JUMP,
   ACTION_SPIN,
 } from './_components/box-bot-model/index.constants'

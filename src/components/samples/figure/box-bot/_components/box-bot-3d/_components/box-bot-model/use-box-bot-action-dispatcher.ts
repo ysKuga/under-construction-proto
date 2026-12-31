@@ -3,6 +3,7 @@ import { useEventDispatcher } from '@/hooks/event'
 import {
   ACTION_ARM_LEFT_TOGGLE,
   ACTION_ARM_RIGHT_TOGGLE,
+  ACTION_DROP,
   ACTION_FALL,
   ACTION_GET_UP,
   ACTION_HOPPING_START,
@@ -35,6 +36,7 @@ export const useBoxBotActionDispatcher = (
   return {
     armLeftToggle: () => dispatchAction(ACTION_ARM_LEFT_TOGGLE),
     armRightToggle: () => dispatchAction(ACTION_ARM_RIGHT_TOGGLE),
+    drop: () => dispatchAction(ACTION_DROP),
     fall: () => dispatchAction(ACTION_FALL),
     getUp: () => dispatchAction(ACTION_GET_UP),
     hoppingStart: () => dispatchAction(ACTION_HOPPING_START),

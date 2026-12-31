@@ -254,6 +254,8 @@ export interface UseBoxBotActionDispatcherReturn {
   armLeftToggle: () => Promise<void>
   /** 右腕上げ下げ action を発火する */
   armRightToggle: () => Promise<void>
+  /** 落下 action を発火する(床の下へ落ちて隠れ、元の位置へは戻らない) */
+  drop: () => Promise<void>
   /** 転倒 action を発火する(直立時のみ実行される) */
   fall: () => Promise<void>
   /** 起き上がり action を発火する(倒れている時のみ実行される) */

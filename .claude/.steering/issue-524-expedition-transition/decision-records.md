@@ -9,3 +9,7 @@
   - 理由: DOM で重ねると、bot の回転・拡大で足元からずれる
 - 2026-12-31（輪の表示）: 足元に重ねる輪を追加した（PR #525）
   - [_closed/pr-525-foot-rings/design.md](_closed/pr-525-foot-rings/design.md)
+- 2026-12-31（bot の落下）: box-bot へ、床の下へ落ちる action を追加した（PR #526）
+  - [_closed/pr-526-bot-drop/design.md](_closed/pr-526-bot-drop/design.md)
+- 2026-12-31（穴の見た目）: 穴は一番外の輪まで開き、外の輪は穴の縁として残す
+  - 内側の 2 本を、内側から順に崩して落とす

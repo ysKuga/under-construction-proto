@@ -4,12 +4,13 @@ import * as React from 'react'
 
 import { StyledDiv } from '@/components/samples/_parts/_base/part-base'
 import { Button } from '@/components/ui/button'
+import { useEventListener } from '@/hooks/event'
 
 import { LEG_CYCLE_SEC } from './_components/box-bot-3d/_components/box-bot-model/index.constants'
 import type { LegStyle } from './_components/box-bot-3d/_components/box-bot-model/index.types'
 import { useBoxBotActionDispatcher } from './_components/box-bot-3d/_components/box-bot-model/use-box-bot-action-dispatcher'
 
-import { BoxBot as StoryComponent } from '.'
+import { ACTION_DROP_END, BoxBot as StoryComponent } from '.'
 
 const meta: Meta<typeof StoryComponent> = {
   component: StoryComponent,
@@ -498,6 +499,39 @@ export const Fall: Story = {
           <Button onClick={() => void getUp()} type="button" variant="outline">
             Get Up
           </Button>
+        </div>
+        <StoryComponent
+          eventTarget={eventTarget}
+          mode="3d"
+          style={{ height: 300, marginLeft: 300, marginTop: 50 }}
+        />
+      </div>
+    )
+  },
+}
+
+/** drop(床の下へ落ちる)action の挙動確認。落ち終わると「落ち終わり」を表示する */
+export const Drop: Story = {
+  render: () => {
+    const [eventTarget] = React.useState(() => new EventTarget())
+    const { drop, jump } = useBoxBotActionDispatcher(eventTarget)
+    /** 落ち終わったか */
+    const [isEnded, setIsEnded] = React.useState(false)
+
+    useEventListener(ACTION_DROP_END, () => setIsEnded(true), {
+      target: eventTarget,
+    })
+
+    return (
+      <div>
+        <div className="absolute top-0 z-10 flex items-center gap-3">
+          <Button onClick={() => void drop()} type="button" variant="outline">
+            Drop
+          </Button>
+          <Button onClick={() => void jump()} type="button" variant="outline">
+            Jump
+          </Button>
+          {isEnded && <span>落ち終わり</span>}
         </div>
         <StoryComponent
           eventTarget={eventTarget}
