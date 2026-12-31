@@ -5,6 +5,7 @@ import { useHexStageHandleRef } from '@/components/pages/expedition/_stage-compo
 import { useActorElementsStoreApi } from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actor-elements'
 
 import { useExpeditionEventDispatcher } from '../../../_events'
+import { renderActorShadow } from '../../../_lib/render-actor-shadow'
 import { usePlayDrop } from '../../../_performances/drop'
 
 /** 持ち上げとみなす高さ（px、拡縮前）。これより小さい動きはクリックとして扱う */
@@ -26,6 +27,8 @@ type Grip = {
   pointerId: number
   /** 画面上の拡縮 */
   scale: number
+  /** 床に落ちる影の要素 */
+  shadow: HTMLElement
   /** つかんだ時のポインタの y 座標 */
   startY: number
 }
@@ -47,7 +50,7 @@ const suppressNextClick = (): void => {
  *
  * - つかめるかは `Expedition-lift-bot` の listener が決める
  * - 床の傾きのため、bot の胴体を押してもマスが反応する。bot の要素でなく window で受け、画面上の位置で判定する
- * - 位置は DOM へ直接書く（再レンダリングしない）
+ * - 位置・影は DOM へ直接書く（再レンダリングしない）
  */
 export const useEffectLiftOnDrag = (): void => {
   const actorElementsStoreApi = useActorElementsStoreApi()
@@ -65,14 +68,14 @@ export const useEffectLiftOnDrag = (): void => {
 
     /** bot を押したらつかみ、持ち上げてよいかを尋ねる */
     const handlePointerDown = async (event: PointerEvent) => {
-      const { anchor, body } =
+      const { anchor, body, shadow } =
         actorElementsStoreApi.getState().elements[PLAYER_ACTOR_ID] ?? {}
       /** 新しくつかめる操作か（まだつかんでおらず、主のポインタの主ボタン） */
       const isGrippable = !grip && event.isPrimary && event.button === 0
 
       // つかめる操作でない: 何もしない
       if (!isGrippable) return
-      if (!anchor || !body) return
+      if (!anchor || !body || !shadow) return
 
       const { bottom, height, left, right, top } =
         anchor.getBoundingClientRect()
@@ -103,6 +106,7 @@ export const useEffectLiftOnDrag = (): void => {
         maxHeight: Math.max(0, top / scale),
         pointerId: event.pointerId,
         scale,
+        shadow,
         startY: event.clientY,
       }
       grip = newGrip
@@ -111,7 +115,7 @@ export const useEffectLiftOnDrag = (): void => {
         await expeditionEventDispatcher['Expedition-lift-bot'](undefined)
     }
 
-    /** 持ち上げた高さを bot の位置へ反映する */
+    /** 持ち上げた高さを bot の位置と影へ反映する */
     const handlePointerMove = (event: PointerEvent) => {
       /** つかんだポインタの、許可された操作か */
       const isLifting = grip?.isAllowed && grip.pointerId === event.pointerId
@@ -119,7 +123,7 @@ export const useEffectLiftOnDrag = (): void => {
       // つかんでいない: 何もしない
       if (!grip || !isLifting) return
 
-      const { body, maxHeight, scale, startY } = grip
+      const { body, maxHeight, scale, shadow, startY } = grip
       grip.height = Math.min(
         Math.max(0, (startY - event.clientY) / scale),
         maxHeight,
@@ -134,9 +138,10 @@ export const useEffectLiftOnDrag = (): void => {
         hexStageHandleRef.current?.setTopOpen(true)
       }
 
-      // 持ち上げている: bot を動かす
+      // 持ち上げている: bot を動かし、影を高さに合わせる
       if (grip.isLifted) {
         body.style.transform = `translateY(${-grip.height}px)`
+        renderActorShadow(shadow, grip.height)
       }
     }
 

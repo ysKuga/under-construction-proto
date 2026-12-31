@@ -53,6 +53,7 @@ const setup = (isAllowed = true) => {
   const position = document.createElement('div')
   const body = document.createElement('div')
   const anchor = document.createElement('div')
+  const shadow = document.createElement('div')
   const cell = document.createElement('button')
   /** マスのクリック */
   const onCellClick = vi.fn<() => void>()
@@ -71,13 +72,13 @@ const setup = (isAllowed = true) => {
     right: 128,
     top: 200,
   } as DOMRect)
-  mocks.elements = { player: { anchor, body } }
+  mocks.elements = { player: { anchor, body, shadow } }
   mocks.liftBot.mockReset().mockResolvedValue(isAllowed)
   mocks.playDrop.mockReset()
   mocks.setTopOpen.mockReset()
   renderHook(() => useEffectLiftOnDrag())
 
-  return { body, cell, onCellClick }
+  return { body, cell, onCellClick, shadow }
 }
 
 describe('useEffectLiftOnDrag', () => {
@@ -90,11 +91,13 @@ describe('useEffectLiftOnDrag', () => {
   afterEach(() => new Promise((resolve) => setTimeout(resolve)))
 
   it('上へ動かした分だけ持ち上げ、離した高さから落とす', async () => {
-    const { body, cell, onCellClick } = setup()
+    const { body, cell, onCellClick, shadow } = setup()
 
     await firePointer('pointerdown', 210, cell)
     await firePointer('pointermove', 160)
     expect(body.style.transform).toBe('translateY(-100px)')
+    // 影が出始める 200px の半分の高さ
+    expect(shadow).toHaveStyle({ opacity: '0.5' })
     expect(mocks.setTopOpen).toHaveBeenLastCalledWith(true)
 
     await firePointer('pointerup', 160)
@@ -104,15 +107,17 @@ describe('useEffectLiftOnDrag', () => {
   })
 
   it('画面の上端より上・床より下へは動かさない', async () => {
-    const { body, cell } = setup()
+    const { body, cell, shadow } = setup()
 
     await firePointer('pointerdown', 210, cell)
     await firePointer('pointermove', -500)
     expect(body.style.transform).toBe('translateY(-400px)')
+    expect(shadow).toHaveStyle({ opacity: '0' })
 
     await firePointer('pointermove', 500)
     await firePointer('pointerup', 500)
     expect(body.style.transform).toBe('')
+    expect(shadow).toHaveStyle({ opacity: '1' })
     expect(mocks.setTopOpen).toHaveBeenLastCalledWith(false)
     expect(mocks.playDrop).not.toHaveBeenCalled()
   })
