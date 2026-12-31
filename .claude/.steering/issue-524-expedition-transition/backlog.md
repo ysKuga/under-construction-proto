@@ -1,7 +1,7 @@
 # 実装計画（issue #524）
 
 - [ ] bot が床の下へ落ちる動き（story のみ）
-  - [_pr/pr-526-bot-drop/design.md](_pr/pr-526-bot-drop/design.md)
+  - [_closed/pr-526-bot-drop/design.md](_closed/pr-526-bot-drop/design.md)
   - samples の box-bot へ action を追加する
   - (decision-records.md 2026-12-31)
 - [ ] 穴の表示と、輪の崩れ（story のみ）
