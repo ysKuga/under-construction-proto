@@ -8,7 +8,9 @@
   3. リセットの実行時に上昇させる
      - [_pr/pr-519-rise-on-reset/design.md](_pr/pr-519-rise-on-reset/design.md)
   4. 常駐の選択肢を、選択肢パネルの自動の開閉の判定から除く
-  5. 「リセット」を選択肢へ常駐させ、緊急時以外は確認ダイアログを出す
+     - [_pr/pr-520-resident-choice/design.md](_pr/pr-520-resident-choice/design.md)
+  5. リセットの受付を、EN 切れ以外でも受け付ける形へ緩める
+  6. 「リセット」を選択肢へ常駐させ、緊急時以外は確認ダイアログを出す
   - (decision-records.md 2026-12-31 リセットの見直し)
 - [ ] 系列外からの直接 import を共通置き場経由へ改める（任意、着手予定なし）
   - 現状: `expedition/_prototypes` の proto-01/02/03・`_stores` → stage-06/07・time-control-03、stage-07 → time-control-03/types
