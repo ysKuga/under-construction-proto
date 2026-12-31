@@ -7,6 +7,11 @@ import Home from '.'
 const meta: Meta<typeof Home> = {
   component: Home,
   decorators: [layoutDecorator],
+  parameters: {
+    nextjs: {
+      appDirectory: true,
+    },
+  },
 }
 
 export default meta
