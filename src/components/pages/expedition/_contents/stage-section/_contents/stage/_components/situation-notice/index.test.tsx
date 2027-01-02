@@ -88,15 +88,15 @@ describe('SituationNotice', () => {
   it('開始の演出の後に目的を出し、4 秒で隠す', () => {
     const { startPlaying } = setup()
 
-    expect(screen.queryByText('ゴールへ')).not.toBeInTheDocument()
+    expect(screen.queryByText('ゴールを探せ')).not.toBeInTheDocument()
     expect(getToggleButton()).toBeDisabled()
 
     startPlaying()
     advance(3999)
-    expect(isShown('ゴールへ')).toBe(true)
+    expect(isShown('ゴールを探せ')).toBe(true)
 
     advance(1)
-    expect(isShown('ゴールへ')).toBe(false)
+    expect(isShown('ゴールを探せ')).toBe(false)
   })
 
   it('EN 切れは解消するまで出し、解消したら目的を出す', () => {
@@ -108,7 +108,7 @@ describe('SituationNotice', () => {
     expect(isShown('EN 切れ')).toBe(true)
 
     setRescuable(false)
-    expect(isShown('ゴールへ')).toBe(true)
+    expect(isShown('ゴールを探せ')).toBe(true)
   })
 
   it('ゴールへ着いたらゴールを出し、4 秒で隠す', () => {
@@ -128,14 +128,14 @@ describe('SituationNotice', () => {
     const { startPlaying } = setup()
 
     startPlaying()
-    fireEvent.click(screen.getByText('ゴールへ'))
-    expect(isShown('ゴールへ')).toBe(false)
+    fireEvent.click(screen.getByText('ゴールを探せ'))
+    expect(isShown('ゴールを探せ')).toBe(false)
 
     fireEvent.click(getToggleButton())
-    expect(isShown('ゴールへ')).toBe(true)
+    expect(isShown('ゴールを探せ')).toBe(true)
     expect(getToggleButton()).toHaveAttribute('aria-pressed', 'true')
 
     fireEvent.click(getToggleButton())
-    expect(isShown('ゴールへ')).toBe(false)
+    expect(isShown('ゴールを探せ')).toBe(false)
   })
 })

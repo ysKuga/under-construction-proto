@@ -39,7 +39,7 @@ export default meta
 type Story = StoryObj<typeof StoryComponent>
 
 export const Default: Story = {
-  args: { children: 'ゴールへ', tone: 'purpose' },
+  args: { children: 'ゴールを探せ', tone: 'purpose' },
 }
 
 export const EnergyOut: Story = {

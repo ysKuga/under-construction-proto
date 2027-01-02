@@ -9,7 +9,7 @@ export const NOTICES: Record<Situation, Notice> = {
   goal: { hideAfterMs: HIDE_AFTER_MS, message: 'ゴール !', tone: 'goal' },
   purpose: {
     hideAfterMs: HIDE_AFTER_MS,
-    message: 'ゴールへ',
+    message: 'ゴールを探せ',
     tone: 'purpose',
   },
 }
