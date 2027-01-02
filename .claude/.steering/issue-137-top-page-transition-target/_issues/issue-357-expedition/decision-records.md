@@ -217,3 +217,5 @@
     - EN 切れ: 「EN 切れ」赤（アイテムの有無で分けない）
     - ゴール: 「ゴール !」金
   - メニューの「目的」ボタン: 今の状況の帯を出し直す。表示中なら隠す
+- 2027-01-02（お知らせの帯の component）: 帯の component と確認用の story を追加した（PR #554）
+  - [_closed/pr-554-stage-notice-component/design.md](_closed/pr-554-stage-notice-component/design.md)
