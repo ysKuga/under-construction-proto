@@ -1,53 +1,15 @@
 import { act, render, screen } from '@testing-library/react'
-import { PropsWithChildren } from 'react'
 
-import {
-  ActorElementsStoreProvider,
-  useActorElementsStore,
-} from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actor-elements'
+import { useActorElementsStore } from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actor-elements'
 import { PLAYER_ACTOR_ID } from '@/components/pages/expedition/_stage-components/hex-stage/constants'
-import { EnergyStoreProvider } from '@/components/pages/expedition/_stores/energy'
 
-import {
-  ExpeditionEventProvider,
-  useExpeditionEventListener,
-} from '../../../../_events'
-import { CarriedItemStoreProvider } from '../../../../_stores/carried-items'
-import { GameClockStoreProvider } from '../../../../_stores/game-clock'
-import {
-  GamePhaseStoreProvider,
-  useGamePhaseStoreApi,
-} from '../../../../_stores/game-phase'
-import { MoveHistoryStoreProvider } from '../../../../_stores/move-history'
-import { PlayerActivityStoreProvider } from '../../../../_stores/player-activity'
-import { TimelineStoreProvider } from '../../../../_stores/timeline'
+import { useExpeditionEventListener } from '../../../../_events'
+import { useGamePhaseStoreApi } from '../../../../_stores/game-phase'
+import { ExpeditionProviders } from '../../../../index.providers'
 
 import { NextStage } from '.'
 
 vi.unmock('zustand')
-
-/** `NextStage` の描画に要る Provider 群 */
-const Wrapper = (props: PropsWithChildren) => (
-  <GamePhaseStoreProvider>
-    <EnergyStoreProvider>
-      <MoveHistoryStoreProvider>
-        <CarriedItemStoreProvider>
-          <PlayerActivityStoreProvider>
-            <ExpeditionEventProvider>
-              <GameClockStoreProvider>
-                <TimelineStoreProvider>
-                  <ActorElementsStoreProvider>
-                    {props.children}
-                  </ActorElementsStoreProvider>
-                </TimelineStoreProvider>
-              </GameClockStoreProvider>
-            </ExpeditionEventProvider>
-          </PlayerActivityStoreProvider>
-        </CarriedItemStoreProvider>
-      </MoveHistoryStoreProvider>
-    </EnergyStoreProvider>
-  </GamePhaseStoreProvider>
-)
 
 /** bot に重ねるボタンの名前 */
 const BOT_BUTTON = { name: '次のステージへ進む' }
@@ -89,13 +51,14 @@ const setup = () => {
       <NextStage />
       <Probe />
     </>,
-    { wrapper: Wrapper },
+    { wrapper: ExpeditionProviders },
   )
 
   return {
     /** bot がゴールセルの中心へ着く */
     arriveAtGoal: () =>
       act(() => {
+        current.gamePhase.getState().startPlaying()
         current.gamePhase.getState().reachGoal()
         current.gamePhase.getState().arriveAtGoal()
       }),
