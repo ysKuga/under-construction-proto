@@ -22,6 +22,7 @@ import {
 
 import { ChoicePanelContent } from './_components/choice-panel'
 import { LookAround } from './_components/look-around'
+import { SituationNotice } from './_components/situation-notice'
 import { StageSettings } from './_components/stage-settings'
 import { useStage } from './index.hooks'
 
@@ -36,6 +37,7 @@ import { useStage } from './index.hooks'
  *   拾って中継点を設置/除去する（通常モードのクリックとは完全に別イベント）
  * - 各レイヤーの DOM は visibility registry へ登録し、未到達マスを非表示にする
  * - 床の左下（`belowFloor`）へパネルのアイコンの列（`PanelArea`）を重ねる
+ * - 目的・EN 切れ・ゴールの帯（`SituationNotice`）を、アイコンの列のすぐ上へ重ねる
  * - 見回す UI（`LookAround`）の矢印を、表示領域の端へ重ねる
  */
 export const Stage = () => {
@@ -62,8 +64,8 @@ export const Stage = () => {
   } = useStage()
 
   return (
-    // 床(scene)の幅へ合わせる。見回す矢印の位置の基準にする
-    <div className="relative w-min">
+    // 床(scene)の幅へ合わせる。見回す矢印・お知らせの帯の位置の基準にする
+    <div className="relative w-min [anchor-name:--expedition-stage]">
       <HexStage
         belowFloor={
           // パネルのアイコンの列を床の左下へ重ねる（パネルを bot の状態表示の z-10 より手前に出す）
@@ -157,6 +159,7 @@ export const Stage = () => {
           waypoints={waypoints}
         />
       </HexStage>
+      <SituationNotice />
       <LookAround />
     </div>
   )
