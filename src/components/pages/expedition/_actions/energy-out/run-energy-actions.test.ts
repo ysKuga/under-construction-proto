@@ -98,7 +98,7 @@ describe('runEnergyActions', () => {
     expect(getAction()).toBe('energy-out')
   })
 
-  it('経路の途中で EN が尽きたら、次のマスへ進めずに止まった後に予防姿勢をとる', () => {
+  it('経路の途中で EN が尽きたら、止まってからタメの後に予防姿勢をとる（移動時間を余分に待たない）', () => {
     const { advance, followPath, getAction, situation } = setup(1)
 
     followPath([
@@ -106,7 +106,10 @@ describe('runEnergyActions', () => {
       { q: 2, r: 0 },
       { q: 3, r: 0 },
     ])
-    advance(MOVE_MS * 2 + ENERGY_OUT_PRE_ACTION_MS)
+    advance(MOVE_MS + ENERGY_OUT_PRE_ACTION_MS - 10)
+    expect(getAction()).toBeUndefined()
+
+    advance(10)
 
     expect(situation.actorsStore.getState().actors[ACTOR_ID].cell).toEqual({
       q: 1,
