@@ -32,8 +32,8 @@ export const LookAround = () => {
         <fieldset
           aria-label="視点の移動"
           className={cn(
-            // 共通（位置）: 表示領域の端。下はパネルのアイコンの列（30px）の上まで
-            'absolute inset-x-1 bottom-9 top-1 z-10',
+            // 共通（位置）: 表示領域の端。下はパネルのアイコンの列（30px）の上まで。後に並べて、お知らせの帯（同じ z-20）より手前にする
+            'absolute inset-x-1 bottom-9 top-1 z-20',
             // 共通（配置）: 3×3 を端へ寄せる
             'grid grid-cols-[repeat(3,auto)] place-content-between',
             // 共通（pointer-events）: 矢印の間のマスのクリックを通す
