@@ -106,6 +106,7 @@ export const reducePointerState = (
 @.claude/rules/react/layout-change.md
 @.claude/rules/react/use-id.md
 @.claude/rules/react/actor-role.md
+@.claude/rules/react/reduced-motion.md
 
 ### Tailwind
 
