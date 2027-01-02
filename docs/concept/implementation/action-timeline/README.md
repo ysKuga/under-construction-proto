@@ -43,6 +43,8 @@ actor の企図を時間軸上へ並べ、ゲームマスター（GM）が時間
     - 壁と距離がある: 壁に接触した時点
   - 望まない結果の後は、actor が決断し直す
     - 既定の決断: 順番待ちの企図を取り下げて止まる
+  - 結果が `endsIntent` なら、残りの段階を行わずに企図を終える
+    - 例: 進入の拒否。画面の移動がないため、移動時間を待たない
 
 #### 例: 進入できないマスへの移動
 
@@ -131,7 +133,7 @@ type OutcomeResolver = {
   resolve: (intent: Intent) => Outcome
   /** 結果を store へ反映する */
   apply?: (intent: Intent, outcome: Outcome) => void
-  /** 企図が最後の段階を終えた時の処理 */
+  /** 企図を終えた時（最後の段階の終了・結果の `endsIntent`）の処理 */
   complete?: (intent: Intent, outcome: Outcome | undefined) => void
 }
 ```

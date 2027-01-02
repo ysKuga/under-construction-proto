@@ -96,6 +96,7 @@ export const canEnterByMove = (
  * 移動の企図に対する結果の処理を作る
  *
  * - 結果: 進入できれば `entered`、できなければ `blocked`（元のセルに留まる）
+ *   - `blocked` は画面の移動がないため、移動時間を待たずに企図を終える
  * - 進入できた場合、位置を更新してから `onEntered` を呼ぶ
  * - 移動している間、actor の今のアクションを `move` にする。移動の終了・進入の拒否で消す
  *   （経路の途中のマスでは消さない）
@@ -151,5 +152,5 @@ export const createMoveResolver = (
   resolve: ({ action, actorId }) =>
     canEnterByMove(situation, actorId, (action as MoveAction).cell)
       ? { isSuccess: true, kind: 'entered' }
-      : { isSuccess: false, kind: 'blocked' },
+      : { endsIntent: true, isSuccess: false, kind: 'blocked' },
 })

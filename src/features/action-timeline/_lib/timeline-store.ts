@@ -40,7 +40,7 @@ export const createTimelineStore = (): TimelineStore =>
         const { action } = intent
         /** 実行に対する結果が出たか */
         const hasOutcome = outcome !== undefined && action !== undefined
-        /** アクションを持つ企図が、最後の段階を終えたか */
+        /** アクションを持つ企図を終えたか（最後の段階の終了・結果の `endsIntent`） */
         const isCompleted =
           action !== undefined &&
           !state.active.some((item) => item.intent === intent)
@@ -52,7 +52,7 @@ export const createTimelineStore = (): TimelineStore =>
           resolvers[action.kind]?.apply?.(intent, outcome)
         }
 
-        // 最後の段階を終えた: 完了時の処理を呼ぶ
+        // 企図を終えた: 完了時の処理を呼ぶ
         if (isCompleted) {
           resolvers[action.kind]?.complete?.(intent, findOutcome(intent.id))
         }
