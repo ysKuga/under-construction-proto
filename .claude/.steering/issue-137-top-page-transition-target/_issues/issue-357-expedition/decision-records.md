@@ -205,3 +205,6 @@
     - [_closed/pr-545-panel-area-button/design.md](_closed/pr-545-panel-area-button/design.md)
     - [_closed/pr-546-look-around/design.md](_closed/pr-546-look-around/design.md)
     - [_closed/pr-547-look-around-visible-area/design.md](_closed/pr-547-look-around-visible-area/design.md)
+- 2027-01-02（次のステージ）: ゴール後の bot のクリックで確認ダイアログを出し、次のステージへ進めるようにした（PR #551）
+  - 遷移はゴール後のリセットと同じ
+  - [_closed/pr-551-next-stage/design.md](_closed/pr-551-next-stage/design.md)
