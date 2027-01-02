@@ -1,30 +1,15 @@
 import { act, renderHook } from '@testing-library/react'
-import { PropsWithChildren } from 'react'
 
-import {
-  HexStageEventProvider,
-  useHexStageEventListener,
-} from '@/components/pages/expedition/_stage-components/hex-stage/_events'
+import { useHexStageEventListener } from '@/components/pages/expedition/_stage-components/hex-stage/_events'
 import { HexCell } from '@/components/pages/expedition/_stage-components/hex-stage/_lib/hex'
 import { PLAYER_ACTOR_ID } from '@/components/pages/expedition/_stage-components/hex-stage/constants'
-import {
-  ActorsStoreProvider,
-  useActorsStoreApi,
-} from '@/components/pages/expedition/_stores/actors'
-import { EnergyStoreProvider } from '@/components/pages/expedition/_stores/energy'
+import { useActorsStoreApi } from '@/components/pages/expedition/_stores/actors'
 
-import { StageLayoutProvider } from '../../../../../_contexts/stage-layout'
 import { DEFAULT_STAGE_LAYOUT } from '../../../../../_contexts/stage-layout/constants'
-import { DisplaySettingsStoreProvider } from '../../../../../_stores/display-settings'
-import {
-  GameClockStoreProvider,
-  useGameClockStoreApi,
-} from '../../../../../_stores/game-clock'
-import { GamePhaseStoreProvider } from '../../../../../_stores/game-phase'
-import {
-  TimelineStoreProvider,
-  useTimelineStoreApi,
-} from '../../../../../_stores/timeline'
+import { useGameClockStoreApi } from '../../../../../_stores/game-clock'
+import { useGamePhaseStoreApi } from '../../../../../_stores/game-phase'
+import { useTimelineStoreApi } from '../../../../../_stores/timeline'
+import { ExpeditionProviders } from '../../../../../index.providers'
 import { AddMoveIntent, HandleFollowPathEnd } from '../index.types'
 
 import { useAddMoveIntent } from './use-add-move-intent'
@@ -32,26 +17,6 @@ import { useEffectRegisterMoveResolver } from './use-effect-register-move-resolv
 import { useMoveSituation } from './use-move-situation'
 
 vi.unmock('zustand')
-
-const Wrapper = (props: PropsWithChildren) => (
-  <StageLayoutProvider stageLayout={DEFAULT_STAGE_LAYOUT}>
-    <EnergyStoreProvider>
-      <ActorsStoreProvider
-        initialActors={{ [PLAYER_ACTOR_ID]: { q: 0, r: 0 } }}
-      >
-        <HexStageEventProvider>
-          <GamePhaseStoreProvider>
-            <DisplaySettingsStoreProvider>
-              <GameClockStoreProvider>
-                <TimelineStoreProvider>{props.children}</TimelineStoreProvider>
-              </GameClockStoreProvider>
-            </DisplaySettingsStoreProvider>
-          </GamePhaseStoreProvider>
-        </HexStageEventProvider>
-      </ActorsStoreProvider>
-    </EnergyStoreProvider>
-  </StageLayoutProvider>
-)
 
 /** 結果の処理を登録し、移動の企図を足せるようにする */
 const setup = () => {
@@ -78,11 +43,15 @@ const setup = () => {
         actorsStoreApi: useActorsStoreApi(),
         addMoveIntent: useAddMoveIntent(moveSituation),
         gameClockStoreApi: useGameClockStoreApi(),
+        gamePhaseStoreApi: useGamePhaseStoreApi(),
         timelineStoreApi: useTimelineStoreApi(),
       }
     },
-    { wrapper: Wrapper },
+    { wrapper: ExpeditionProviders },
   )
+
+  // 開始時の演出を終え、マスへ進入できるフェーズにする
+  act(() => result.current.gamePhaseStoreApi.getState().startPlaying())
 
   /** 移動の企図を足し、その結果を返す */
   const add = (cell: HexCell) => {

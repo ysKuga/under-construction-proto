@@ -1,84 +1,22 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
-import { PropsWithChildren } from 'react'
 
-import {
-  EnergyStoreProvider,
-  useEnergyStoreApi,
-} from '@/components/pages/expedition/_stores/energy'
+import { useEnergyStoreApi } from '@/components/pages/expedition/_stores/energy'
 import { PLAYER_ACTOR_ID } from '@/components/pages/expedition/_stage-components/hex-stage/constants'
-import { HexStageHandleProvider } from '@/components/pages/expedition/_stage-components/hex-stage/_contexts/hex-stage-handle'
-import { HexStageEventProvider } from '@/components/pages/expedition/_stage-components/hex-stage/_events'
-import { ActorElementsStoreProvider } from '@/components/pages/expedition/_stage-components/hex-stage/_stores/actor-elements'
 
-import { ResetProvider } from '../../../../../_contexts/reset'
 import { DEFAULT_STAGE_LAYOUT } from '../../../../../_contexts/stage-layout/constants'
-import {
-  StageSeedProvider,
-  useStageSeed,
-} from '../../../../../_contexts/stage-seed'
-import {
-  ExpeditionEventProvider,
-  useExpeditionEventDispatcher,
-} from '../../../../../_events'
+import { useStageSeed } from '../../../../../_contexts/stage-seed'
+import { useExpeditionEventDispatcher } from '../../../../../_events'
 import { PERFORMANCE_KIND } from '../../../../../_lib/is-performing'
-import { CarriedItemStoreProvider } from '../../../../../_stores/carried-items'
-import {
-  FogStoreProvider,
-  useFogStoreApi,
-} from '../../../../../_stores/fog'
-import { GameClockStoreProvider } from '../../../../../_stores/game-clock'
-import {
-  GamePhaseStoreProvider,
-  useGamePhaseStoreApi,
-} from '../../../../../_stores/game-phase'
-import {
-  MoveHistoryStoreProvider,
-  useMoveHistoryStoreApi,
-} from '../../../../../_stores/move-history'
-import {
-  PlayerActivityStoreProvider,
-  usePlayerActivityStoreApi,
-} from '../../../../../_stores/player-activity'
-import {
-  TimelineStoreProvider,
-  useTimelineStoreApi,
-} from '../../../../../_stores/timeline'
+import { useFogStoreApi } from '../../../../../_stores/fog'
+import { useGamePhaseStoreApi } from '../../../../../_stores/game-phase'
+import { useMoveHistoryStoreApi } from '../../../../../_stores/move-history'
+import { usePlayerActivityStoreApi } from '../../../../../_stores/player-activity'
+import { useTimelineStoreApi } from '../../../../../_stores/timeline'
+import { ExpeditionProviders } from '../../../../../index.providers'
 
 import { useResetToCheckpointEventListener } from './use-reset-to-checkpoint-event-listener'
 
 vi.unmock('zustand')
-
-const Wrapper = (props: PropsWithChildren) => (
-  <StageSeedProvider>
-    <MoveHistoryStoreProvider>
-      <ResetProvider>
-        <EnergyStoreProvider>
-          <CarriedItemStoreProvider>
-            <PlayerActivityStoreProvider>
-              <ExpeditionEventProvider>
-                <HexStageEventProvider>
-                  <FogStoreProvider initialMode="all-hidden">
-                    <HexStageHandleProvider>
-                      <ActorElementsStoreProvider>
-                        <GameClockStoreProvider>
-                          <TimelineStoreProvider>
-                            <GamePhaseStoreProvider>
-                              {props.children}
-                            </GamePhaseStoreProvider>
-                          </TimelineStoreProvider>
-                        </GameClockStoreProvider>
-                      </ActorElementsStoreProvider>
-                    </HexStageHandleProvider>
-                  </FogStoreProvider>
-                </HexStageEventProvider>
-              </ExpeditionEventProvider>
-            </PlayerActivityStoreProvider>
-          </CarriedItemStoreProvider>
-        </EnergyStoreProvider>
-      </ResetProvider>
-    </MoveHistoryStoreProvider>
-  </StageSeedProvider>
-)
 
 const setupResetToCheckpoint = () =>
   renderHook(
@@ -96,7 +34,7 @@ const setupResetToCheckpoint = () =>
         timeline: useTimelineStoreApi(),
       }
     },
-    { wrapper: Wrapper },
+    { wrapper: ExpeditionProviders },
   ).result
 
 describe('useResetToCheckpointEventListener', () => {
@@ -105,8 +43,10 @@ describe('useResetToCheckpointEventListener', () => {
     const { energy, expeditionDispatch, fog } = result.current
     const { max } = energy.getState().getEnergyInfo(PLAYER_ACTOR_ID)
 
-    energy.getState().consume(PLAYER_ACTOR_ID, 1)
-    fog.getState().markVisited({ q: 2, r: 3 })
+    act(() => {
+      energy.getState().consume(PLAYER_ACTOR_ID, 1)
+      fog.getState().markVisited({ q: 2, r: 3 })
+    })
 
     await act(async () => {
       await expect(
@@ -141,8 +81,11 @@ describe('useResetToCheckpointEventListener', () => {
     const result = setupResetToCheckpoint()
     const { expeditionDispatch, gamePhase } = result.current
 
-    gamePhase.getState().reachGoal()
-    gamePhase.getState().arriveAtGoal()
+    act(() => {
+      gamePhase.getState().startPlaying()
+      gamePhase.getState().reachGoal()
+      gamePhase.getState().arriveAtGoal()
+    })
     await act(async () => {
       await expect(
         expeditionDispatch['Expedition-reset-to-checkpoint'](undefined),
@@ -156,7 +99,7 @@ describe('useResetToCheckpointEventListener', () => {
         timeout: 3000,
       },
     )
-    expect(result.current.gamePhase.getState().phase).toBe('playing')
+    expect(result.current.gamePhase.getState().phase).toBe('starting')
     // 盤面が変わるため、履歴も新しくなる
     expect(result.current.moveHistory.getState().entries).toEqual([])
   })
@@ -164,15 +107,17 @@ describe('useResetToCheckpointEventListener', () => {
   it('演出の最中は拒否する', async () => {
     const { expeditionDispatch, timeline } = setupResetToCheckpoint().current
 
-    timeline.getState().add(
-      {
-        action: { kind: PERFORMANCE_KIND },
-        actorId: PLAYER_ACTOR_ID,
-        id: 'performance',
-        phases: [{ duration: 60_000, phase: 'execution' }],
-      },
-      0,
-    )
+    act(() => {
+      timeline.getState().add(
+        {
+          action: { kind: PERFORMANCE_KIND },
+          actorId: PLAYER_ACTOR_ID,
+          id: 'performance',
+          phases: [{ duration: 60_000, phase: 'execution' }],
+        },
+        0,
+      )
+    })
 
     await expect(
       expeditionDispatch['Expedition-reset-to-checkpoint'](undefined),
@@ -185,13 +130,17 @@ describe('useResetToCheckpointEventListener', () => {
       const result = setupResetToCheckpoint()
       const { expeditionDispatch, moveHistory, playerActivity } = result.current
 
-      playerActivity.getState().setActivity(activity)
+      act(() => {
+        playerActivity.getState().setActivity(activity)
+      })
       await expect(
         expeditionDispatch['Expedition-reset-to-checkpoint'](undefined),
       ).resolves.toBe(false)
       expect(moveHistory.getState().entries).toEqual([])
 
-      playerActivity.getState().setActivity('idle')
+      act(() => {
+        playerActivity.getState().setActivity('idle')
+      })
       await act(async () => {
         await expect(
           expeditionDispatch['Expedition-reset-to-checkpoint'](undefined),

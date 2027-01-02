@@ -1,30 +1,10 @@
-import { renderHook } from '@testing-library/react'
-import { PropsWithChildren } from 'react'
+import { act, renderHook } from '@testing-library/react'
 
-import { EnergyStoreProvider } from '@/components/pages/expedition/_stores/energy'
-
-import { CarriedItemStoreProvider } from '../../../_stores/carried-items'
-import { MoveHistoryStoreProvider } from '../../../_stores/move-history'
-import {
-  PlayerActivityStoreProvider,
-  usePlayerActivityStoreApi,
-} from '../../../_stores/player-activity'
+import { usePlayerActivityStoreApi } from '../../../_stores/player-activity'
+import { ExpeditionProviders } from '../../../index.providers'
 import { useExpeditionEventDispatcher } from '../../_hooks/use-expedition-event-dispatcher'
-import { ExpeditionEventProvider } from '../../index.contexts'
 
 vi.unmock('zustand')
-
-const Wrapper = (props: PropsWithChildren) => (
-  <EnergyStoreProvider>
-    <MoveHistoryStoreProvider>
-      <CarriedItemStoreProvider>
-        <PlayerActivityStoreProvider>
-          <ExpeditionEventProvider>{props.children}</ExpeditionEventProvider>
-        </PlayerActivityStoreProvider>
-      </CarriedItemStoreProvider>
-    </MoveHistoryStoreProvider>
-  </EnergyStoreProvider>
-)
 
 const renderGuard = () =>
   renderHook(
@@ -32,7 +12,7 @@ const renderGuard = () =>
       dispatcher: useExpeditionEventDispatcher(),
       playerActivity: usePlayerActivityStoreApi(),
     }),
-    { wrapper: Wrapper },
+    { wrapper: ExpeditionProviders },
   )
 
 test('停止中なら経路の提示・実行を許可する', async () => {
@@ -50,7 +30,9 @@ test('停止中なら経路の提示・実行を許可する', async () => {
 test('EN スポットで補給中なら経路の提示・実行を拒否する', async () => {
   const { result } = renderGuard()
   const { dispatcher, playerActivity } = result.current
-  playerActivity.getState().setActivity('charging')
+  act(() => {
+    playerActivity.getState().setActivity('charging')
+  })
 
   await expect(
     dispatcher['Expedition-propose-path']({ cell: { q: 2, r: 0 } }),
