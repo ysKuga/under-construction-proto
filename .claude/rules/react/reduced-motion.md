@@ -20,11 +20,6 @@
 - ユーザーの端末、この設定が有効（2027-01 時点）
 - 確かめ方: DevTools の Console で `matchMedia('(prefers-reduced-motion: reduce)').matches`
 
-## 未対応
-
-- 共通のパネル（`src/components/ui/panel/_components/panel/index.tsx`）の重なり順の移動
-  - `motion-reduce:transition-none` で即時に切り替えている
-
 ## 理由
 
 止める形で実装した後に「動かす」へ改めた例が 3 回続いた。

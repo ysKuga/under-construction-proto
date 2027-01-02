@@ -21,7 +21,7 @@ import { PanelProps } from './index.types'
  *   - 下: 画面の下端から 16px
  * - 開閉・重なり順・ピン留めは DOM へ直接反映し、再レンダリングしない
  *   - `hidden`・`aria-expanded`・`aria-pressed` は初期値のみ JSX で指定する
- * - 重なり順が変わった時は滑らせる。OS の「動きを減らす」設定では即時に切り替える
+ * - 重なり順が変わった時は滑らせる。動きを減らす設定（`prefers-reduced-motion`）でも動かす
  */
 export const Panel = (props: PanelProps) => {
   const { children, icon, label } = props
@@ -65,7 +65,7 @@ export const Panel = (props: PanelProps) => {
           // 共通（anchor）: アイコンの列の真下
           '[position-anchor:--panel-area] [position-area:bottom_span-right]',
           // 共通（動き）: 重なり順の変化を滑らせる
-          'transition-[translate] duration-200 ease-out motion-reduce:transition-none',
+          'transition-[translate] duration-200 ease-out',
           // 閉じている間: 隠す（DOM は残す）
           '[&[hidden]]:hidden',
         )}
