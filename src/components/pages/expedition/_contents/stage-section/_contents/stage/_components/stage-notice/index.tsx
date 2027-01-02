@@ -34,9 +34,9 @@ export const StageNotice = (props: StageNoticeProps) => {
           'pointer-events-auto',
           // 共通（文字）: 中央の太字
           'text-center text-sm font-bold',
-          // 共通（背景）: 流れるグラデーション
+          // 共通（動き）: 流れる光の筋・消える動き
           band,
-          // 共通（配色）: 状況ごと
+          // 共通（配色）: 状況ごとの背景・文字色・光の筋の濃さ
           tones[tone],
         )}
         data-visible={visible}

@@ -39,93 +39,16 @@ export default meta
 type Story = StoryObj<typeof StoryComponent>
 
 export const Default: Story = {
-  args: { children: 'ゴールの旗を目指そう', tone: 'objective' },
+  args: { children: 'ゴールへ', tone: 'objective' },
 }
 
 export const EnergyOut: Story = {
-  args: { children: 'EN 切れ！ アイテムで補給しよう', tone: 'alert' },
+  args: { children: 'EN 切れ', tone: 'alert' },
 }
 
 export const Goal: Story = {
   args: {
-    children: 'ゴール！ bot をクリックして次のステージへ',
+    children: 'ゴール !',
     tone: 'goal',
   },
-}
-
-/** `Adjust` で動かす見た目の値 */
-type AdjustArgs = {
-  /** 背景の不透明度 */
-  backgroundOpacity: number
-  /** 消える動きの時間（ms） */
-  exitMs: number
-  /** 背景が 1 周期流れる秒数 */
-  flowSec: number
-  /** 文字の大きさ（px） */
-  fontSize: number
-  /** 文の上下の余白（px） */
-  paddingY: number
-}
-
-/**
- * 見た目の値を Controls で動かし、3 つの配色をまとめて見る
- *
- * - 初期値は component の現在の値
- * - 値を決めて component へ反映した後、削除する
- */
-export const Adjust: StoryObj<AdjustArgs> = {
-  args: {
-    backgroundOpacity: 1,
-    exitMs: 200,
-    flowSec: 4,
-    fontSize: 14,
-    paddingY: 8,
-  },
-  argTypes: {
-    backgroundOpacity: {
-      control: { max: 1, min: 0.3, step: 0.05, type: 'range' },
-    },
-    exitMs: { control: { max: 1000, min: 0, step: 50, type: 'range' } },
-    flowSec: { control: { max: 12, min: 0.5, step: 0.5, type: 'range' } },
-    fontSize: { control: { max: 32, min: 10, step: 1, type: 'range' } },
-    paddingY: { control: { max: 40, min: 0, step: 1, type: 'range' } },
-  },
-  parameters: {
-    controls: {
-      include: [
-        'backgroundOpacity',
-        'exitMs',
-        'flowSec',
-        'fontSize',
-        'paddingY',
-      ],
-    },
-  },
-  render: ({ backgroundOpacity, exitMs, flowSec, fontSize, paddingY }) => (
-    <div className="flex flex-col gap-4">
-      {/* component へ調整用の props を足さず、story から値を上書きする */}
-      <style>{`
-        output > button[data-visible] {
-          font-size: ${fontSize}px;
-          line-height: calc(20 / 14);
-          padding-block: ${paddingY}px;
-          transition-duration: ${exitMs}ms;
-        }
-        output > button[data-visible]::before {
-          animation-duration: ${flowSec}s;
-          opacity: ${backgroundOpacity};
-        }
-      `}</style>
-      {[Default, EnergyOut, Goal].map(({ args }) => (
-        <NoticeOnStage
-          key={args?.tone}
-          onClick={() => undefined}
-          tone={args?.tone ?? 'objective'}
-          visible
-        >
-          {args?.children}
-        </NoticeOnStage>
-      ))}
-    </div>
-  ),
 }
