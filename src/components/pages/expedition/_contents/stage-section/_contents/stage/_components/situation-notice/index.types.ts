@@ -24,7 +24,7 @@ export type UseSituationNoticeReturn = {
   handleNoticeClick: () => void
   /** 「目的」ボタンのクリック時。出す ⇔ 隠すを切り替える */
   handleToggleClick: () => void
-  /** 今の状況の帯の内容。開始の演出中は `undefined` */
+  /** 帯に表示する内容。開始の演出中は `undefined` */
   notice?: Notice
   /** 帯を表示するか */
   visible: boolean

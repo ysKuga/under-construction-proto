@@ -5,10 +5,13 @@ import { useGamePhaseStore } from '../../../../../../_stores/game-phase'
 
 import { useNoticeVisible } from './_hooks/use-notice-visible'
 import { NOTICES } from './index.constants'
-import { UseSituationNoticeReturn } from './index.types'
+import { Notice, UseSituationNoticeReturn } from './index.types'
 
 /** 今の状況の帯の内容を返す */
-const useNotice = (): Pick<UseSituationNoticeReturn, 'notice'> => {
+const useNotice = (): {
+  /** 今の状況の帯の内容。開始の演出中は `undefined` */
+  notice?: Notice
+} => {
   /** ゲームのフェーズ */
   const phase = useGamePhaseStore((state) => state.phase)
   const { isRescuable } = useRescueSituation()
@@ -31,7 +34,6 @@ const useNotice = (): Pick<UseSituationNoticeReturn, 'notice'> => {
 /** 状況に合った帯の内容と、表示の切替をまとめる */
 export const useSituationNotice = (): UseSituationNoticeReturn => {
   const { notice } = useNotice()
-  const noticeVisible = useNoticeVisible(notice)
 
-  return { ...noticeVisible, notice }
+  return useNoticeVisible(notice)
 }

@@ -99,7 +99,7 @@ describe('SituationNotice', () => {
     expect(isShown('ゴールを探せ')).toBe(false)
   })
 
-  it('EN 切れは解消するまで出し、解消したら目的を出す', () => {
+  it('EN 切れは解消するまで出し、解消したら目的を出さずに隠す', () => {
     const { setRescuable, startPlaying } = setup()
 
     startPlaying()
@@ -108,6 +108,10 @@ describe('SituationNotice', () => {
     expect(isShown('EN 切れ')).toBe(true)
 
     setRescuable(false)
+    expect(isShown('EN 切れ')).toBe(false)
+    expect(screen.queryByText('ゴールを探せ')).not.toBeInTheDocument()
+
+    fireEvent.click(getToggleButton())
     expect(isShown('ゴールを探せ')).toBe(true)
   })
 
