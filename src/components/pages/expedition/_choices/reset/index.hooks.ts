@@ -2,9 +2,9 @@ import { useMemo } from 'react'
 
 import { useKeyLayer } from '@/hooks/use-key-layer'
 
+import { useRescueSituation } from '../../_hooks/use-rescue-situation'
 import { useChoiceSelectEventListener } from '../_hooks/use-choice-select-event-listener'
 import { useEffectRegisterChoice } from '../_hooks/use-effect-register-choice'
-import { useRescueSituation } from '../_hooks/use-rescue-situation'
 
 import { useConfirmReset } from './_hooks/use-confirm-reset'
 import { UseResetChoiceReturn } from './index.types'
