@@ -2,11 +2,9 @@ import { PropsWithChildren } from 'react'
 
 import { cn } from '@/utils/cn'
 
-import { band, exits, tones } from './index.css'
+import { band, tones } from './index.css'
 
 type StageNoticeProps = PropsWithChildren<{
-  /** 消える動き */
-  exit?: keyof typeof exits
   /** 帯のクリック時の処理（隠す） */
   onClick: () => void
   /** 状況ごとの配色 */
@@ -24,11 +22,10 @@ type StageNoticeProps = PropsWithChildren<{
  *   - 位置決めで包む要素にも `pointer-events-none` が要る
  */
 export const StageNotice = (props: StageNoticeProps) => {
-  const { children, exit = 'fade', onClick, tone, visible } = props
+  const { children, onClick, tone, visible } = props
 
   return (
-    // 滑って消える帯を枠の外へ出さない
-    <output className="pointer-events-none block overflow-hidden">
+    <output className="pointer-events-none block">
       <button
         className={cn(
           // 共通（配置）: 幅いっぱい
@@ -41,8 +38,6 @@ export const StageNotice = (props: StageNoticeProps) => {
           band,
           // 共通（配色）: 状況ごと
           tones[tone],
-          // 隠す時: 消える動き
-          exits[exit],
         )}
         data-visible={visible}
         onClick={onClick}

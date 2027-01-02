@@ -16,7 +16,8 @@ const flow = keyframes({
  * 帯の本体
  *
  * - 背景は疑似要素に描き、`translate` で流す（再描画を避けるため）
- * - 消えた後は `visibility` で、クリック・フォーカスも受けなくする
+ * - 隠す時: その場で薄くする
+ * - 消えた後: `visibility` で、クリック・フォーカスも受けなくする
  */
 export const band = style({
   '::before': {
@@ -38,9 +39,9 @@ export const band = style({
   overflow: 'hidden',
   position: 'relative',
   selectors: {
-    '&[data-visible="false"]': { visibility: 'hidden' },
+    '&[data-visible="false"]': { opacity: 0, visibility: 'hidden' },
   },
-  transition: ['opacity', 'translate', 'visibility']
+  transition: ['opacity', 'visibility']
     .map((property) => `${property} ${EXIT_MS}ms ease-out`)
     .join(', '),
 })
@@ -67,21 +68,5 @@ export const tones = styleVariants({
       backgroundImage: 'linear-gradient(90deg, #1e3a8a, #0369a1, #1e3a8a)',
     },
     color: '#fff',
-  },
-})
-
-/** 消える動き */
-export const exits = styleVariants({
-  /** その場で薄くなる */
-  fade: {
-    selectors: { '&[data-visible="false"]': { opacity: 0 } },
-  },
-  /** 下へ滑る */
-  slideDown: {
-    selectors: { '&[data-visible="false"]': { translate: '0 100%' } },
-  },
-  /** 右へ滑る */
-  slideRight: {
-    selectors: { '&[data-visible="false"]': { translate: '100%' } },
   },
 })
