@@ -65,7 +65,7 @@ export const tones = styleVariants({
     vars: { [flowAlpha]: '0.8' },
   },
   /** 現在の目的 */
-  objective: {
+  purpose: {
     backgroundImage: 'linear-gradient(90deg, #1e3a8a, #0369a1, #1e3a8a)',
     color: '#fff',
     vars: { [flowAlpha]: '0.3' },
