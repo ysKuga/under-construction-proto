@@ -87,6 +87,25 @@ describe('createTimelineStore', () => {
     expect(complete).toHaveBeenCalledExactlyOnceWith(intent, outcome)
   })
 
+  it('結果が endsIntent なら、残りの段階を行わずに企図を終える', () => {
+    const store = createTimelineStore()
+    /** 完了時の処理 */
+    const complete = vi.fn<NonNullable<OutcomeResolver['complete']>>()
+    /** 進入できない企図 */
+    const blocked: Intent = { ...move('a'), action: { kind: 'move' } }
+    /** 実行の結果 */
+    const outcome = { endsIntent: true, isSuccess: false, kind: 'blocked' }
+
+    store
+      .getState()
+      .registerResolver('move', { complete, resolve: () => outcome })
+    store.getState().add(blocked, 0)
+    store.getState().advance(100)
+
+    expect(store.getState().timeline.active).toEqual([])
+    expect(complete).toHaveBeenCalledExactlyOnceWith(blocked, outcome)
+  })
+
   it('望まない結果の企図は完了時の処理を呼び、取り下げた順番待ちでは呼ばない', () => {
     const store = createTimelineStore()
     /** 完了時の処理 */

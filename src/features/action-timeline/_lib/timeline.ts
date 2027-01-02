@@ -102,7 +102,8 @@ const decideQueued = (
  * 時刻 until までの次の出来事（段階の開始・終了）を 1 つだけ進める
  *
  * - 実行の段階は、結果の処理の `getDelay` の時間で終え、その時点で結果を決める
- * - 最後の段階を終えた企図は進行中から除き、同じ actor の順番待ちの先頭をその時刻から始める
+ * - 結果が `endsIntent` なら、残りの段階を行わずに企図を終える
+ * - 終えた企図は進行中から除き、同じ actor の順番待ちの先頭をその時刻から始める
  *
  * @param state タイムラインの状態
  * @param until 進める先の時刻
@@ -165,8 +166,8 @@ export const stepTimeline = (
     phase,
     ...(outcome && { outcome }),
   }
-  /** 次の段階へ進めた企図。最後の段階を終えた場合は `undefined` */
-  const advanced = advancePhase(current)
+  /** 次の段階へ進めた企図。最後の段階を終えた・結果が企図を終える場合は `undefined` */
+  const advanced = outcome?.endsIntent ? undefined : advancePhase(current)
 
   // 段階が残る: 進めた企図へ差し替える
   if (advanced) {
@@ -183,7 +184,7 @@ export const stepTimeline = (
     }
   }
 
-  // 最後の段階を終えた: 進行中から除き、同じ actor の順番待ちの先頭を終えた時刻から始める
+  // 企図を終えた（最後の段階の終了・結果の `endsIntent`）: 進行中から除き、同じ actor の順番待ちの先頭を終えた時刻から始める
   /** 同じ actor の順番待ちの先頭 */
   const following = queued.find(({ actorId }) => actorId === intent.actorId)
   /** 他の進行中の企図 */

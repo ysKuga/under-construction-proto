@@ -97,6 +97,8 @@ export type IntentAction = {
 export type IntentOutcome = {
   /** 結果の中身 */
   [key: string]: unknown
+  /** 残りの段階を行わず、結果の発生と同時に企図を終えるか（省略時は終えない） */
+  endsIntent?: boolean
   /** actor の望んだ結果か */
   isSuccess: boolean
   /** 種類（`entered`・`blocked` 等） */
@@ -115,7 +117,7 @@ export type OutcomeResolver = {
    */
   apply?: (intent: Intent, outcome: IntentOutcome) => void
   /**
-   * 企図が最後の段階を終えた時の処理（省略可）
+   * 企図を終えた時（最後の段階の終了・結果の `endsIntent`）の処理（省略可）
    *
    * - 終了を記録した後、次の出来事へ進む前に呼ぶ
    * - 望まない結果の企図でも呼ぶ。取り下げられた順番待ちの企図では呼ばない
@@ -159,7 +161,7 @@ export type StepTimelineResult = {
 /**
  * 段階の開始・終了の記録 1 件
  *
- * - 最初の段階の開始は企図の開始、最後の段階の終了は企図の完了を表す
+ * - 最初の段階の開始は企図の開始、最後の段階の終了か、結果が `endsIntent` の記録は企図の完了を表す
  */
 export type TimelineLogEntry = {
   /** 時刻 */
