@@ -2,11 +2,11 @@ import { PLAYER_ACTOR_ID } from '@/components/pages/expedition/_stage-components
 import { useActorsStore } from '@/components/pages/expedition/_stores/actors'
 import { useEnergyStore } from '@/components/pages/expedition/_stores/energy'
 
-import { getItemUsages } from '../../_lib/item-usage'
-import { useCarriedItemStore } from '../../_stores/carried-items'
-import { useGamePhaseStore } from '../../_stores/game-phase'
-import { ItemInstance } from '../../_stores/items/types'
-import { usePlayerActivityStore } from '../../_stores/player-activity'
+import { getItemUsages } from '../_lib/item-usage'
+import { useCarriedItemStore } from '../_stores/carried-items'
+import { useGamePhaseStore } from '../_stores/game-phase'
+import { ItemInstance } from '../_stores/items/types'
+import { usePlayerActivityStore } from '../_stores/player-activity'
 
 /** `useRescueSituation` の戻り値 */
 type UseRescueSituationReturn = {
